@@ -359,7 +359,69 @@ def comparar_com_base(acertos_base, acertos_nova, neutra=False, alvo=None):
                        dirigida: perdas, subida do caso-alvo, total
       "aprovada"    -> o resultado de versao_aprovada(...)
     """
-    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+    # --- 1. Ganhos e perdas: a regra já existe, só reaproveitamos ---
+    ganhos, perdas = contar_mudancas(acertos_base, acertos_nova)
+
+    # --- 2. Boletim caso a caso, em ordem alfabética dos casos da base ---
+    casos = []
+    for caso in sorted(acertos_base):
+        base = acertos_base[caso]
+        nova = acertos_nova.get(caso, 0)  # caso ausente na nova conta como 0
+        situacao_base = situacao(base)
+        situacao_nova = situacao(nova)
+        casos.append({
+            "caso": caso,
+            "base": base,
+            "nova": nova,
+            "situacao_base": situacao_base,
+            "situacao_nova": situacao_nova,
+            "mudou": situacao_base != situacao_nova,
+        })
+
+    # --- 3. Totais (somas dos valores dos dicionários) ---
+    total_base = sum(acertos_base.values())
+    total_nova = sum(acertos_nova.values())
+    maximo = 3 * len(acertos_base)
+
+    # --- 4 e 5. Régua e condições: cada condição mostra valor, limite e se foi cumprida ---
+    # Perdas e total valem em todas as réguas; a do meio muda (ou some, na neutra).
+    cond_perdas = {"nome": "perdas de casos estáveis ✓", "valor": len(perdas),
+                   "limite": MAXIMO_PERDAS, "cumprida": len(perdas) <= MAXIMO_PERDAS}
+    cond_total = {"nome": "total de acertos não cai", "valor": total_nova,
+                  "limite": total_base, "cumprida": total_nova >= total_base}
+
+    subida_alvo = None
+    if alvo is not None:
+        regua = "dirigida"
+        subida_alvo = acertos_nova.get(alvo, 0) - acertos_base.get(alvo, 0)
+        cond_meio = {"nome": f"subida do caso-alvo {alvo} (ordens)", "valor": subida_alvo,
+                     "limite": MINIMO_SUBIDA_ALVO, "cumprida": subida_alvo >= MINIMO_SUBIDA_ALVO}
+        condicoes = [cond_perdas, cond_meio, cond_total]
+    elif neutra:
+        regua = "neutra"
+        condicoes = [cond_perdas, cond_total]  # a neutra não exige ganhos
+    else:
+        regua = "normal"
+        cond_meio = {"nome": "ganhos de casos estáveis ✓", "valor": len(ganhos),
+                     "limite": MINIMO_GANHOS, "cumprida": len(ganhos) >= MINIMO_GANHOS}
+        condicoes = [cond_perdas, cond_meio, cond_total]
+
+    # --- 6. A decisão vem da função oficial; as condições acima só a explicam ---
+    aprovada = versao_aprovada(acertos_base, acertos_nova, neutra=neutra, alvo=alvo)
+
+    return {
+        "casos": casos,
+        "ganhos": ganhos,
+        "perdas": perdas,
+        "total_base": total_base,
+        "total_nova": total_nova,
+        "maximo": maximo,
+        "regua": regua,
+        "alvo": alvo,
+        "subida_alvo": subida_alvo,
+        "condicoes": condicoes,
+        "aprovada": aprovada,
+    }
 
 
 def montar_fatos(versao, base=BASE_OFICIAL, neutra=False, alvo=None,

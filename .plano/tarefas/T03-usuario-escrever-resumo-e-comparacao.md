@@ -50,3 +50,10 @@ Parte central do analista, reservada ao usuário para aprendizado (CLAUDE.md, se
   compreensão de lista com filtro, fatiamento [1:], lista vazia como falso,
   max(), round sem casas → int. testar_fatos: 42/46; as 5 verificações de resumo
   passam; as 4 falhas restantes são de comparar_com_base (ainda NotImplementedError).
+- 05/12: `comparar_com_base()` **escrita pela sessão a pedido do usuário** ("Faça
+  você"), explicada linha a linha. Reaproveita contar_mudancas(), situacao() e
+  versao_aprovada() (a decisão nunca é recalculada; as condições só a explicam).
+  Conceitos: dict.get com valor padrão, sorted(), .values(), if/elif/else,
+  f-string, listas de dicionários.
+- Critérios: `.venv\Scripts\python testar_fatos.py` → **67/67, exit 0**;
+  `grep -c NotImplementedError fatos.py` → **0**. T03 CONCLUIDA.

@@ -39,7 +39,7 @@ Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (obje
 |---|---|---|---|---|---|---|
 | T01 | Leitura dos dados e lacre do oculto (fatos.py, parte 1) | M | executor-tarefa | nenhuma | CONCLUIDA | nenhuma |
 | T02 | Teste e esqueleto do resumo e da comparação; montar_fatos() | P | executor-tarefa | nenhuma | CONCLUIDA | T01 |
-| T03 | (U) AGUARDA USUÁRIO: escrever resumo_execucao() e comparar_com_base() | P | usuário | nenhuma | EM_ANDAMENTO | T02 |
+| T03 | (U) AGUARDA USUÁRIO: escrever resumo_execucao() e comparar_com_base() | P | usuário | nenhuma | CONCLUIDA | T02 |
 | T04 | Conferir os fatos contra comparar_versoes.py | P | executor-tarefa | nenhuma | PENDENTE | T03 |
 | T05 | Redator: chamada ao modelo, fatos em texto, teste e esqueletos | M | executor-tarefa | nenhuma | PENDENTE | T04 |
 | T06 | (U) AGUARDA USUÁRIO: escrever o PROMPT_ANALISTA e a verificação de números | P | usuário | nenhuma | PENDENTE | T05 |
