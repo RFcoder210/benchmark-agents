@@ -1,45 +1,53 @@
-# Estado do projeto — 2026-11-20
+# Estado do projeto — 2026-12-05
 
-Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (primeiro uso da orquestração neste projeto).
+Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (objetivo novo: **agente analista do eval**). O plano anterior (app pessoal, T01–T13, concluído em 27/11) está arquivado em `.plano/historico/2026-11-app-pessoal/`; a numeração recomeça em T01.
 
 ## O que já existe e funciona
-- **Benchmark v1 concluído**: `benchmark.py` roda 15 casos × 3 ordens dos exemplos (45 respostas, 4 a 5 min), grava `resultados/brutos_<rótulo>_<carimbo>.json` e acrescenta 45 linhas em `resultados/resultados.csv` (`;`, vírgula decimal). Base oficial: v15 (44/45; 15/15 no oculto).
-- **Rótulo da execução**: definido só por `VERSAO_AGENTE = "v15"` (linha 25 de `benchmark.py`). O bloco `if __name__ == "__main__"` (linhas 456-480) lê `sys.argv` à mão e só conhece `--ocultos` (rótulo fixo `v15-oculto`). Opções desconhecidas são ignoradas. A conferência do Ollama (`ambiente.conferir_ollama()`) é a primeira coisa do bloco.
-- **Progresso na tela**: `executar_casos()` imprime uma linha por resposta no formato `[ 7/45] C03 #1 (original) -> registrar (2.8 s)`; ao final, `Resultados acrescentados em ...` e `Acerto geral: 44/45 (98%)`. O CSV só é gravado depois das 45 respostas: uma execução interrompida no meio não grava nada no CSV.
-- **Painel**: `app.py` (menu `st.navigation`) com "Visão geral" (`dashboard.py`, só lê o CSV; recarrega sozinho quando o CSV muda, pela data de modificação) e "Executar" (`app_pages/executar.py`, etapa 1: confere o Ollama 0.40.4 na porta 11500 e se `VERSAO_AGENTE` já existe no CSV; botão `Executar` desligado). `contar_execucoes(rotulo)` já existe na página.
-- **Lotes de calibração**: o painel trata como calibração todo rótulo com hífen (`dashboard.py`, linha 87). Um rótulo `v15-repeticao` aparecerá automaticamente como calibração, sem mudar o dashboard.
-- **Ambiente** (conferido em 2026-11-20): `.venv` com streamlit 1.66.0 e altair 6.3.0 (requisitos em `requirements.txt`); `st.fragment(run_every=...)` e `st.page_link` estão disponíveis nessa versão. Ollama 0.40.4 portátil e lançador `abrir_benchmark.bat` funcionando (segundo o usuário). Nenhuma biblioteca nova é necessária.
-- **Testes sem modelo** (rodados em 2026-11-20, todos passando): `testar_comparar.py` (14/14 na Parte A), `testar_regua.py` (11/11), `testar_trava_pagamento.py` ("Tudo certo."), `testar_executar.py` (6/6 com o Ollama desligado; 9/9 com ele ligado), `testar_dashboard.py` (43/43), `testar_mutacao.py` (Partes A e B; 1/13 mutante sobrevivente, o equivalente já conhecido). Esses scripts imprimem o resultado, mas não devolvem código de saída diferente de zero quando falham: confira pelo texto.
-- **Git**: ramo atual `config/permissoes-leitura`, com `.claude/settings.json` e `.plano/DIARIO.md` alterados e `.plano/OBJETIVO.md` novo, nada commitado. `main` local igual à do GitHub (público).
+- **Dados do benchmark** (só leitura para o analista):
+  - `resultados/resultados.csv`: `;`, vírgula decimal, BOM (`utf-8-sig`). Colunas: `data` (início da execução, `AAAA-MM-DD HH:MM`), `versao_agente` (rótulo), `id_caso`, `categoria` (ação esperada: registrar/perguntar/ignorar), `dificuldade`, `execucao_n`, `ordem`, `acertou` (0/1), `campos_errados`, `tipo_erro` (formato/acao/campos ou vazio), `tempo_s`, `tokens`, `custo`, `n_passos`, `observacao`.
+  - Execuções no protocolo de 3 linhas por caso: v1 a v15 (v1–v3 de 14/10 em 3× ordem "original"; v4 tem duas execuções em 16/10), `v15-repeticao` (27/11, 44/45, idêntica à v15), lotes de calibração com hífen (`v2-loteA`, `v3-candidato`...). Fora do protocolo: `v2-t0.7` (150 linhas, 10 por caso) e as ordens `ordemB/C/D`.
+  - **Linhas ocultas no CSV**: `v15-oculto` (15 linhas, 28/10). O CSV em si pode ser lido; essas linhas não.
+  - `resultados/brutos_<rótulo>_<AAAA-MM-DD_HHMM>.json`: lista de registros `{id_caso, dificuldade, execucao_n, ordem, esperado, resposta}`; `resposta` traz `acao`, `argumentos`, `tempo_s`, `tokens_entrada`, `tokens_saida` e os sinais das travas (`chamada_recuperada`, `valor_travado`, `pagamento_retirado`, `pagamento_travado`, `categoria_travada`, `categoria_divergente`, `dica_categoria`; brutos antigos não têm todos). O carimbo do arquivo é o **fim** da execução, a `data` do CSV é o **início** (v15: CSV 19:16, brutos 19:20; `v15-repeticao`: 18:19 e 18:24). Existe `brutos_v15-oculto_*.json`, que nunca pode ser aberto.
+- **`comparar_versoes.py`**: `acertos_por_caso(versao)` (lê o CSV, filtra `ordem in NOMES_ORDENS`, fica com a maior `data`; **chama `sys.exit` se não achar** e **não filtra `-oculto`**), `situacao()`, `contar_mudancas()`, `versao_aprovada(acertos_base, acertos_nova, neutra, alvo)` e as constantes `MINIMO_GANHOS`, `MAXIMO_PERDAS`, `MINIMO_SUBIDA_ALVO`. Saída conferida hoje: `v15 v15-repeticao` → 44/45 e 44/45, 0 ganhos, 0 perdas, "MANTER v15".
+- **Peças a imitar**: `execucao.py` (módulo sem tela, testável), `app.py` (`st.navigation` com "Visão geral" e "Executar"), `app_pages/executar.py` (conferência do Ollama por `ambiente.versao_ollama()`, `st.cache_resource`, `st.fragment`), `testar_executar.py` (AppTest com funções trocadas temporariamente: `ambiente.versao_ollama` e `execucao.montar_comando`).
+- **Modelo**: `agente.MODELO = "qwen3:4b-instruct"`; `agente.py` chama `ollama.chat(model=..., messages=..., options={"temperature": ...})` e lê `resposta.message.content`. `ambiente.py` precisa ser importado **antes** de `import ollama` (fixa `OLLAMA_HOST=127.0.0.1:11500`).
+- **Testes sem modelo** (rodados em 2026-12-05, todos passando): `testar_comparar.py` (14/14 e 6/6), `testar_regua.py` (11/11), `testar_trava_pagamento.py` ("Tudo certo."), `testar_rotulo.py` (25/25), `testar_execucao.py` (15/15), `testar_processo.py` (13/13), `testar_executar.py` (36/36 com o Ollama desligado; 39/39 ligado), `testar_dashboard.py` (43/43). `testar_mutacao.py` não foi rodado hoje (referência: "Sobreviveram aos testes: 1/13" e "Sobreviveram: 0/10").
+- **Ambiente**: `.venv` com streamlit 1.66.0, altair 6.3.0, pandas 3.0.6 e o cliente `ollama`; nenhuma biblioteca nova é necessária. Ollama 0.40.4 portátil desligado no momento do diagnóstico.
+- **Hooks**: `proteger-oculto.py` bloqueia ferramentas que abram `casos_ocultos*` ou `brutos_*-oculto*.json`; `testar-ao-editar.py` mapeia arquivo editado → testes (ainda não conhece os módulos do analista; um teste inexistente no mapa seria reportado como falha).
+- **Git**: `main`, com o arquivamento do plano anterior em stage e `.plano/DIARIO.md` alterado (ainda sem commit).
 
 ## O que falta (o objetivo)
-1. Opção `--rotulo` no `benchmark.py`, com teste automático, sem mudar o comportamento sem opções.
-2. Botão `Executar` ligado: rótulo escolhido, recusa de rótulo repetido, inválido ou reservado (`-oculto`), confirmação antes de gravar no CSV, execução em segundo plano com barra de progresso, resultado visível no painel. Nenhuma opção para o conjunto oculto.
-3. Uma execução real pelo botão (`v15-repeticao`), feita pelo usuário.
-4. README e CLAUDE.md atualizados.
+1. Módulo de **fatos** (`fatos.py`), sem modelo, com testes, que nunca lê dados ocultos.
+2. **Redator** (`redator.py`) com prompt próprio e verificação de números em Python.
+3. Script `analisar.py` que grava a análise em Markdown (`resultados/analises/`).
+4. Página "Análise" no painel, testada com AppTest e redator falso.
+5. Análise real `v15-repeticao` × `v15` avaliada pelo usuário; README, CLAUDE.md e hook atualizados.
 
 ## Riscos identificados
-- **Gravar no CSV por engano**: rodar `benchmark.py` com um rótulo válido e o Ollama ligado grava 45 linhas no histórico oficial. Nenhuma tarefa de executor pode rodar o benchmark de verdade; só `--help` e rótulos inválidos, e os testes usam comandos falsos.
-- **Testes do botão disparando o benchmark real**: o AppTest roda a página por dentro; um clique em `Executar` num teste precisa usar um comando falso (substituição de `execucao.montar_comando`).
-- **Processo em segundo plano no Windows**: saída com buffer (sem `-u` o progresso só aparece no fim), acentos no log (definir `PYTHONIOENCODING=utf-8`), janela de console abrindo (`CREATE_NO_WINDOW`) e `os.kill(pid, 0)`, que no Windows **encerra** o processo (não usar para checar se ele está vivo; usar `Popen.poll()`).
-- **Recarga da página**: o Streamlit roda o script de novo a cada clique; o processo precisa ficar guardado em `st.cache_resource` para não ser lançado duas vezes nem perdido.
-- **`testar_mutacao.py`** lê `benchmark.py` como texto e executa o módulo com outro nome: código novo no nível do módulo (fora de funções) roda nesse momento. A leitura das opções precisa ficar dentro de função, chamada só no bloco `__main__`. Não mexer em `comparar()` nem em `classificar_erro()`.
-- **Ritmo de aprendizado**: as partes centrais (leitura das opções, regras de permissão e leitura do progresso) são escritas pelo usuário, com testes prontos antes; isso alonga o calendário, de propósito.
+- **Vazamento do oculto**: o CSV contém linhas `v15-oculto` e há um brutos oculto. O filtro tem de agir **na leitura** (linhas `-oculto` descartadas antes de qualquer cálculo) e na busca de brutos; testes com arquivos falsos e com um "espião" de `open()` provam isso. Nenhum teste ou comando pode citar um nome de arquivo oculto real (o hook bloqueia).
+- **`comparar_versoes.acertos_por_caso()` não serve dentro do painel** (`sys.exit`) nem filtra o oculto: o módulo de fatos recalcula os acertos a partir das linhas já filtradas e o teste confere que o resultado é igual ao de `comparar_versoes` nas versões comuns. As regras (`contar_mudancas`, `versao_aprovada`, `situacao`) são reaproveitadas, nunca reescritas.
+- **Modelo de 4B inventando números ou escrevendo mal**: mitigado pela verificação em Python (informa, não bloqueia) e pela avaliação do usuário (T10). Ajustes no prompt seguem "uma mudança por vez".
+- **Contexto do modelo**: os fatos enviados precisam ser compactos (texto, não o JSON inteiro); os tokens de entrada ficam registrados em cada análise para detectar corte.
+- **Testes chamando o modelo por engano**: todo teste troca `ollama.chat` por uma função que falha e usa redator falso.
+- **Gerar análise durante uma execução do benchmark** distorce o `tempo_s` medido (o mesmo modelo e a mesma GPU): a página avisa; o usuário não gera análises com uma execução em andamento.
+- **Valores-padrão de parâmetros fixados na definição** (`pasta=PASTA_ANALISES`) impedem os testes de trocar a pasta: usar `pasta=None` e resolver dentro da função.
+- **Ritmo de aprendizado**: as partes centrais (resumo e comparação nos fatos; prompt e verificação de números no redator) ficam para o usuário, com testes prontos antes.
 
 ## Tarefas
 
 | ID | Título | Porte | Executor | Revisão | Status | Depende de |
 |---|---|---|---|---|---|---|
-| T01 | (U) AGUARDA USUÁRIO: decidir o ramo de trabalho e as permissões pendentes | P | usuário | nenhuma | CONCLUIDA | nenhuma |
-| T02 | Teste e esqueleto da opção --rotulo | P | executor-tarefa | nenhuma | CONCLUIDA | T01 |
-| T03 | (U) AGUARDA USUÁRIO: escrever rotulo_invalido() e escolher_execucao() | P | usuário | nenhuma | CONCLUIDA | T02 |
-| T04 | Conferir a opção --rotulo pela linha de comando | P | executor-tarefa | nenhuma | CONCLUIDA | T03 |
-| T05 | Teste e esqueleto das regras da execução (execucao.py) | P | executor-tarefa | nenhuma | CONCLUIDA | T04 |
-| T06 | (U) AGUARDA USUÁRIO: escrever ler_progresso() e pode_executar() | P | usuário | nenhuma | CONCLUIDA | T05 |
-| T07 | Lançar e acompanhar o benchmark em segundo plano (execucao.py) | M | executor-tarefa | nenhuma | CONCLUIDA | T06 |
-| T08 | Página Executar: rótulo, confirmação e botão ligado | M | executor-tarefa | nenhuma | CONCLUIDA | T07 |
-| T09 | Página Executar: barra de progresso e resultado | M | executor-tarefa | nenhuma | CONCLUIDA | T08 |
-| T10 | (U) AGUARDA USUÁRIO: execução real v15-repeticao pelo botão | P | usuário | nenhuma | CONCLUIDA | T09 |
-| T11 | Conferir a execução real e a suíte de testes | P | executor-tarefa | nenhuma | CONCLUIDA | T10 |
-| T12 | Documentar a página Executar no README e no CLAUDE.md | P | executor-tarefa | nenhuma | CONCLUIDA | T11 |
-| T13 | (U) AGUARDA USUÁRIO: aprovar o commit final e o push | P | usuário | nenhuma | CONCLUIDA | T12 |
+| T01 | Leitura dos dados e lacre do oculto (fatos.py, parte 1) | M | executor-tarefa | nenhuma | PENDENTE | nenhuma |
+| T02 | Teste e esqueleto do resumo e da comparação; montar_fatos() | P | executor-tarefa | nenhuma | PENDENTE | T01 |
+| T03 | (U) AGUARDA USUÁRIO: escrever resumo_execucao() e comparar_com_base() | P | usuário | nenhuma | PENDENTE | T02 |
+| T04 | Conferir os fatos contra comparar_versoes.py | P | executor-tarefa | nenhuma | PENDENTE | T03 |
+| T05 | Redator: chamada ao modelo, fatos em texto, teste e esqueletos | M | executor-tarefa | nenhuma | PENDENTE | T04 |
+| T06 | (U) AGUARDA USUÁRIO: escrever o PROMPT_ANALISTA e a verificação de números | P | usuário | nenhuma | PENDENTE | T05 |
+| T07 | Script analisar.py que grava a análise em Markdown | M | executor-tarefa | nenhuma | PENDENTE | T06 |
+| T08 | Página Análise: escolha da execução e fatos na tela | M | executor-tarefa | nenhuma | PENDENTE | T07 |
+| T09 | Página Análise: gerar com o modelo, verificar e gravar | M | executor-tarefa | nenhuma | PENDENTE | T08 |
+| T10 | (U) AGUARDA USUÁRIO: análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | PENDENTE | T09 |
+| T11 | Conferir a análise real e a suíte de testes | P | executor-tarefa | nenhuma | PENDENTE | T10 |
+| T12 | Ligar os testes do analista ao hook testar-ao-editar | P | executor-tarefa | nenhuma | PENDENTE | T11 |
+| T13 | Documentar o analista no README e no CLAUDE.md | P | executor-tarefa | nenhuma | PENDENTE | T12 |
+| T14 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | PENDENTE | T13 |
