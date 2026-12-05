@@ -38,3 +38,15 @@ Parte central do analista, reservada ao usuário para aprendizado (CLAUDE.md, se
 
 ## Resultado
 (preenchido ao terminar: quem escreveu, conceitos explicados, saída do teste)
+
+- 05/12: `resumo_execucao()`, bloco 1 (total, acertos, percentual, por_acao,
+  por_ordem, erros_por_tipo) **escrito pela sessão a pedido do usuário** ("faça o
+  bloco 1"), explicado linha a linha. Conceitos: len/sum com expressão geradora,
+  round, dicionário de dicionários com setdefault (gaveta aponta para o mesmo
+  dicionário), compreensão de dicionário, string vazia como falso. Valores
+  conferidos contra RESUMO_ESPERADO: 6/6 chaves OK.
+- 05/12: bloco 2 (erros, tempos, tokens, return) **também escrito pela sessão a
+  pedido do usuário** ("Faça o bloco 2"), explicado linha a linha. Conceitos:
+  compreensão de lista com filtro, fatiamento [1:], lista vazia como falso,
+  max(), round sem casas → int. testar_fatos: 42/46; as 5 verificações de resumo
+  passam; as 4 falhas restantes são de comparar_com_base (ainda NotImplementedError).

@@ -246,7 +246,75 @@ def resumo_execucao(linhas_exec):
       "tempo_max_s"                 -> round(maior tempo_s, 2)
       "tokens_medios"               -> round(média de tokens), inteiro
     """
-    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+    # --- Bloco 1a: nota geral (quantas respostas, quantas certas, percentual) ---
+    total = len(linhas_exec)
+    acertos = sum(linha["acertou"] for linha in linhas_exec)
+    percentual = round(100 * acertos / total)
+
+    # --- Bloco 1b: nota por ação e por ordem (dicionário de dicionários) ---
+    # Cada ação/ordem é uma "gaveta" com dois contadores; setdefault cria a
+    # gaveta na primeira vez em que a chave aparece e a reaproveita depois.
+    por_acao = {}
+    por_ordem = {}
+    for linha in linhas_exec:
+        gaveta_acao = por_acao.setdefault(linha["categoria"], {"acertos": 0, "total": 0})
+        gaveta_acao["total"] += 1
+        gaveta_acao["acertos"] += linha["acertou"]
+
+        gaveta_ordem = por_ordem.setdefault(linha["ordem"], {"acertos": 0, "total": 0})
+        gaveta_ordem["total"] += 1
+        gaveta_ordem["acertos"] += linha["acertou"]
+
+    # --- Bloco 1c: erros por tipo (as 3 chaves sempre presentes, mesmo zeradas) ---
+    erros_por_tipo = {tipo: 0 for tipo in TIPOS_ERRO}
+    for linha in linhas_exec:
+        if linha["tipo_erro"]:  # string vazia conta como "sem erro"
+            erros_por_tipo[linha["tipo_erro"]] += 1
+
+    # --- Bloco 2a: lista de erros (só as linhas erradas, na ordem do CSV) ---
+    # Compreensão de lista: um "for" com filtro que monta cada item já no
+    # formato pedido (só as 5 chaves; id_caso vira "caso").
+    erros = [
+        {
+            "caso": linha["id_caso"],
+            "ordem": linha["ordem"],
+            "tipo_erro": linha["tipo_erro"],
+            "campos_errados": linha["campos_errados"],
+            "observacao": linha["observacao"],
+        }
+        for linha in linhas_exec
+        if linha["acertou"] == 0
+    ]
+
+    # --- Bloco 2b: tempo e tokens ---
+    tempos = [linha["tempo_s"] for linha in linhas_exec]
+    tempo_medio_s = round(sum(tempos) / len(tempos), 2)
+    # A 1ª resposta inclui a carga a frio do modelo; tirá-la mostra o ritmo normal.
+    restantes = tempos[1:]
+    if restantes:
+        tempo_medio_sem_primeira_s = round(sum(restantes) / len(restantes), 2)
+    else:
+        tempo_medio_sem_primeira_s = None  # 1 linha só: não há média sem a 1ª
+    tempo_max_s = round(max(tempos), 2)
+    tokens_medios = round(sum(linha["tokens"] for linha in linhas_exec) / total)
+
+    # --- Bloco 2c: a ficha-resumo; rótulo e data vêm da 1ª linha ---
+    primeira = linhas_exec[0]
+    return {
+        "rotulo": primeira["versao_agente"],
+        "data": primeira["data"],
+        "acertos": acertos,
+        "total": total,
+        "percentual": percentual,
+        "por_acao": por_acao,
+        "por_ordem": por_ordem,
+        "erros_por_tipo": erros_por_tipo,
+        "erros": erros,
+        "tempo_medio_s": tempo_medio_s,
+        "tempo_medio_sem_primeira_s": tempo_medio_sem_primeira_s,
+        "tempo_max_s": tempo_max_s,
+        "tokens_medios": tokens_medios,
+    }
 
 
 # ROTEIRO de comparar_com_base  (sem a solução)
