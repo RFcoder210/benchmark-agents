@@ -63,3 +63,5 @@ O projeto vai ganhar um "agente analista do eval": Python calcula os fatos de um
 
 ## Resultado
 (preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+
+**Feito (05/12/2026):** criados `fatos.py` (leitura com lacre do oculto, execuções, acertos, caminho_brutos, ler_brutos, contar_travas) e `testar_fatos.py` (Parte A, 33 verificações, com espião de `open`). Evidência: `testar_fatos.py` 33/33 e saída 0; grep de `casos_ocultos` em `fatos.py` vazio; `git status --short resultados/` vazio; `testar_regua.py` 11/11; `testar_dashboard.py` 43/43.
