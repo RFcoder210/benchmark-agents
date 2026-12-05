@@ -45,3 +45,18 @@ O usuário escreveu `resumo_execucao()` e `comparar_com_base()` (T03). Antes de 
 
 ## Resultado
 (preenchido pelo executor ao terminar)
+
+**Executada em 05/12/2026. Nenhuma divergência.**
+
+- `testar_fatos.py`: 67/67 verificações passaram, saída 0.
+
+| Par | Régua oficial (total, ganhos, perdas, decisão) | montar_fatos (total, ganhos, perdas, régua, aprovada) | Igual |
+|---|---|---|---|
+| v15 v15-repeticao | 44 -> 44, [], [], normal, MANTER v15 | 44 -> 44, [], [], normal, False | sim |
+| v7 v8 | 34 -> 40, [C02 C07 C14], [C10], normal, MANTER v7 | 34 -> 40, [C02 C07 C14], [C10], normal, False | sim |
+| v12 v14 --neutra | 41 -> 41, [], [], neutra, APROVAR v14 | 41 -> 41, [], [], neutra, True | sim |
+| v14 v15 --alvo C08 | 41 -> 44, [C09], [], dirigida (C08 0/3 -> 2/3), APROVAR v15 | 41 -> 44, [C09], [], dirigida, True | sim |
+
+v15-repeticao (fatos["versao"]): 44/45; registrar 23/24, perguntar 15/15, ignorar 6/6; ordens 15/14/15 (invertida com 1 erro); erros: 1 de tipo acao (C08 invertida); tempo médio 7,08 s, máximo 31,41 s, `tempo_medio_sem_primeira_s` 6,52 s (< 7,08); tokens médios 2808. Tudo igual ao CLAUDE.md.
+
+`git status --short`: só `.plano/ESTADO.md` (já modificado antes) e este arquivo; nenhum arquivo do projeto alterado.

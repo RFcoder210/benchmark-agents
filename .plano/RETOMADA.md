@@ -1,19 +1,21 @@
-# Retomada — 2026-12-05 (checkpoint antes de compactar, Dia 19)
+# Retomada — 2026-12-05 (checkpoint antes de compactar, Dia 19, 2ª parte)
 ## Feito hoje
-- Objetivo novo escolhido e aprovado: **agente analista do eval** (`.plano/OBJETIVO.md`); Python calcula, `qwen3:4b-instruct` local redige; script + página "Análise"; sem prazo.
-- Plano anterior (app pessoal) arquivado em `.plano/historico/2026-11-app-pessoal/`; plano novo T01–T14 (f16686c).
-- Ambiente pronto (`.plano/AMBIENTE.md`); cronograma de hoje: T01–T04.
-- T01 (1f61464): `fatos.py` lê CSV e brutos e lacra o oculto; testar_fatos Parte A 33/33.
-- T02 (0f5137f): esqueletos de `resumo_execucao()` e `comparar_com_base()`, `montar_fatos()` pronto; Parte B do teste falha de propósito (37/43).
-## Onde paramos
-- **T03 EM_ANDAMENTO, AGUARDA USUÁRIO**: o usuário escreve as duas funções em `fatos.py`, com orientação (ver `.plano/tarefas/T03-usuario-escrever-resumo-e-comparacao.md`). A sessão explica conceitos e revisa; não escreve a solução sem pedido.
+- Objetivo novo aprovado: **agente analista do eval** (`.plano/OBJETIVO.md`); plano T01–T14.
+- T01 (1f61464) e T02 (0f5137f): leitura do CSV/brutos com lacre do oculto; esqueletos.
+- T03 (dd663e9, 30b2bd9): `resumo_execucao()` e `comparar_com_base()` em `fatos.py`
+  **escritas pela sessão a pedido do usuário** ("faça o bloco 1/2", "Faça você"), explicadas
+  linha a linha; testar_fatos 67/67.
+- T04 CONCLUIDA: 4 pares (v15×v15-repeticao, v7×v8, v12×v14 --neutra, v14×v15 --alvo C08)
+  idênticos entre `montar_fatos()` e `comparar_versoes.py`; par dirigido reconferido pela sessão.
+- Cronograma de hoje (T01–T04) cumprido; "Se sobrar cota": nenhuma.
 ## Próxima ação
-1. Orientar a T03: mostrar o roteiro de `resumo_execucao()`, explicar os conceitos (dicionário de dicionários, setdefault, média, round), revisar o código do usuário e rodar `.venv\Scripts\python testar_fatos.py` até N/N.
-2. Depois, T04 (executor-tarefa): conferir os fatos contra `comparar_versoes.py`.
+1. Usuário decide: encerrar o dia com `/encerrar-dia` ou seguir para a T05 (redator: chamada ao
+   modelo, fatos em texto, teste e esqueletos; executor-tarefa, porte M). Ler o uso antes.
 ## Decisões tomadas que não estão em outro arquivo
-- 05/12: a skill encerrar-dia não tem seção "Checkpoint"; o checkpoint foi feito gravando esta retomada.
+- 05/12: a skill encerrar-dia não tem seção "Checkpoint"; o checkpoint é feito gravando esta retomada.
+- 05/12: o usuário preferiu que a sessão escrevesse as funções da T03 e ele analisasse a explicação.
 ## Aguardando o usuário
-- Escrever `resumo_execucao()` e `comparar_com_base()` (T03).
+- Decidir entre encerrar o dia ou seguir para a T05.
 - Apagar o backup `..\benchmark-agents-backup-antes-da-publicacao.bundle` quando quiser.
 ## Ler se necessário
-- `.plano/ESTADO.md`, `.plano/CRONOGRAMA.md`, `fatos.py` (roteiros), `testar_fatos.py` (Parte B).
+- `.plano/ESTADO.md`, `.plano/tarefas/T05-redator-teste-e-esqueletos.md`.
