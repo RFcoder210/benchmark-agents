@@ -198,7 +198,7 @@ def contar_travas(registros):
 
 
 # ---------------------------------------------------------------------------
-# AS DUAS FUNÇÕES CENTRAIS (esqueletos: quem escreve o corpo é você, na T03)
+# AS DUAS FUNÇÕES CENTRAIS (roteiros mantidos; corpos escritos na T03, em 05/12)
 # ---------------------------------------------------------------------------
 
 # ROTEIRO de resumo_execucao  (sem a solução; os passos são só o caminho)

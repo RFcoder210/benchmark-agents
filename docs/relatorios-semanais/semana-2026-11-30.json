@@ -1,0 +1,642 @@
+{
+  "projeto": "Benchmark de agentes",
+  "semana_inicio": "30/11/2026",
+  "versao": "1.0",
+  "atualizado_em": "05/12/2026",
+  "status": "agente analista do eval: entrega 1 (módulo de fatos) pronta; próxima tarefa T05",
+  "como_ler": "Este relatório é material de estudo, não ata. Comece pelo mapa (seção 2), que mostra todas as peças do projeto e destaca em verde o que mudou na semana. Depois leia cada lição da seção 3: o problema, a ideia, o funcionamento e o trecho real do código. No fim, responda às perguntas da seção 8 sem olhar; as respostas estão na última página. Todo termo técnico é explicado na primeira vez que aparece e está reunido no glossário.",
+  "resumo": [
+    "Em 05/12/2026 você escolheu o novo objetivo do projeto: o <b>agente analista do eval</b>, um programa que lê os resultados do benchmark e escreve, em português, a análise crítica de uma execução comparada a uma versão de base.",
+    "A arquitetura também foi decidida por você no mesmo dia: <b>Python calcula, o modelo redige</b>. Todos os números saem de código testado; o modelo de linguagem só transforma esses números em texto.",
+    "A primeira entrega ficou pronta: <b>fatos.py</b>, o módulo que lê o CSV e as respostas cruas, resume uma execução e a compara com a base usando a mesma régua de <b>comparar_versoes.py</b>.",
+    "O conjunto oculto ficou <b>lacrado na leitura</b>: toda linha ou arquivo com final \"-oculto\" é descartado antes de ser convertido ou guardado, e um teste espiona cada arquivo aberto para provar isso.",
+    "As duas funções centrais, resumo_execucao e comparar_com_base, foram escritas pela sessão a seu pedido e explicadas linha a linha; o teste testar_fatos passa em 67 de 67 verificações, e os fatos deram exatamente o mesmo que a régua oficial em 4 pares de versões."
+  ],
+  "mapa": {
+    "texto": "O projeto tem três camadas. Em cima, o <b>painel</b>, que é o que você vê no navegador. No meio, o <b>benchmark</b>, que aplica as provas e anota as notas. Embaixo, o <b>agente</b> e o <b>modelo</b>, que são o aluno sendo avaliado. As setas mostram quem chama quem. Nesta semana surgiu uma quarta peça, no canto de baixo à esquerda: <b>fatos.py</b>, o primeiro módulo do agente analista. Ele só lê o CSV (nunca grava) e reaproveita a régua de comparar_versoes.py. O redator, o script analisar.py e a página Análise ainda não existem; aparecem na lição 3.1 como próximos passos.",
+    "diagrama": {
+      "titulo": "Mapa do projeto em 05/12/2026: quem chama quem.",
+      "colunas": 3,
+      "nos": [
+        {
+          "id": "voce",
+          "texto": "Você\nabre o painel no navegador",
+          "linha": 0,
+          "coluna": 1,
+          "tipo": "externo"
+        },
+        {
+          "id": "painel",
+          "texto": "Painel (app.py)\nmenu com duas páginas",
+          "linha": 1,
+          "coluna": 1
+        },
+        {
+          "id": "visao",
+          "texto": "Visão geral\ndashboard.py: gráficos e números",
+          "linha": 2,
+          "coluna": 0
+        },
+        {
+          "id": "executar",
+          "texto": "Página Executar\nconfirmação, botão e barra de progresso",
+          "linha": 2,
+          "coluna": 1
+        },
+        {
+          "id": "regras",
+          "texto": "Regras e processo\nexecucao.py: pode executar? quanto andou?",
+          "linha": 2,
+          "coluna": 2
+        },
+        {
+          "id": "csv",
+          "texto": "resultados.csv\ntodas as execuções já feitas",
+          "linha": 3,
+          "coluna": 0,
+          "tipo": "dados"
+        },
+        {
+          "id": "bench",
+          "texto": "Benchmark\nbenchmark.py: 15 casos em 3 ordens",
+          "linha": 3,
+          "coluna": 2
+        },
+        {
+          "id": "fatos",
+          "texto": "Fatos (fatos.py)\nresumo e comparação, sem modelo",
+          "linha": 4,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "log",
+          "texto": "Log da execução\numa linha por resposta; a página relê a cada 2 s",
+          "linha": 4,
+          "coluna": 1,
+          "tipo": "dados"
+        },
+        {
+          "id": "agente",
+          "texto": "Agente de gastos\nagente.py: mensagem vira dados",
+          "linha": 4,
+          "coluna": 2
+        },
+        {
+          "id": "regua",
+          "texto": "Régua (comparar_versoes.py)\nganhos, perdas e aprovação",
+          "linha": 5,
+          "coluna": 0
+        },
+        {
+          "id": "ollama",
+          "texto": "Ollama 0.40.4\nservidor local do modelo",
+          "linha": 5,
+          "coluna": 2,
+          "tipo": "externo"
+        }
+      ],
+      "ligacoes": [
+        {
+          "de": "voce",
+          "para": "painel"
+        },
+        {
+          "de": "painel",
+          "para": "visao"
+        },
+        {
+          "de": "painel",
+          "para": "executar"
+        },
+        {
+          "de": "executar",
+          "para": "regras"
+        },
+        {
+          "de": "regras",
+          "para": "bench",
+          "rotulo": "inicia em segundo plano"
+        },
+        {
+          "de": "bench",
+          "para": "csv",
+          "rotulo": "grava 45 linhas"
+        },
+        {
+          "de": "csv",
+          "para": "visao",
+          "rotulo": "lido"
+        },
+        {
+          "de": "csv",
+          "para": "fatos",
+          "rotulo": "lido"
+        },
+        {
+          "de": "fatos",
+          "para": "regua",
+          "rotulo": "reaproveita"
+        },
+        {
+          "de": "bench",
+          "para": "log",
+          "rotulo": "escreve"
+        },
+        {
+          "de": "log",
+          "para": "executar"
+        },
+        {
+          "de": "bench",
+          "para": "agente"
+        },
+        {
+          "de": "agente",
+          "para": "ollama",
+          "rotulo": "pergunta"
+        }
+      ]
+    },
+    "componentes": [
+      {
+        "nome": "Painel (app.py)",
+        "o_que_e": "o programa em Streamlit que você abre no navegador. Ele só monta o menu e entrega cada página.",
+        "analogia": "a recepção de um prédio, que indica a sala certa."
+      },
+      {
+        "nome": "Visão geral (dashboard.py)",
+        "o_que_e": "a página dos gráficos. Ela só lê o CSV e nunca grava nada."
+      },
+      {
+        "nome": "Página Executar",
+        "o_que_e": "a tela do botão. Mostra se o ambiente está pronto, pede a confirmação e exibe o progresso."
+      },
+      {
+        "nome": "Regras e processo (execucao.py)",
+        "o_que_e": "as decisões e o encanamento por trás do botão, sem nenhuma tela. É o que realmente lança e acompanha o benchmark."
+      },
+      {
+        "nome": "Benchmark (benchmark.py)",
+        "o_que_e": "aplica os 15 casos de teste ao agente, em 3 ordens dos exemplos, compara com o gabarito e grava o resultado no CSV e as respostas cruas em resultados/brutos_*.json."
+      },
+      {
+        "nome": "Agente (agente.py) e Ollama",
+        "o_que_e": "o aluno avaliado. O agente monta a pergunta; o Ollama é o programa que roda o modelo de linguagem no seu computador, de graça e sem internet."
+      },
+      {
+        "nome": "resultados.csv e o log",
+        "o_que_e": "dois arquivos. O CSV guarda tudo para sempre; o log é passageiro e serve só para a página saber quanto a execução já andou."
+      },
+      {
+        "nome": "Fatos (fatos.py)",
+        "novo": true,
+        "o_que_e": "o primeiro módulo do agente analista. Lê o CSV e as respostas cruas, descarta o conjunto oculto já na leitura e devolve, sem modelo nenhum, o resumo de uma execução e a comparação dela com a base. Testado por testar_fatos.py (67 verificações).",
+        "analogia": "o contador da escola: soma as notas e preenche o boletim, mas não escreve o parecer."
+      },
+      {
+        "nome": "Régua (comparar_versoes.py)",
+        "o_que_e": "já existia desde outubro: compara duas versões caso a caso e decide se a nova é aprovada. Não mudou nesta semana; fatos.py passou a usar as funções dela em vez de copiar a regra."
+      }
+    ]
+  },
+  "licoes": [
+    {
+      "titulo": "Python calcula, o modelo redige",
+      "data": "05/12/2026",
+      "sessao": "Dia 19",
+      "em_uma_frase": "O analista é dividido em duas metades: uma, em Python, calcula todos os números de forma testável; a outra, o modelo de linguagem, só transforma esses números prontos em texto.",
+      "problema": "Até agora, a análise de cada execução do benchmark (o que melhorou, o que piorou, se a versão passa na régua) era feita pelo Claude na sessão, item a item. O objetivo novo é que um programa faça isso sozinho, com o modelo local <b>qwen3:4b-instruct</b> (gratuito, no Ollama). Só que um modelo de 4 bilhões de parâmetros pode errar contas ou inventar números, e uma análise com um número errado é pior do que nenhuma análise.",
+      "ideia": "Separar a parte <b>determinística</b> (que dá sempre a mesma resposta para a mesma entrada, como uma soma) da parte <b>generativa</b> (o texto produzido pelo modelo, que pode variar e pode errar). Os números saem de funções em Python, que podem ser testadas com valores conhecidos; o modelo recebe esses números já prontos, como <b>fatos</b>, e só redige. O risco de o modelo inventar algo (o que se chama <b>alucinação</b>) não desaparece, mas fica cercado: na T06, uma verificação em Python vai conferir que todo número citado no texto existe nos fatos. Assim o próprio analista é avaliado, não só confiado.",
+      "diagrama": {
+        "titulo": "O agente analista: em verde, o que ficou pronto nesta semana; o resto vem nas tarefas T05 a T09.",
+        "colunas": 2,
+        "nos": [
+          {
+            "id": "dados",
+            "texto": "resultados.csv e brutos\nnúmeros de cada execução",
+            "linha": 0,
+            "coluna": 0,
+            "tipo": "dados"
+          },
+          {
+            "id": "fatos",
+            "texto": "fatos.py (pronto)\nPython calcula",
+            "linha": 1,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "regua",
+            "texto": "comparar_versoes.py\nrégua oficial",
+            "linha": 1,
+            "coluna": 1
+          },
+          {
+            "id": "dic",
+            "texto": "Fatos\num dicionário em JSON",
+            "linha": 2,
+            "coluna": 0,
+            "tipo": "dados"
+          },
+          {
+            "id": "redator",
+            "texto": "Redator (T05 e T06)\no modelo redige",
+            "linha": 3,
+            "coluna": 0
+          },
+          {
+            "id": "modelo",
+            "texto": "qwen3:4b-instruct\nno Ollama local",
+            "linha": 3,
+            "coluna": 1,
+            "tipo": "externo"
+          },
+          {
+            "id": "verif",
+            "texto": "Verificação (T06)\ntodo número citado está nos fatos?",
+            "linha": 4,
+            "coluna": 0
+          },
+          {
+            "id": "saida",
+            "texto": "analisar.py e página Análise\n(T07 a T09)",
+            "linha": 5,
+            "coluna": 0
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "dados",
+            "para": "fatos",
+            "rotulo": "lido"
+          },
+          {
+            "de": "fatos",
+            "para": "regua",
+            "rotulo": "usa"
+          },
+          {
+            "de": "fatos",
+            "para": "dic"
+          },
+          {
+            "de": "dic",
+            "para": "redator",
+            "rotulo": "entrada"
+          },
+          {
+            "de": "redator",
+            "para": "modelo",
+            "rotulo": "pede"
+          },
+          {
+            "de": "redator",
+            "para": "verif",
+            "rotulo": "texto"
+          },
+          {
+            "de": "verif",
+            "para": "saida"
+          }
+        ]
+      },
+      "como_funciona": [
+        "fatos.py lê o CSV e as respostas cruas da execução (os arquivos brutos_*.json) e calcula tudo: acertos por ação e por ordem, erros por tipo, tempo, tokens, ganhos, perdas e a decisão da régua.",
+        "A função montar_fatos junta esses resultados num único <b>dicionário</b> que pode ser gravado como JSON (por isso se diz que ele é <b>serializável</b>). É esse dicionário que o redator vai receber.",
+        "O redator (T05 e T06, ainda por fazer) envia os fatos ao modelo com um prompt próprio, que você vai escrever, e recebe o texto da análise.",
+        "A verificação (T06) procura os números do texto e confere cada um contra os fatos. Pela decisão do plano, ela informa e não bloqueia: a análise é gravada com a lista de números sem lastro à vista.",
+        "Por fim, o script analisar.py (T07) e a página Análise do painel (T08 e T09) gravam e mostram o resultado."
+      ],
+      "como_sabemos": "A metade de Python já está testada: testar_fatos.py passa em 67 de 67 verificações, e na T04 os fatos deram exatamente o mesmo que comparar_versoes.py em 4 pares de versões (lição 3.5). A metade do modelo ainda não existe; ela será medida pela verificação de números (T06) e pela sua avaliação de uma análise real (T10)."
+    },
+    {
+      "titulo": "Lacrar o conjunto oculto já na leitura",
+      "data": "05/12/2026",
+      "sessao": "Dia 19",
+      "em_uma_frase": "Toda linha do CSV e todo arquivo de respostas cujo rótulo termina em \"-oculto\" é descartado no instante em que é lido, antes de qualquer conta, e um teste espiona os arquivos abertos para provar isso.",
+      "problema": "O CSV de resultados guarda todas as execuções, inclusive a validação final no conjunto oculto (rótulo v15-oculto), e a pasta resultados/ guarda as respostas cruas dessa execução. A regra do projeto é que o conjunto oculto não é aberto, lido nem exposto. Um analista que lê o CSV inteiro poderia, sem querer, levar números do oculto para os fatos e daí para o texto do modelo.",
+      "ideia": "<b>Filtrar na fonte</b>: o descarte acontece no ponto de entrada dos dados, e não depois, para que nenhuma função seguinte precise lembrar da regra. Somam-se várias barreiras independentes, o que em segurança se chama <b>defesa em profundidade</b> (se uma camada falhar, a próxima segura). Analogia: o arquivista que nem abre a gaveta trancada, em vez de abri-la e prometer não olhar.",
+      "como_funciona": [
+        "ler_linhas descarta a linha oculta logo que ela sai do CSV, antes de converter os números ou guardá-la na lista (trecho abaixo).",
+        "caminho_brutos, que procura o arquivo de respostas cruas de uma execução, pula qualquer nome que contenha \"-oculto\"; ler_brutos recusa esse nome sem abrir o arquivo.",
+        "montar_fatos confere os dois rótulos pedidos (versão e base) <b>antes</b> de abrir qualquer arquivo e, se um for oculto, levanta um <b>ValueError</b> (um erro comum de Python, que quem chamou pode tratar).",
+        "Fora do código do analista, o hook proteger-oculto.py do Claude Code continua bloqueando a abertura do arquivo de casos ocultos: é a camada que já existia."
+      ],
+      "codigo": {
+        "arquivo": "fatos.py",
+        "linha_inicial": 65,
+        "linha_final": 85,
+        "explicacao": [
+          "Linha 65: caminho=ARQUIVO_CSV é um <b>valor padrão</b>: sem argumento, a função lê o CSV oficial; nos testes, recebe o caminho de um CSV falso numa pasta temporária.",
+          "Linhas 71 a 72: se o arquivo não existe, devolve uma lista vazia em vez de quebrar.",
+          "Linha 75: \"with open(...)\" abre o arquivo e o fecha sozinho no fim do bloco. utf-8-sig lê texto em UTF-8 e descarta a marca invisível (BOM) que pode vir no começo do arquivo.",
+          "Linha 76: csv.DictReader transforma cada linha num dicionário cujas chaves são os nomes do cabeçalho; delimiter=\";\" diz que as colunas são separadas por ponto e vírgula.",
+          "Linhas 78 a 79: o lacre. continue pula direto para a próxima linha do laço; a linha oculta nunca chega às conversões nem ao append.",
+          "Linhas 80 a 83: o CSV só traz texto; int() e float() convertem os números. O tempo vem com vírgula decimal (\"3,25\"), e replace troca a vírgula por ponto antes do float.",
+          "Linha 84: só as linhas permitidas e já convertidas entram na lista."
+        ],
+        "trecho": "def ler_linhas(caminho=ARQUIVO_CSV):\n    \"\"\"Lê o CSV de resultados e devolve uma lista de dicionários (uma por linha).\n    A linha oculta é descartada assim que é lida; os números são convertidos\n    (acertou, execucao_n e tokens para int; tempo_s para float). CSV inexistente\n    devolve lista vazia.\"\"\"\n\n    if not os.path.exists(caminho):\n        return []\n\n    linhas = []\n    with open(caminho, encoding=\"utf-8-sig\", newline=\"\") as arquivo:\n        for linha in csv.DictReader(arquivo, delimiter=\";\"):\n            # Lacre: a linha oculta nem chega a ser convertida ou guardada.\n            if eh_oculto(linha[\"versao_agente\"]):\n                continue\n            linha[\"acertou\"] = int(linha[\"acertou\"])\n            linha[\"execucao_n\"] = int(linha[\"execucao_n\"])\n            linha[\"tokens\"] = int(linha[\"tokens\"])\n            linha[\"tempo_s\"] = float(linha[\"tempo_s\"].replace(\",\", \".\"))\n            linhas.append(linha)\n    return linhas"
+      },
+      "python": [
+        "<b>continue</b>: dentro de um laço for, abandona a volta atual e passa para a próxima.",
+        "<b>csv.DictReader</b>: lê um CSV linha por linha, entregando cada uma como dicionário.",
+        "<b>int() e float()</b>: convertem texto em número inteiro ou decimal. float(\"3,25\") dá erro; por isso a vírgula vira ponto antes."
+      ],
+      "como_sabemos": "A Parte A de testar_fatos.py (33 verificações na T01) cria, numa pasta temporária, um CSV e respostas cruas falsos com um rótulo oculto que carrega a marca \"SEGREDO-OCULTO\". Durante os testes, a função open do Python é trocada por um <b>espião</b> (uma versão que anota cada caminho aberto e depois abre o arquivo normalmente). No fim, o teste confere que nenhum caminho aberto contém \"oculto\", que a marca não aparece em nada do que foi lido e, para não passar por engano, que o espião registrou pelo menos uma abertura. O mesmo teste confere, nos dados reais, que v15-oculto fica fora das execuções disponíveis e que o CSV real não foi modificado."
+    },
+    {
+      "titulo": "Resumir uma execução: resumo_execucao",
+      "data": "05/12/2026",
+      "sessao": "Dia 19",
+      "em_uma_frase": "Uma função recebe as 45 linhas de uma execução e devolve a ficha-resumo: nota geral, nota por ação e por ordem, erros por tipo, lista de erros, tempo e tokens.",
+      "problema": "O redator precisa de números já contados. Para uma execução como a v15-repeticao, são 45 linhas no CSV (15 casos em 3 ordens), e cada uma diz se acertou, qual era a ação esperada, em que ordem dos exemplos rodou, o tipo do erro, o tempo e os tokens. Alguém tem de transformar essas 45 linhas num resumo com chaves sempre iguais.",
+      "ideia": "<b>Agregação</b> (reduzir muitas linhas a poucos totais) com dicionários. O padrão central é o <b>dicionário de dicionários</b>: uma chave por ação (registrar, perguntar, ignorar) e, dentro de cada uma, dois contadores. Analogia do próprio roteiro: o professor que recebe as provas da turma e preenche a ficha com a nota geral, a nota por matéria e a nota por turno. A função foi escrita pela sessão a seu pedido (\"faça o bloco 1\", \"Faça o bloco 2\") e explicada linha a linha; o trecho abaixo é o bloco 1.",
+      "como_funciona": [
+        "Bloco 1a: conta o total de linhas, soma os acertos e calcula o percentual.",
+        "Bloco 1b: percorre as linhas e, para cada ação e cada ordem, soma 1 ao total e o valor de acertou (0 ou 1) aos acertos.",
+        "Bloco 1c: cria as 3 chaves de tipo de erro valendo 0 e soma 1 para cada linha com erro.",
+        "Bloco 2a: monta a lista de erros com uma <b>compreensão de lista</b> (um for com filtro escrito numa linha só), guardando só 5 campos de cada linha errada.",
+        "Bloco 2b: calcula o tempo médio, o tempo médio sem a 1ª resposta (tempos[1:], que deixa de fora a <b>carga a frio</b>, o tempo de carregar o modelo na memória), o tempo máximo e a média de tokens.",
+        "Bloco 2c: devolve tudo num dicionário; rótulo e data vêm da 1ª linha."
+      ],
+      "codigo": {
+        "arquivo": "fatos.py",
+        "linha_inicial": 249,
+        "linha_final": 272,
+        "explicacao": [
+          "Linha 250: len conta as linhas, ou seja, quantas respostas a execução teve.",
+          "Linha 251: sum com uma <b>expressão geradora</b> (o for dentro dos parênteses): soma o campo acertou de cada linha, que vale 0 ou 1. A soma é o número de acertos.",
+          "Linha 252: round arredonda o percentual para inteiro.",
+          "Linhas 257 a 258: dois dicionários vazios, que vão receber uma gaveta por ação e por ordem.",
+          "Linha 260: setdefault devolve a gaveta da ação se ela já existe; se não existe, cria {\"acertos\": 0, \"total\": 0}, guarda no dicionário e a devolve. gaveta_acao aponta para o mesmo dicionário que está dentro de por_acao: mudar um é mudar o outro.",
+          "Linhas 261 a 262: += soma ao valor atual. Somar acertou (0 ou 1) conta os acertos sem precisar de if.",
+          "Linhas 264 a 266: o mesmo, agrupando pela ordem dos exemplos (original, invertida, girada).",
+          "Linha 269: uma <b>compreensão de dicionário</b> cria as 3 chaves de TIPOS_ERRO valendo 0, para elas aparecerem mesmo quando não há erro.",
+          "Linhas 270 a 272: \"if linha[\"tipo_erro\"]\" é falso para o texto vazio; só as linhas com erro somam 1."
+        ],
+        "trecho": "    # --- Bloco 1a: nota geral (quantas respostas, quantas certas, percentual) ---\n    total = len(linhas_exec)\n    acertos = sum(linha[\"acertou\"] for linha in linhas_exec)\n    percentual = round(100 * acertos / total)\n\n    # --- Bloco 1b: nota por ação e por ordem (dicionário de dicionários) ---\n    # Cada ação/ordem é uma \"gaveta\" com dois contadores; setdefault cria a\n    # gaveta na primeira vez em que a chave aparece e a reaproveita depois.\n    por_acao = {}\n    por_ordem = {}\n    for linha in linhas_exec:\n        gaveta_acao = por_acao.setdefault(linha[\"categoria\"], {\"acertos\": 0, \"total\": 0})\n        gaveta_acao[\"total\"] += 1\n        gaveta_acao[\"acertos\"] += linha[\"acertou\"]\n\n        gaveta_ordem = por_ordem.setdefault(linha[\"ordem\"], {\"acertos\": 0, \"total\": 0})\n        gaveta_ordem[\"total\"] += 1\n        gaveta_ordem[\"acertos\"] += linha[\"acertou\"]\n\n    # --- Bloco 1c: erros por tipo (as 3 chaves sempre presentes, mesmo zeradas) ---\n    erros_por_tipo = {tipo: 0 for tipo in TIPOS_ERRO}\n    for linha in linhas_exec:\n        if linha[\"tipo_erro\"]:  # string vazia conta como \"sem erro\"\n            erros_por_tipo[linha[\"tipo_erro\"]] += 1"
+      },
+      "python": [
+        "<b>sum e len</b>: somam e contam os itens de uma sequência.",
+        "<b>setdefault(chave, valor_inicial)</b>: pega o valor da chave ou, se ela não existe, cria com o valor inicial. Evita o \"if chave not in dicionario\".",
+        "<b>Valor de verdade</b>: em Python, texto vazio, lista vazia, 0 e None contam como falso num if.",
+        "<b>Fatiamento</b>: lista[1:] é a lista sem o primeiro item; com uma lista de um item só, dá uma lista vazia, e por isso a função devolve None nesse caso.",
+        "<b>round</b>: round(x, 2) deixa 2 casas; round(x) sem casas devolve um inteiro."
+      ],
+      "como_sabemos": "A Parte B de testar_fatos.py compara o resumo inteiro com um resultado calculado à mão (lição 3.5) e testa o caso-limite de uma linha só (tempo sem a 1ª igual a None, os 3 tipos de erro zerados). Nos dados reais, a T04 conferiu o resumo da v15-repeticao: 44 de 45; registrar 23/24, perguntar 15/15, ignorar 6/6; um único erro, do tipo ação, no C08 na ordem invertida; tempo médio 7,08 s, máximo 31,41 s e 6,52 s sem a 1ª resposta; 2808 tokens por resposta. Tudo igual ao registrado no CLAUDE.md."
+    },
+    {
+      "titulo": "Comparar com a base reaproveitando a régua oficial",
+      "data": "05/12/2026",
+      "sessao": "Dia 19",
+      "em_uma_frase": "comparar_com_base monta o boletim caso a caso e lista as condições da régua, mas a decisão de aprovar vem sempre da função oficial de comparar_versoes.py, nunca de uma conta nova.",
+      "problema": "O analista precisa dizer, para cada caso, como estava na base e como ficou na versão nova, e se a nova passa na régua (normal, neutra ou dirigida). Essas regras já existem em comparar_versoes.py, decididas por você em outubro de 2026 (16/10, 17/10 e 23/10). Se fatos.py reescrevesse a regra, haveria duas cópias, e um ajuste futuro numa delas faria as duas discordarem em silêncio.",
+      "ideia": "<b>Fonte única da verdade</b>: cada regra mora num lugar só, e quem precisa dela chama esse lugar. comparar_com_base importa contar_mudancas (ganhos e perdas), situacao (0 a 3 acertos em palavras) e versao_aprovada (a decisão) e só acrescenta o que faltava: o boletim caso a caso e a lista de condições com valor, limite e se foi cumprida, para o texto poder explicar a decisão. A função foi escrita pela sessão a seu pedido (\"Faça você\") e explicada linha a linha. Analogia do roteiro: comparar o boletim desta turma com o do ano passado e, no fim, aplicar o regulamento da escola, que já está escrito.",
+      "como_funciona": [
+        "Chama contar_mudancas para obter as listas de ganhos e perdas.",
+        "Para cada caso da base, em ordem alfabética, anota os acertos na base e na nova, a situação de cada um e se a situação mudou.",
+        "Soma os totais e calcula o máximo possível (3 vezes o número de casos).",
+        "Escolhe a régua: dirigida se há caso-alvo, senão neutra se pedida, senão normal; monta as condições de cada uma (normal: perdas, ganhos e total; neutra: perdas e total; dirigida: perdas, subida do caso-alvo e total), com os limites MAXIMO_PERDAS, MINIMO_GANHOS e MINIMO_SUBIDA_ALVO importados de comparar_versoes.py.",
+        "Na linha 410, fora do trecho abaixo, a decisão vem de versao_aprovada(...). As condições servem só para explicá-la."
+      ],
+      "codigo": {
+        "arquivo": "fatos.py",
+        "linha_inicial": 362,
+        "linha_final": 384,
+        "explicacao": [
+          "Linha 363: contar_mudancas devolve duas listas de uma vez; \"ganhos, perdas = ...\" é o <b>desempacotamento</b>, que guarda cada uma numa variável.",
+          "Linha 367: sorted(acertos_base) percorre as chaves do dicionário (os casos) em ordem alfabética, para o boletim sair sempre igual.",
+          "Linha 369: get(caso, 0) devolve 0 quando o caso não aparece na versão nova, a mesma regra que contar_mudancas usa.",
+          "Linhas 370 a 371: situacao traduz 0 a 3 em palavras (estável certo, estável errado ou sensível). É reaproveitada, não reescrita.",
+          "Linhas 372 a 379: cada caso vira um pequeno dicionário, acrescentado à lista casos. \"mudou\" é True ou False, resultado da comparação das duas situações.",
+          "Linhas 382 a 384: .values() entrega só os números do dicionário; sum os soma. O máximo é 3 ordens vezes o número de casos (45 para 15 casos)."
+        ],
+        "trecho": "    # --- 1. Ganhos e perdas: a regra já existe, só reaproveitamos ---\n    ganhos, perdas = contar_mudancas(acertos_base, acertos_nova)\n\n    # --- 2. Boletim caso a caso, em ordem alfabética dos casos da base ---\n    casos = []\n    for caso in sorted(acertos_base):\n        base = acertos_base[caso]\n        nova = acertos_nova.get(caso, 0)  # caso ausente na nova conta como 0\n        situacao_base = situacao(base)\n        situacao_nova = situacao(nova)\n        casos.append({\n            \"caso\": caso,\n            \"base\": base,\n            \"nova\": nova,\n            \"situacao_base\": situacao_base,\n            \"situacao_nova\": situacao_nova,\n            \"mudou\": situacao_base != situacao_nova,\n        })\n\n    # --- 3. Totais (somas dos valores dos dicionários) ---\n    total_base = sum(acertos_base.values())\n    total_nova = sum(acertos_nova.values())\n    maximo = 3 * len(acertos_base)"
+      },
+      "python": [
+        "<b>dict.get(chave, padrão)</b>: lê a chave sem dar erro quando ela não existe, devolvendo o padrão.",
+        "<b>Desempacotamento</b>: a, b = função() guarda os dois valores devolvidos em duas variáveis.",
+        "<b>if, elif, else</b>: escolhe um único caminho entre vários; usado para escolher a régua.",
+        "<b>Importar em vez de copiar</b>: from comparar_versoes import versao_aprovada traz a função pronta para dentro de fatos.py."
+      ],
+      "como_sabemos": "Os testes da Parte B cobrem as três réguas com dados inventados e conferem que \"aprovada\" é igual ao que versao_aprovada devolve e ao fato de todas as condições estarem cumpridas. Um deles usa os mesmos dados nas réguas neutra e normal: a neutra aprova e a normal reprova, porque não houve ganhos. Nos dados reais, a T04 conferiu 4 pares (lição 3.5)."
+    },
+    {
+      "titulo": "Testar com valores calculados à mão e conferir contra a régua oficial",
+      "data": "05/12/2026",
+      "sessao": "Dia 19",
+      "em_uma_frase": "O resultado esperado do teste foi calculado à mão, antes de as funções existirem, e depois os fatos foram conferidos, pela linha de comando, contra a régua oficial em 4 pares de versões reais.",
+      "problema": "Se o valor esperado de um teste for obtido rodando a própria função testada, o teste só prova que a função concorda consigo mesma. E dados inventados, por melhores que sejam, não garantem que os números batem com os do benchmark de verdade.",
+      "ideia": "Duas conferências independentes. Primeiro, um <b>oráculo de teste</b> (a fonte da resposta certa) que não depende do código testado: linhas inventadas pequenas o bastante para contar no papel, cobrindo de propósito um erro de cada tipo. Segundo, uma <b>conferência cruzada</b>: os mesmos dados reais passam por dois caminhos diferentes (fatos.py e comparar_versoes.py), e os resultados têm de ser idênticos.",
+      "como_funciona": [
+        "T02: os testes da Parte B foram escritos com os valores à mão e as duas funções ainda vazias (só com o <b>esqueleto</b>: nome, documentação e um NotImplementedError, o erro que diz \"ainda não implementado\"). Resultado: 37 de 43, e as 6 falhas eram exatamente os blocos que chamavam os esqueletos.",
+        "Ainda na T02, uma implementação de referência temporária, fora do projeto, deu 67 de 67, confirmando que os valores à mão estavam certos antes de você ou a sessão escrever as funções.",
+        "T03: com as funções escritas, testar_fatos passou em 67 de 67.",
+        "T04: para cada par, a régua oficial e montar_fatos foram rodados e comparados. v15 x v15-repeticao (normal): 44 para 44, sem ganhos nem perdas, manter. v7 x v8 (normal): 34 para 40, ganhos C02, C07 e C14, perda C10, manter. v12 x v14 (neutra): 41 para 41, aprovar. v14 x v15 (dirigida, alvo C08): 41 para 44, ganho C09, aprovar. Nenhuma divergência."
+      ],
+      "codigo": {
+        "arquivo": "testar_fatos.py",
+        "linha_inicial": 227,
+        "linha_final": 261,
+        "explicacao": [
+          "Linhas 227 a 228: o comentário mostra a conta feita no papel: soma dos tempos 28, média 28/9 = 3,11; sem a 1ª, 18/8 = 2,25; máximo 10; média de tokens 2000.",
+          "Linhas 229 a 239: 9 linhas inventadas, 3 casos em 3 ordens. A 1ª tem tempo 10, para imitar a carga a frio; C02 invertida é um erro de ação, C03 original de formato e C03 invertida de campos: cada contador de erro é exercitado.",
+          "Linhas 241 a 261: o resumo esperado, escrito à mão chave por chave. O teste compara o dicionário inteiro com ==, então qualquer chave a mais, a menos ou com valor diferente faz o teste falhar.",
+          "Linha 243: 6 acertos em 9 dá 66,7%, que round transforma em 67."
+        ],
+        "trecho": "# 3 casos x 3 ordens. Tempos: 10 + 2+2 + 2+4+2 + 2+2+2 = 28 (média 28/9 = 3,11;\n# sem a 1ª: 18/8 = 2,25; máximo 10). Tokens: 3x1000 + 3x2000 + 3x3000 -> média 2000.\nLINHAS_MAO = [\n    linha_mao(\"C01\", \"registrar\", \"original\", 1, tempo=10.0, tokens=1000),\n    linha_mao(\"C01\", \"registrar\", \"invertida\", 1, tokens=1000),\n    linha_mao(\"C01\", \"registrar\", \"girada\", 1, tokens=1000),\n    linha_mao(\"C02\", \"perguntar\", \"original\", 1, tokens=2000),\n    linha_mao(\"C02\", \"perguntar\", \"invertida\", 0, tipo=\"acao\", obs=\"registrou\", tempo=4.0, tokens=2000),\n    linha_mao(\"C02\", \"perguntar\", \"girada\", 1, tokens=2000),\n    linha_mao(\"C03\", \"ignorar\", \"original\", 0, tipo=\"formato\", obs=\"sem JSON\", tokens=3000),\n    linha_mao(\"C03\", \"ignorar\", \"invertida\", 0, tipo=\"campos\", campos=\"valor\", obs=\"valor errado\", tokens=3000),\n    linha_mao(\"C03\", \"ignorar\", \"girada\", 1, tokens=3000),\n]\n\nRESUMO_ESPERADO = {\n    \"rotulo\": \"vT\", \"data\": \"2026-02-01 10:00\",\n    \"acertos\": 6, \"total\": 9, \"percentual\": 67,\n    \"por_acao\": {\"registrar\": {\"acertos\": 3, \"total\": 3},\n                 \"perguntar\": {\"acertos\": 2, \"total\": 3},\n                 \"ignorar\": {\"acertos\": 1, \"total\": 3}},\n    \"por_ordem\": {\"original\": {\"acertos\": 2, \"total\": 3},\n                  \"invertida\": {\"acertos\": 1, \"total\": 3},\n                  \"girada\": {\"acertos\": 3, \"total\": 3}},\n    \"erros_por_tipo\": {\"formato\": 1, \"acao\": 1, \"campos\": 1},\n    \"erros\": [\n        {\"caso\": \"C02\", \"ordem\": \"invertida\", \"tipo_erro\": \"acao\",\n         \"campos_errados\": \"\", \"observacao\": \"registrou\"},\n        {\"caso\": \"C03\", \"ordem\": \"original\", \"tipo_erro\": \"formato\",\n         \"campos_errados\": \"\", \"observacao\": \"sem JSON\"},\n        {\"caso\": \"C03\", \"ordem\": \"invertida\", \"tipo_erro\": \"campos\",\n         \"campos_errados\": \"valor\", \"observacao\": \"valor errado\"},\n    ],\n    \"tempo_medio_s\": 3.11, \"tempo_medio_sem_primeira_s\": 2.25,\n    \"tempo_max_s\": 10.0, \"tokens_medios\": 2000,\n}"
+      },
+      "python": [
+        "<b>Constante em maiúsculas</b>: LINHAS_MAO e RESUMO_ESPERADO são nomes em maiúsculas por convenção, para dizer que não mudam.",
+        "<b>Comparar dicionários com ==</b>: dois dicionários são iguais quando têm as mesmas chaves com os mesmos valores, em qualquer ordem."
+      ],
+      "como_sabemos": "testar_fatos.py: 67 de 67 verificações, com código de saída 0. Tabela da T04 registrada em .plano/tarefas/T04-conferir-fatos.md, com os 4 pares idênticos."
+    }
+  ],
+  "glossario": [
+    {
+      "termo": "Agente analista do eval",
+      "definicao": "programa que lê os resultados de uma avaliação e escreve a análise crítica deles.",
+      "no_projeto": "o objetivo aprovado em 05/12/2026; fatos.py é a primeira peça."
+    },
+    {
+      "termo": "Determinístico",
+      "definicao": "que dá sempre a mesma saída para a mesma entrada.",
+      "no_projeto": "as funções de fatos.py; por isso podem ser testadas com valores conhecidos."
+    },
+    {
+      "termo": "Generativo",
+      "definicao": "produzido por um modelo de linguagem; pode variar e pode errar.",
+      "no_projeto": "o texto do redator (T05 e T06)."
+    },
+    {
+      "termo": "Alucinação",
+      "definicao": "quando o modelo afirma algo que não está nos dados, como um número inventado.",
+      "no_projeto": "o risco que a verificação de números da T06 vai medir."
+    },
+    {
+      "termo": "Fatos",
+      "definicao": "os números já calculados por código, entregues prontos ao modelo.",
+      "no_projeto": "o dicionário devolvido por montar_fatos."
+    },
+    {
+      "termo": "Serializável",
+      "definicao": "que pode ser gravado como texto (por exemplo, JSON) e lido de volta.",
+      "no_projeto": "o teste confere que json.dumps funciona sobre os fatos."
+    },
+    {
+      "termo": "Filtrar na fonte",
+      "definicao": "descartar um dado proibido no ponto em que ele entra no programa.",
+      "no_projeto": "ler_linhas descarta a linha oculta antes de convertê-la."
+    },
+    {
+      "termo": "Defesa em profundidade",
+      "definicao": "várias barreiras independentes, para que a falha de uma só não cause o dano.",
+      "no_projeto": "lacre em ler_linhas, caminho_brutos, ler_brutos e montar_fatos, mais o hook proteger-oculto.py."
+    },
+    {
+      "termo": "Espião",
+      "definicao": "versão de uma função que anota como foi chamada e depois faz o trabalho original.",
+      "no_projeto": "open_espiao em testar_fatos.py, que anota cada arquivo aberto."
+    },
+    {
+      "termo": "ValueError",
+      "definicao": "erro de Python para um valor inadequado; quem chamou pode tratá-lo com try e except.",
+      "no_projeto": "levantado por montar_fatos para rótulo oculto, alvo inexistente ou réguas misturadas."
+    },
+    {
+      "termo": "Agregação",
+      "definicao": "reduzir muitas linhas a poucos totais (somas, contagens, médias).",
+      "no_projeto": "resumo_execucao reduz 45 linhas a uma ficha."
+    },
+    {
+      "termo": "Expressão geradora",
+      "definicao": "um for dentro de parênteses que produz valores um a um, sem montar uma lista.",
+      "no_projeto": "sum(linha[\"acertou\"] for linha in linhas_exec)."
+    },
+    {
+      "termo": "Compreensão de lista e de dicionário",
+      "definicao": "um for, com filtro opcional, escrito numa linha só para montar uma lista ou um dicionário.",
+      "no_projeto": "a lista de erros e o dicionário erros_por_tipo."
+    },
+    {
+      "termo": "Fatiamento",
+      "definicao": "pegar um pedaço de uma lista pelos índices.",
+      "no_projeto": "tempos[1:], os tempos sem a 1ª resposta."
+    },
+    {
+      "termo": "Carga a frio",
+      "definicao": "o tempo extra da 1ª resposta, quando o modelo ainda está sendo carregado na memória.",
+      "no_projeto": "31,41 s na 1ª resposta da v15-repeticao; sem ela, a média cai de 7,08 s para 6,52 s."
+    },
+    {
+      "termo": "Fonte única da verdade",
+      "definicao": "cada regra mora num lugar só, e quem precisa dela a chama em vez de copiá-la.",
+      "no_projeto": "comparar_com_base chama versao_aprovada de comparar_versoes.py."
+    },
+    {
+      "termo": "Desempacotamento",
+      "definicao": "guardar em várias variáveis os valores que uma função devolve juntos.",
+      "no_projeto": "ganhos, perdas = contar_mudancas(...)."
+    },
+    {
+      "termo": "Esqueleto",
+      "definicao": "função com nome, documentação e roteiro, mas sem o corpo; costuma levantar NotImplementedError.",
+      "no_projeto": "resumo_execucao e comparar_com_base na T02, antes da T03."
+    },
+    {
+      "termo": "Oráculo de teste",
+      "definicao": "a fonte da resposta certa que o teste usa para comparar.",
+      "no_projeto": "RESUMO_ESPERADO, calculado à mão em testar_fatos.py."
+    },
+    {
+      "termo": "Conferência cruzada",
+      "definicao": "obter o mesmo resultado por dois caminhos diferentes e conferir que coincidem.",
+      "no_projeto": "T04: fatos.py contra comparar_versoes.py em 4 pares."
+    },
+    {
+      "termo": "Valor de verdade",
+      "definicao": "como um valor se comporta num if: texto vazio, lista vazia, 0 e None são falsos.",
+      "no_projeto": "if linha[\"tipo_erro\"] e if restantes em resumo_execucao."
+    }
+  ],
+  "decisoes": [
+    {
+      "data": "05/12/2026",
+      "quem": "usuário",
+      "texto": "Novo objetivo do projeto: o agente analista do eval. O plano do app pessoal, concluído em 27/11/2026, foi arquivado."
+    },
+    {
+      "data": "05/12/2026",
+      "quem": "usuário",
+      "texto": "Arquitetura \"Python calcula, o modelo redige\"; modelo qwen3:4b-instruct no Ollama local; saída em script e numa página \"Análise\" do painel; sem prazo fixo."
+    },
+    {
+      "data": "05/12/2026",
+      "quem": "usuário",
+      "texto": "Plano T01 a T14 aprovado, em 5 entregas: fatos, redator, script, página e análise real com documentação."
+    },
+    {
+      "data": "05/12/2026",
+      "quem": "sessão, no plano aprovado",
+      "texto": "A verificação de números informa e não bloqueia: a análise é gravada mesmo com números sem lastro, listados à vista. A base oficial fica numa constante, BASE_OFICIAL = \"v15\", em fatos.py."
+    },
+    {
+      "data": "05/12/2026",
+      "quem": "sessão",
+      "texto": "fatos.py não usa comparar_versoes.acertos_por_caso, porque aquela função encerra o programa (sys.exit) quando falta a versão e não filtra o oculto; a contagem foi refeita com ValueError e com o lacre. As regras de ganhos, perdas e aprovação, ao contrário, são importadas."
+    },
+    {
+      "data": "05/12/2026",
+      "quem": "usuário",
+      "texto": "Na T03, a sessão escreveu as duas funções a seu pedido e as explicou linha a linha. Nas próximas tarefas suas, a sessão vai oferecer as duas opções: você escreve com orientação, ou a sessão escreve e explica."
+    }
+  ],
+  "aprendizados": [
+    "(05/12) Escrever o teste antes do código deixa a falha visível: na T02, 37 de 43 passaram, e as 6 falhas eram exatamente os blocos que chamavam as funções ainda vazias. Quando as funções ficaram prontas, o mesmo teste passou para 67 de 67.",
+    "(05/12) Um teste também precisa provar que observou alguma coisa: o espião de open poderia \"passar\" sem ter visto arquivo nenhum, por isso há uma verificação extra de que ele registrou aberturas.",
+    "(05/12) Uma função que encerra o programa (sys.exit) serve bem num script de terminal, mas não pode ser reaproveitada como peça de outro programa: por isso a contagem de acertos foi refeita em fatos.py com ValueError.",
+    "(05/12) Dado novo da T04: o tempo médio da v15-repeticao é 7,08 s, mas 6,52 s sem a 1ª resposta. A carga a frio explica parte da diferença para os 5,4 s da v15; se ela explica o resto é a conferir."
+  ],
+  "proximos": [
+    "<b>Construir</b> o redator (T05): a chamada ao modelo com temperatura 0 e a conversão dos fatos em texto compacto. Você vai ver como um programa conversa com um modelo local pelo Ollama.",
+    "<b>Escrever</b> o prompt do analista e a verificação de números (T06), você mesmo ou com a sessão explicando. Você vai aprender a avaliar um agente pelo que ele afirma, e não só confiar no texto.",
+    "<b>Montar</b> o script analisar.py (T07), que grava fatos, texto e verificação em Markdown. Você vai rever argparse e aprender a montar um relatório em texto a partir de dados.",
+    "<b>Criar</b> a página Análise do painel (T08 e T09), testada com um redator falso. Você vai reaplicar a separação entre regras e tela que já usou na página Executar."
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Por que os números da análise saem de Python, e não do próprio modelo?",
+      "resposta": "Porque código determinístico dá sempre o mesmo resultado e pode ser testado com valores conhecidos; um modelo de 4B pode errar contas ou inventar números. O modelo só redige a partir de fatos prontos, e a verificação da T06 confere os números que ele citar."
+    },
+    {
+      "pergunta": "Por que o lacre do oculto fica em ler_linhas, logo na leitura, e não numa função posterior?",
+      "resposta": "Porque assim nenhuma função seguinte precisa lembrar da regra: a linha oculta nem chega a existir na lista. Filtrar depois exigiria que todas as funções acertassem sempre."
+    },
+    {
+      "pergunta": "Para que serve a verificação de que o espião registrou pelo menos uma abertura?",
+      "resposta": "Para o teste não passar por engano. Se o espião não tivesse sido instalado, ele não veria arquivo nenhum e a verificação \"nenhum caminho com oculto\" passaria sem provar nada."
+    },
+    {
+      "pergunta": "Em resumo_execucao, o que setdefault devolve, e por que alterar gaveta_acao altera por_acao?",
+      "resposta": "Devolve a gaveta da ação, criando-a com os dois contadores zerados se ela ainda não existe. gaveta_acao não é uma cópia: aponta para o mesmo dicionário guardado dentro de por_acao."
+    },
+    {
+      "pergunta": "Por que o resumo traz o tempo médio sem a 1ª resposta?",
+      "resposta": "Porque a 1ª resposta inclui a carga a frio do modelo (31,41 s na v15-repeticao), que puxa a média para cima e não reflete o ritmo normal: 7,08 s com ela, 6,52 s sem ela."
+    },
+    {
+      "pergunta": "Por que comparar_com_base chama versao_aprovada em vez de decidir por conta própria a partir das condições?",
+      "resposta": "Para a regra morar num lugar só (fonte única da verdade). Se houvesse uma segunda cópia, um ajuste futuro na régua faria as duas discordarem. As condições só explicam a decisão."
+    },
+    {
+      "pergunta": "Por que o resumo esperado do teste foi calculado à mão, e não rodando a função?",
+      "resposta": "Porque um valor esperado tirado da própria função só prova que ela concorda consigo mesma. Calculado à mão, ele é um oráculo independente; a T04 acrescentou uma segunda prova, comparando com comparar_versoes.py."
+    },
+    {
+      "pergunta": "Por que fatos.py não reaproveitou acertos_por_caso de comparar_versoes.py, se reaproveitou as outras funções?",
+      "resposta": "Porque aquela função encerra o programa com sys.exit quando falta a versão e não filtra o oculto. Para uma peça usada por outros programas, o certo é levantar ValueError e lacrar o oculto."
+    }
+  ]
+}
