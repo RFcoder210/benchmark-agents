@@ -1,20 +1,19 @@
-# Retomada — 2026-11-27
+# Retomada — 2026-12-05 (checkpoint antes de compactar, Dia 19)
 ## Feito hoje
-- Relatório semanal em PDF (f8cbfee, 1698630): skill `relatorio-semanal`, passo 5c do `/encerrar-dia`, padrão didático; edição atualizada no encerramento.
-- T10 (f9a3484): 1ª execução real pelo botão, `v15-repeticao`, 44/45. T11 (84e0cb8): idêntica à v15, suíte sem modelo passando.
-- T12 (2f1d629): README e CLAUDE.md documentam a página Executar; "ignorar 3/3" corrigido para 6/6. T13 (d13fc65): plano T01–T13 concluído.
-- Página Executar (11b0dcc): "Carregando o modelo" no aquecimento e sugestão de rótulo sempre livre (`rotulo_livre()`); testar_executar 39/39.
-- Mod `painel-tarefas` 0.2.0 (fora do repositório): mostra o plano de `.plano/ESTADO.md` em pendentes e concluídas; `TASKS.md` com 4 itens desmarcados (estavam marcados por engano).
+- Objetivo novo escolhido e aprovado: **agente analista do eval** (`.plano/OBJETIVO.md`); Python calcula, `qwen3:4b-instruct` local redige; script + página "Análise"; sem prazo.
+- Plano anterior (app pessoal) arquivado em `.plano/historico/2026-11-app-pessoal/`; plano novo T01–T14 (f16686c).
+- Ambiente pronto (`.plano/AMBIENTE.md`); cronograma de hoje: T01–T04.
+- T01 (1f61464): `fatos.py` lê CSV e brutos e lacra o oculto; testar_fatos Parte A 33/33.
+- T02 (0f5137f): esqueletos de `resumo_execucao()` e `comparar_com_base()`, `montar_fatos()` pronto; Parte B do teste falha de propósito (37/43).
 ## Onde paramos
-- O objetivo do app pessoal (`.plano/OBJETIVO.md`) está cumprido; não há tarefa nem pendência aberta.
-- Ollama 0.40.4 e o painel 8501 podem ainda estar ligados; podem ser fechados.
-## Próxima ação (a primeira coisa de amanhã)
-1. Escolher com o usuário o próximo objetivo, entre os itens de `TASKS.md` (Someday): agente analista do eval (a memória pede para lembrá-lo agora que o app está pronto), novos casos ocultos para a v16, experimento com o qwen3:4b (thinking).
-2. Se for um objetivo novo de orquestração: reescrever `.plano/OBJETIVO.md` e rodar `/orquestrar` (Etapa 1, análise).
+- **T03 EM_ANDAMENTO, AGUARDA USUÁRIO**: o usuário escreve as duas funções em `fatos.py`, com orientação (ver `.plano/tarefas/T03-usuario-escrever-resumo-e-comparacao.md`). A sessão explica conceitos e revisa; não escreve a solução sem pedido.
+## Próxima ação
+1. Orientar a T03: mostrar o roteiro de `resumo_execucao()`, explicar os conceitos (dicionário de dicionários, setdefault, média, round), revisar o código do usuário e rodar `.venv\Scripts\python testar_fatos.py` até N/N.
+2. Depois, T04 (executor-tarefa): conferir os fatos contra `comparar_versoes.py`.
 ## Decisões tomadas que não estão em outro arquivo
-- 27/11: o usuário acompanha pelo Remote Control e não vê a tela do PC; arquivos e resultados vão por SendUserFile.
-- 27/11: correções de interface da página Executar feitas na mesma sessão, a pedido do usuário ("Sim, corrija agora").
+- 05/12: a skill encerrar-dia não tem seção "Checkpoint"; o checkpoint foi feito gravando esta retomada.
 ## Aguardando o usuário
-- Escolha do próximo objetivo. Apagar o backup `..\benchmark-agents-backup-antes-da-publicacao.bundle` quando quiser (tem o e-mail pessoal).
+- Escrever `resumo_execucao()` e `comparar_com_base()` (T03).
+- Apagar o backup `..\benchmark-agents-backup-antes-da-publicacao.bundle` quando quiser.
 ## Ler se necessário
-- `TASKS.md`, `.plano/OBJETIVO.md`, `docs/relatorios-semanais/semana-2026-11-23.pdf`.
+- `.plano/ESTADO.md`, `.plano/CRONOGRAMA.md`, `fatos.py` (roteiros), `testar_fatos.py` (Parte B).
