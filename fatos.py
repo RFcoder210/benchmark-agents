@@ -19,7 +19,15 @@ import os
 from datetime import datetime
 
 from benchmark import ARQUIVO_CSV, PASTA_RESULTADOS
-from comparar_versoes import NOMES_ORDENS
+from comparar_versoes import (
+    MAXIMO_PERDAS,
+    MINIMO_GANHOS,
+    MINIMO_SUBIDA_ALVO,
+    NOMES_ORDENS,
+    contar_mudancas,
+    situacao,
+    versao_aprovada,
+)
 
 # Versão oficial de referência. Atualize junto do HISTORICO do dashboard.py
 # ao aprovar uma nova versão.
@@ -39,6 +47,10 @@ SINAIS_BRUTOS = [
     "categoria_divergente",
     "dica_categoria",
 ]
+
+# Valores possíveis, fixos, para os resumos terem sempre as mesmas chaves.
+ACOES = ["registrar", "perguntar", "ignorar"]
+TIPOS_ERRO = ["formato", "acao", "campos"]
 
 # Formatos de data: o CSV grava o início da execução; o nome do brutos, o fim.
 FORMATO_DATA_CSV = "%Y-%m-%d %H:%M"
@@ -183,3 +195,144 @@ def contar_travas(registros):
                 contagem[sinal] += 1
                 casos[sinal].append(f"{registro['id_caso']} ({registro.get('ordem', 'original')})")
     return {"contagem": contagem, "casos": casos}
+
+
+# ---------------------------------------------------------------------------
+# AS DUAS FUNÇÕES CENTRAIS (esqueletos: quem escreve o corpo é você, na T03)
+# ---------------------------------------------------------------------------
+
+# ROTEIRO de resumo_execucao  (sem a solução; os passos são só o caminho)
+#
+# Analogia: você é o professor que recebeu as provas de uma turma (as linhas
+# da execução) e precisa preencher a ficha-resumo: nota geral, nota por
+# matéria (ação), nota por turno (ordem), tipos de erro e tempo gasto.
+#
+# Passos:
+#   1. Conte `total` (len) e `acertos` (sum dos valores de "acertou").
+#      O percentual é round(100 * acertos / total).
+#   2. Para "por_acao" e "por_ordem": percorra as linhas com `for` e vá
+#      somando num dicionário. Dica: dicionario.setdefault(chave, valor_inicial)
+#      devolve o valor existente ou cria um novo, e evita o "if chave not in".
+#      A ação esperada está na coluna "categoria"; a ordem, na coluna "ordem".
+#   3. "erros_por_tipo": comece com as 3 chaves de TIPOS_ERRO valendo 0 (assim
+#      elas aparecem mesmo sem erros) e some 1 para cada linha com tipo_erro.
+#   4. "erros": uma compreensão de lista com as linhas em que acertou == 0,
+#      guardando só as 5 chaves pedidas, na ordem em que vieram do CSV.
+#   5. Tempos: sum() / len() com round(..., 2). Para a média "sem a primeira",
+#      fatie a lista (linhas_exec[1:]); com 1 linha só, devolva None.
+#      max() dá o tempo máximo. Tokens: média com round(...) (inteiro).
+#   6. "rotulo" e "data" vêm da primeira linha (todas as linhas da execução
+#      têm os mesmos).
+#
+# Conceitos: dicionário, setdefault/get, laço for, sum(), len(), max(),
+# round(), fatiamento de lista, compreensão de lista.
+def resumo_execucao(linhas_exec):
+    """Resume UMA execução (as linhas de uma versão, no protocolo de 3 ordens).
+
+    Devolve um dicionário com as chaves:
+      "rotulo", "data"              -> da execução
+      "acertos", "total"            -> contagem de linhas com acertou == 1 e de linhas
+      "percentual"                  -> round(100 * acertos / total)
+      "por_acao"                    -> {acao: {"acertos": n, "total": n}}; a ação
+                                       esperada está na coluna "categoria"
+      "por_ordem"                   -> idem, pela coluna "ordem"
+      "erros_por_tipo"              -> {tipo: n}, sempre com as 3 chaves de TIPOS_ERRO
+      "erros"                       -> lista, na ordem do CSV, de {"caso", "ordem",
+                                       "tipo_erro", "campos_errados", "observacao"}
+                                       das linhas com acertou == 0
+      "tempo_medio_s"               -> round(média de tempo_s, 2)
+      "tempo_medio_sem_primeira_s"  -> média sem a 1ª linha (carga a frio do modelo);
+                                       None se houver 1 linha só
+      "tempo_max_s"                 -> round(maior tempo_s, 2)
+      "tokens_medios"               -> round(média de tokens), inteiro
+    """
+    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+
+
+# ROTEIRO de comparar_com_base  (sem a solução)
+#
+# Analogia: é o boletim de uma turma comparado com o da turma do ano passado:
+# lista aluno a aluno quem melhorou e quem piorou, e no fim diz se a nova
+# turma "passa de ano" segundo regras já escritas.
+#
+# Passos:
+#   1. NÃO reescreva as regras: reaproveite as funções importadas.
+#      situacao(n) traduz 0 a 3 acertos em palavras; contar_mudancas(base, nova)
+#      devolve (ganhos, perdas); versao_aprovada(...) decide a aprovação.
+#   2. "casos": percorra sorted(acertos_base). Para cada caso, o valor na nova
+#      é acertos_nova.get(caso, 0) (caso ausente conta 0). "mudou" é
+#      situacao_base != situacao_nova.
+#   3. Totais: sum(dicionario.values()); "maximo" é 3 * len(acertos_base).
+#   4. "regua": "dirigida" se há alvo, senão "neutra" se neutra, senão "normal".
+#      "subida_alvo" = nova - base do alvo (None fora da dirigida).
+#   5. "condicoes": lista de dicionários {"nome", "valor", "limite", "cumprida"}.
+#      Use as constantes MAXIMO_PERDAS, MINIMO_GANHOS e MINIMO_SUBIDA_ALVO como
+#      limites. Normal: perdas, ganhos, total. Neutra: perdas, total.
+#      Dirigida: perdas, subida do caso-alvo, total. Os nomes devem conter as
+#      palavras "perdas", "ganhos", "subida" e "total".
+#   6. "aprovada" é o resultado de versao_aprovada(...), nunca recalculado.
+#
+# Conceitos: laço for, dict.get, sorted(), sum(), len(), listas de
+# dicionários, if/elif/else, reaproveitar funções em vez de reescrevê-las.
+def comparar_com_base(acertos_base, acertos_nova, neutra=False, alvo=None):
+    """Compara duas execuções caso a caso e aplica a régua de aprovação.
+
+    Recebe dois dicionários {id_caso: acertos de 0 a 3}. Devolve um dicionário:
+      "casos"       -> lista, em sorted(acertos_base), de {"caso", "base", "nova",
+                       "situacao_base", "situacao_nova", "mudou"}
+      "ganhos", "perdas"          -> listas de contar_mudancas()
+      "total_base", "total_nova"  -> somas de acertos
+      "maximo"      -> 3 * len(acertos_base)
+      "regua"       -> "normal", "neutra" ou "dirigida"
+      "alvo"        -> o caso-alvo ou None
+      "subida_alvo" -> acertos_nova[alvo] - acertos_base[alvo]; None fora da dirigida
+      "condicoes"   -> lista de {"nome", "valor", "limite", "cumprida"}:
+                       normal: perdas, ganhos, total; neutra: perdas, total;
+                       dirigida: perdas, subida do caso-alvo, total
+      "aprovada"    -> o resultado de versao_aprovada(...)
+    """
+    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+
+
+def montar_fatos(versao, base=BASE_OFICIAL, neutra=False, alvo=None,
+                 caminho_csv=ARQUIVO_CSV, pasta_brutos=PASTA_RESULTADOS):
+    """Junta tudo num dicionário serializável em JSON (é o que o redator recebe):
+    resumo da versão e da base, comparação, nomes dos brutos e contagem de travas.
+    Levanta ValueError se neutra e alvo vêm juntos, se algum rótulo é oculto
+    (conferido antes de ler qualquer arquivo) ou se o alvo não é um caso da base."""
+
+    if neutra and alvo is not None:
+        raise ValueError("As réguas neutra e dirigida (alvo) não podem ser usadas juntas.")
+    # Lacre: confere os rótulos ANTES de abrir qualquer arquivo.
+    for rotulo in (versao, base):
+        if eh_oculto(rotulo):
+            raise ValueError(f"O rótulo {rotulo!r} é do conjunto oculto e não pode ser lido.")
+
+    linhas = ler_linhas(caminho_csv)
+    exec_nova = linhas_da_execucao(linhas, versao)
+    exec_base = linhas_da_execucao(linhas, base)
+    acertos_nova = acertos_por_caso(exec_nova)
+    acertos_base = acertos_por_caso(exec_base)
+    if alvo is not None and alvo not in acertos_base:
+        raise ValueError(f"O alvo {alvo!r} não é um caso da base {base!r}.")
+
+    brutos = {}
+    travas = {}
+    for nome, rotulo, execucao in (("versao", versao, exec_nova), ("base", base, exec_base)):
+        caminho = caminho_brutos(rotulo, execucao[0]["data"], pasta_brutos)
+        brutos[nome] = os.path.basename(caminho) if caminho else None
+        travas[nome] = None
+        if caminho:
+            registros = ler_brutos(caminho)
+            # Só conta se os brutos casam com a execução (mesmo número de respostas).
+            if len(registros) == len(execucao):
+                travas[nome] = contar_travas(registros)
+
+    return {
+        "versao": resumo_execucao(exec_nova),
+        "base": resumo_execucao(exec_base),
+        "versao_eh_calibracao": "-" in versao,
+        "comparacao": comparar_com_base(acertos_base, acertos_nova, neutra, alvo),
+        "brutos": brutos,
+        "travas": travas,
+    }

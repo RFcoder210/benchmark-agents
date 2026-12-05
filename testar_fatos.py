@@ -208,6 +208,190 @@ conferir("CSV real intacto (mtime igual antes e depois)",
          os.stat(ARQUIVO_CSV).st_mtime == mtime_antes)
 
 # ---------------------------------------------------------------------------
-passaram = sum(1 for _, ok in resultados if ok)
+# PARTE B — resumo, comparação e montar_fatos
+# ---------------------------------------------------------------------------
+# Os valores esperados abaixo foram calculados À MÃO a partir das linhas
+# inventadas; nada é calculado pelo código testado.
+print("\nPARTE B — resumo, comparação e montar_fatos")
+
+
+def linha_mao(caso, acao, ordem, acertou, tipo="", campos="", obs="", tempo=2.0, tokens=1000):
+    """Linha no formato de fatos.ler_linhas (já com os números convertidos)."""
+    return {"data": "2026-02-01 10:00", "versao_agente": "vT", "id_caso": caso,
+            "categoria": acao, "dificuldade": "facil", "execucao_n": 1, "ordem": ordem,
+            "acertou": acertou, "campos_errados": campos, "tipo_erro": tipo,
+            "tempo_s": tempo, "tokens": tokens, "custo": "0,0", "n_passos": 1,
+            "observacao": obs}
+
+
+# 3 casos x 3 ordens. Tempos: 10 + 2+2 + 2+4+2 + 2+2+2 = 28 (média 28/9 = 3,11;
+# sem a 1ª: 18/8 = 2,25; máximo 10). Tokens: 3x1000 + 3x2000 + 3x3000 -> média 2000.
+LINHAS_MAO = [
+    linha_mao("C01", "registrar", "original", 1, tempo=10.0, tokens=1000),
+    linha_mao("C01", "registrar", "invertida", 1, tokens=1000),
+    linha_mao("C01", "registrar", "girada", 1, tokens=1000),
+    linha_mao("C02", "perguntar", "original", 1, tokens=2000),
+    linha_mao("C02", "perguntar", "invertida", 0, tipo="acao", obs="registrou", tempo=4.0, tokens=2000),
+    linha_mao("C02", "perguntar", "girada", 1, tokens=2000),
+    linha_mao("C03", "ignorar", "original", 0, tipo="formato", obs="sem JSON", tokens=3000),
+    linha_mao("C03", "ignorar", "invertida", 0, tipo="campos", campos="valor", obs="valor errado", tokens=3000),
+    linha_mao("C03", "ignorar", "girada", 1, tokens=3000),
+]
+
+RESUMO_ESPERADO = {
+    "rotulo": "vT", "data": "2026-02-01 10:00",
+    "acertos": 6, "total": 9, "percentual": 67,
+    "por_acao": {"registrar": {"acertos": 3, "total": 3},
+                 "perguntar": {"acertos": 2, "total": 3},
+                 "ignorar": {"acertos": 1, "total": 3}},
+    "por_ordem": {"original": {"acertos": 2, "total": 3},
+                  "invertida": {"acertos": 1, "total": 3},
+                  "girada": {"acertos": 3, "total": 3}},
+    "erros_por_tipo": {"formato": 1, "acao": 1, "campos": 1},
+    "erros": [
+        {"caso": "C02", "ordem": "invertida", "tipo_erro": "acao",
+         "campos_errados": "", "observacao": "registrou"},
+        {"caso": "C03", "ordem": "original", "tipo_erro": "formato",
+         "campos_errados": "", "observacao": "sem JSON"},
+        {"caso": "C03", "ordem": "invertida", "tipo_erro": "campos",
+         "campos_errados": "valor", "observacao": "valor errado"},
+    ],
+    "tempo_medio_s": 3.11, "tempo_medio_sem_primeira_s": 2.25,
+    "tempo_max_s": 10.0, "tokens_medios": 2000,
+}
+
+
+def teste_resumo():
+    r = fatos.resumo_execucao(LINHAS_MAO)
+    conferir("resumo: resultado inteiro igual ao esperado", r == RESUMO_ESPERADO, r)
+    conferir("resumo: tempo_medio_sem_primeira_s = 2.25 (18/8)",
+             r["tempo_medio_sem_primeira_s"] == 2.25)
+    conferir("resumo: tokens_medios é inteiro", isinstance(r["tokens_medios"], int))
+
+
+def teste_resumo_uma_linha():
+    r = fatos.resumo_execucao([LINHAS_MAO[0]])
+    conferir("resumo de 1 linha: tempo_medio_sem_primeira_s é None",
+             r["tempo_medio_sem_primeira_s"] is None)
+    conferir("resumo de 1 linha: erros_por_tipo tem as 3 chaves zeradas",
+             r["erros_por_tipo"] == {"formato": 0, "acao": 0, "campos": 0}
+             and r["erros"] == [])
+
+
+def teste_comparacao_normal():
+    base = {"C01": 3, "C02": 3, "C03": 1, "C04": 0}
+    nova = {"C01": 3, "C02": 2, "C03": 3}   # C04 ausente na nova -> conta 0
+    c = fatos.comparar_com_base(base, nova)
+    conferir("comparar normal: ganhos e perdas", c["ganhos"] == ["C03"] and c["perdas"] == ["C02"], c)
+    conferir("comparar normal: totais e máximo",
+             (c["total_base"], c["total_nova"], c["maximo"]) == (7, 8, 12))
+    conferir("comparar normal: régua e alvo", c["regua"] == "normal" and c["alvo"] is None
+             and c["subida_alvo"] is None)
+    conferir("comparar normal: casos em ordem, com C04 ausente valendo 0",
+             [x["caso"] for x in c["casos"]] == ["C01", "C02", "C03", "C04"]
+             and c["casos"][3]["nova"] == 0 and c["casos"][3]["base"] == 0)
+    c02 = c["casos"][1]
+    conferir("comparar normal: caso C02 (estável -> sensível) mudou",
+             c02 == {"caso": "C02", "base": 3, "nova": 2, "situacao_base": "estável ✓",
+                     "situacao_nova": "sensível", "mudou": True}, c02)
+    conferir("comparar normal: C01 e C04 não mudaram",
+             c["casos"][0]["mudou"] is False and c["casos"][3]["mudou"] is False)
+    nomes = [x["nome"] for x in c["condicoes"]]
+    conferir("comparar normal: 3 condições (perdas, ganhos, total)",
+             len(nomes) == 3 and "perdas" in nomes[0] and "ganhos" in nomes[1]
+             and "total" in nomes[2], nomes)
+    conferir("comparar normal: cumpridas = [False, False, True]",
+             [x["cumprida"] for x in c["condicoes"]] == [False, False, True])
+    conferir("comparar normal: aprovada igual a versao_aprovada e a all(cumprida)",
+             c["aprovada"] is comparar_versoes.versao_aprovada(base, nova) is False
+             and c["aprovada"] == all(x["cumprida"] for x in c["condicoes"]))
+
+
+def teste_comparacao_neutra():
+    base, nova = {"C01": 3, "C02": 1}, {"C01": 3, "C02": 2}
+    c = fatos.comparar_com_base(base, nova, neutra=True)
+    nomes = [x["nome"] for x in c["condicoes"]]
+    conferir("comparar neutra: régua 'neutra' e 2 condições (perdas, total)",
+             c["regua"] == "neutra" and len(nomes) == 2 and "perdas" in nomes[0]
+             and "total" in nomes[1], nomes)
+    conferir("comparar neutra: aprovada (0 perdas, total subiu, sem ganhos)",
+             c["aprovada"] is True and c["aprovada"] == comparar_versoes.versao_aprovada(base, nova, neutra=True)
+             and all(x["cumprida"] for x in c["condicoes"]))
+    conferir("comparar normal com os mesmos dados: reprova (0 ganhos)",
+             fatos.comparar_com_base(base, nova)["aprovada"] is False)
+
+
+def teste_comparacao_dirigida():
+    base, nova = {"C01": 3, "C02": 0}, {"C01": 3, "C02": 2}
+    c = fatos.comparar_com_base(base, nova, alvo="C02")
+    nomes = [x["nome"] for x in c["condicoes"]]
+    conferir("comparar dirigida: régua, alvo e subida_alvo = 2",
+             c["regua"] == "dirigida" and c["alvo"] == "C02" and c["subida_alvo"] == 2)
+    conferir("comparar dirigida: 3 condições (perdas, subida, total)",
+             len(nomes) == 3 and "perdas" in nomes[0] and "subida" in nomes[1]
+             and "total" in nomes[2], nomes)
+    conferir("comparar dirigida: aprovada igual a versao_aprovada",
+             c["aprovada"] is True and c["aprovada"] == comparar_versoes.versao_aprovada(base, nova, alvo="C02")
+             and all(x["cumprida"] for x in c["condicoes"]))
+    c2 = fatos.comparar_com_base(base, {"C01": 3, "C02": 1}, alvo="C02")
+    conferir("comparar dirigida: subida 1 (< 2) reprova",
+             c2["subida_alvo"] == 1 and c2["aprovada"] is False
+             and c2["condicoes"][1]["cumprida"] is False)
+
+
+def soma_acertou_csv(rotulo):
+    """Conta direto no CSV (sem usar fatos) os acertos das linhas do rótulo."""
+    total = 0
+    with open_original(ARQUIVO_CSV, encoding="utf-8-sig", newline="") as f:
+        for linha in csv.DictReader(f, delimiter=";"):
+            if linha["versao_agente"] == rotulo and linha["ordem"] in ORDENS:
+                total += int(linha["acertou"])
+    return total
+
+
+def teste_montar_real():
+    fa = fatos.montar_fatos("v15-repeticao", "v15")
+    texto = json.dumps(fa, ensure_ascii=False)   # falha se não for serializável
+    conferir("montar_fatos real: serializável em JSON", len(texto) > 0)
+    conferir("montar_fatos real: acertos da versão = soma contada direto no CSV",
+             fa["versao"]["acertos"] == soma_acertou_csv("v15-repeticao"), fa["versao"]["acertos"])
+    conferir("montar_fatos real: base v15 = soma contada direto no CSV",
+             fa["base"]["acertos"] == soma_acertou_csv("v15"))
+    conferir("montar_fatos real: sem ganhos nem perdas, não aprovada",
+             fa["comparacao"]["ganhos"] == [] and fa["comparacao"]["perdas"] == []
+             and fa["comparacao"]["aprovada"] is False)
+    conferir("montar_fatos real: versão de calibração", fa["versao_eh_calibracao"] is True)
+    conferir("montar_fatos real: nomes dos brutos",
+             fa["brutos"] == {"versao": "brutos_v15-repeticao_2026-11-27_1824.json",
+                              "base": "brutos_v15_2026-10-27_1920.json"}, fa["brutos"])
+    conferir("montar_fatos real: travas de versão e base presentes",
+             fa["travas"]["versao"] is not None and fa["travas"]["base"] is not None)
+    conferir("montar_fatos real: 'oculto' não aparece nos fatos", "oculto" not in texto.lower())
+    fb = fatos.montar_fatos("v15")
+    conferir("montar_fatos real: v15 contra a própria base não é de calibração",
+             fb["versao_eh_calibracao"] is False)
+
+
+def teste_montar_erros():
+    conferir("montar_fatos: rótulo oculto na versão -> ValueError",
+             levanta(lambda: fatos.montar_fatos("v15" + OCULTO), "oculto"))
+    conferir("montar_fatos: rótulo oculto na base -> ValueError",
+             levanta(lambda: fatos.montar_fatos("v15", base="v15" + OCULTO), "oculto"))
+    conferir("montar_fatos: alvo fora dos casos -> ValueError",
+             levanta(lambda: fatos.montar_fatos("v15", alvo="C99")))
+    conferir("montar_fatos: neutra e alvo juntos -> ValueError",
+             levanta(lambda: fatos.montar_fatos("v15", neutra=True, alvo="C08")))
+
+
+for nome_b, func_b in [("resumo", teste_resumo), ("resumo 1 linha", teste_resumo_uma_linha),
+                       ("comparação normal", teste_comparacao_normal),
+                       ("comparação neutra", teste_comparacao_neutra),
+                       ("comparação dirigida", teste_comparacao_dirigida),
+                       ("montar_fatos real", teste_montar_real),
+                       ("montar_fatos erros", teste_montar_erros)]:
+    bloco(nome_b, func_b)
+
+# ---------------------------------------------------------------------------
+passaram =sum(1 for _, ok in resultados if ok)
 print(f"\n{passaram}/{len(resultados)} verificações passaram")
 sys.exit(0 if passaram == len(resultados) else 1)

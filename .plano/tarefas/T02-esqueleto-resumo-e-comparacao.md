@@ -52,4 +52,6 @@ A T01 criou `fatos.py` com a leitura e o lacre do oculto. Faltam as duas funçõ
 - Comentários em português.
 
 ## Resultado
-(preenchido pelo executor ao terminar)
+Concluída. `fatos.py`: imports, `ACOES`, `TIPOS_ERRO`, esqueletos `resumo_execucao` e `comparar_com_base` (roteiro comentado + docstring, corpo só `raise NotImplementedError`) e `montar_fatos` implementada. `testar_fatos.py`: Parte B com valores escritos à mão.
+Verificação: `testar_fatos.py` -> 37/43, saida=1; as 6 FALHAS são só os blocos que chamam os esqueletos (NotImplementedError); Parte A e os 4 testes de ValueError do montar_fatos passam. `import fatos` ok; `grep -c NotImplementedError` = 2.
+Checagem extra (fora do projeto, em scratchpad): com uma implementação de referência temporária injetada por monkeypatch, o teste dá 67/67, confirmando que os valores esperados da Parte B estão corretos. A referência não foi gravada no projeto.
