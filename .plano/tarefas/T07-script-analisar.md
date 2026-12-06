@@ -61,3 +61,8 @@
 
 ## Resultado
 (preenchido pelo executor ao terminar)
+
+CONCLUIDA (06/12/2026). Criados `analisar.py`, `testar_analisar.py` (32/32, saida=0) e o exemplo `resultados/analises/analise_v15-repeticao_vs_v15_2026-12-06_193459.md` (gerado com --sem-modelo; 44/45 e 44/45, MANTER v15).
+- `--versao v15-oculto --sem-modelo` -> mensagem com "oculto", saida=2.
+- testar_fatos 67/67 e testar_redator 34/34 seguem passando; `git diff --stat resultados/resultados.csv` vazio; Ollama nunca chamado.
+- Obs.: o rotulo oculto e recusado por tipo do argparse (`ArgumentTypeError`), equivalente a `parser.error` (codigo 2). O nome do arquivo usa segundos; duas analises no mesmo segundo se sobrescrevem (o teste espera 1,1 s).

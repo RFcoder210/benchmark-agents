@@ -43,7 +43,7 @@ Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (obje
 | T04 | Conferir os fatos contra comparar_versoes.py | P | executor-tarefa | nenhuma | CONCLUIDA | T03 |
 | T05 | Redator: chamada ao modelo, fatos em texto, teste e esqueletos | M | executor-tarefa | nenhuma | CONCLUIDA | T04 |
 | T06 | (U) AGUARDA USUÁRIO: escrever o PROMPT_ANALISTA e a verificação de números | P | usuário | nenhuma | CONCLUIDA | T05 |
-| T07 | Script analisar.py que grava a análise em Markdown | M | executor-tarefa | nenhuma | PENDENTE | T06 |
+| T07 | Script analisar.py que grava a análise em Markdown | M | executor-tarefa | nenhuma | CONCLUIDA | T06 |
 | T08 | Página Análise: escolha da execução e fatos na tela | M | executor-tarefa | nenhuma | PENDENTE | T07 |
 | T09 | Página Análise: gerar com o modelo, verificar e gravar | M | executor-tarefa | nenhuma | PENDENTE | T08 |
 | T10 | (U) AGUARDA USUÁRIO: análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | PENDENTE | T09 |
