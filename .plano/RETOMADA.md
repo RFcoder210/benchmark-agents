@@ -7,8 +7,7 @@
 ## Onde paramos
 - T09 concluída (página gera, verifica e grava; testar_analise 38/38). Entrega 2 pronta sem o modelo; falta o uso real.
 ## Próxima ação
-1. T10 é a próxima (as tarefas T05–T09 estão concluídas).
-2. Depois: T10 (U) — análise real v15-repeticao × v15 com o Ollama 0.40.4 ligado (`.\iniciar_ollama.bat`), avaliada pelo usuário.
+1. T10 (U) — análise real v15-repeticao × v15 com o Ollama 0.40.4 ligado (`.\iniciar_ollama.bat`), avaliada pelo usuário.
 ## Decisões tomadas que não estão em outro arquivo
 - 06/12: o prompt do analista não tem algarismos, para o modelo não repetir números que a verificação marcaria como sem lastro.
 - 06/12: na página Análise, em janela estreita (~800 px) o destaque "MANTER v15" aparece cortado; só estético, ajuste opcional.
