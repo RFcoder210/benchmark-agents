@@ -59,4 +59,8 @@ O painel (`app.py`, tema Grafite) tem as páginas "Visão geral" e "Executar". O
 - Não cite nomes de arquivos ocultos em comandos do Bash.
 
 ## Resultado
-(preenchido pelo executor ao terminar)
+Concluída em 06/12/2026.
+- Criados `app_pages/analise.py` (seletores Execução/Base/Régua/Caso-alvo, avisos, 3 métricas e `fatos_em_markdown`; sem modelo, sem gravação) e `testar_analise.py` (25 verificações). `app.py`: entrada "Análise" no menu e comentário.
+- Verificação: `testar_analise.py` 25/25, saida=0; `testar_dashboard.py` 43/43; `testar_executar.py` 36/36 (Ollama desligado). `git status` sem `resultados.csv` nem `resultados/analises/`.
+- Seletores achados pelo rótulo (sem precisar de índice); `radio[0]` usado para a régua.
+- Conferência visual no navegador não feita: fica para a T10.
