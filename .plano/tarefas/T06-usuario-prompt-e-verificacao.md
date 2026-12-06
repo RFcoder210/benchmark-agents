@@ -39,4 +39,4 @@ Duas partes centrais do analista, reservadas ao usuário: o **prompt** que diz a
 - Não mudar `fatos_em_texto()` para "facilitar" o prompt sem combinar: ela define os números permitidos.
 
 ## Resultado
-06/12/2026: o usuário pediu "Você escreve e explica"; a sessão escreveu o PROMPT_ANALISTA (sem algarismos, para não induzir números sem lastro), numeros_do_texto() e numeros_sem_lastro(), e explicou linha a linha. Conceitos: string de várias linhas, expressão regular (re.sub, re.findall, classe [^Wd_]), laço for, float(), split(), round(), any(), lista sem repetição. testar_redator 34/34 (código 0); testar_fatos 67/67; NotImplementedError = 0.
+06/12/2026: o usuário pediu "Você escreve e explica"; a sessão escreveu o PROMPT_ANALISTA (sem algarismos, para não induzir números sem lastro), numeros_do_texto() e numeros_sem_lastro(), e explicou linha a linha. Conceitos: string de várias linhas, expressão regular (re.sub, re.findall, classe `[^Wd_]`), laço for, float(), split(), round(), any(), lista sem repetição. testar_redator 34/34 (código 0); testar_fatos 67/67; NotImplementedError = 0.
