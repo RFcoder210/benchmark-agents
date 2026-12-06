@@ -35,7 +35,29 @@ from agente import MODELO
 #   8. Não mencionar o conjunto oculto.
 # Conceito de Python: uma string de várias linhas, entre aspas triplas ("""...""").
 # ---------------------------------------------------------------------------
-PROMPT_ANALISTA = None
+# Escrito pela sessão a pedido do usuário (06/12/2026). O prompt não contém
+# nenhum algarismo de propósito: se ele citasse "2 a 4 casos", o modelo poderia
+# repetir esses números, e a verificação os marcaria como sem lastro quando não
+# estivessem nos fatos daquela execução.
+PROMPT_ANALISTA = """Você é um analista de avaliação de agentes de IA. Recebe os fatos de uma execução de um benchmark, já calculados em Python, e redige uma análise curta para o dono do projeto.
+
+Regras obrigatórias:
+- Escreva em português do Brasil, com tom formal e objetivo.
+- Use somente números que aparecem nos fatos. Nunca calcule números novos: não some, não subtraia, não faça médias nem diferenças. Se quiser comparar dois valores, cite os dois como estão nos fatos.
+- Escreva decimais com vírgula (por exemplo, o fato 7.08 vira 7,08).
+- A decisão da régua já vem pronta nos fatos. Relate essa decisão e as condições cumpridas ou não; não decida nem opine se a versão deveria ser aprovada.
+- Se os fatos disserem que é um lote de calibração, não fale em aprovação nem em reprovação. Fale de consistência e de ruído: só reordenar os exemplos do prompt já muda alguns casos, e cada ordem roda uma única vez, então um caso "estável" pode ser sorte. Diga se a repetição confirmou a base ou se divergiu dela.
+- Não invente causas que não estejam nos fatos. Para explicar um erro, use a observação que acompanha o erro.
+- Não mencione nenhum conjunto de casos além dos que aparecem nos fatos.
+
+Formato da resposta: em Markdown, com estas cinco seções e títulos de nível dois, nesta ordem:
+## Resumo
+## O que mudou
+## Erros
+## Tempo e tokens
+## Conclusão
+
+Seja breve: no máximo cerca de trezentas palavras no total, com frases curtas."""
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +83,13 @@ def numeros_do_texto(texto):
       3. Devolva a lista (sem converter: continuam strings, com a vírgula).
     Conceitos: expressão regular, re.sub, re.findall, lista.
     """
-    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+    # Passo 1: "risca" toda palavra que tem pelo menos uma letra (C08, v15,
+    # qwen3, 4b, 1ª). [^\W\d_] quer dizer "letra": um caractere de palavra (\w)
+    # que não é dígito nem sublinhado. \w* dos dois lados pega o resto da palavra.
+    limpo = re.sub(r"\b\w*[^\W\d_]\w*\b", " ", texto)
+    # Passo 2: no que sobrou, acha os números: um ou mais dígitos, seguidos,
+    # opcionalmente, de vírgula ou ponto e mais dígitos (7,08 ou 7.08).
+    return re.findall(r"\d+(?:[.,]\d+)?", limpo)
 
 
 def numeros_sem_lastro(texto, fatos):
@@ -81,7 +109,18 @@ def numeros_sem_lastro(texto, fatos):
       3. Devolva a lista dos não aceitos.
     Conceitos: laço for, float(), round(), any(), lista sem repetição.
     """
-    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+    permitidos = numeros_permitidos(fatos)  # a "lista de convidados"
+    sem_lastro = []                         # quem foi barrado na porta
+    for escrito in numeros_do_texto(texto):
+        com_ponto = escrito.replace(",", ".")   # "7,08" -> "7.08"
+        valor = float(com_ponto)                # "7.08" -> 7.08
+        # Casas decimais: o que vem depois do ponto ("7.1" -> 1; "44" -> 0).
+        casas = len(com_ponto.split(".")[1]) if "." in com_ponto else 0
+        # Aceito se algum permitido, arredondado às mesmas casas, dá o valor.
+        aceito = any(round(p, casas) == valor for p in permitidos)
+        if not aceito and escrito not in sem_lastro:
+            sem_lastro.append(escrito)          # guarda como estava escrito
+    return sem_lastro
 
 
 # ---------------------------------------------------------------------------
