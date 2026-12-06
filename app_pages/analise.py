@@ -3,7 +3,8 @@
 #
 # ETAPA 1 (esta): escolhe a execução, a base e a régua e mostra os FATOS.
 #   Tudo é calculado em Python (fatos.py); nenhum modelo é chamado e nada é gravado.
-# ETAPA 2 (próxima, T09): botão que pede ao modelo local a redação da análise.
+# ETAPA 2 (T09): botão "Gerar análise": confere o Ollama fixado, pede ao modelo local a
+#   redação, verifica os números citados e grava o Markdown em resultados/analises/.
 #
 # Analogia: o boletim antes do parecer. Primeiro a secretaria entrega as notas
 # conferidas (os fatos); só depois um professor escreve o comentário sobre elas.
@@ -11,8 +12,12 @@
 
 import streamlit as st
 
-import analisar                                      # fatos_em_markdown()
+import os
+
+import ambiente                                      # versão exigida e pergunta ao servidor
+import analisar                                      # fatos_em_markdown(), montar_markdown()
 import fatos                                         # leitura do CSV e cálculo dos fatos
+import redator                                       # redigir() e verificação dos números
 
 st.set_page_config(page_title="Análise de uma execução", layout="wide")
 
@@ -24,7 +29,7 @@ AJUDA_REGUAS = {
 }
 
 st.title("Análise de uma execução")
-st.caption("Python calcula, o modelo redige. Nesta etapa só aparecem os fatos, sem modelo.")
+st.caption("Python calcula, o modelo redige. Os fatos abaixo não usam modelo; a redação só começa no botão.")
 
 # --- Dados: o CSV é lido uma vez (rótulos ocultos já são descartados na leitura) ---
 linhas = fatos.ler_linhas()
@@ -71,3 +76,56 @@ m3.metric("Decisão da régua",
           f"APROVAR {versao}" if comp["aprovada"] else f"MANTER {base}")
 
 st.markdown(analisar.fatos_em_markdown(dados))
+
+# --- Análise redigida pelo modelo (etapa 2) ---
+st.subheader("Análise redigida pelo modelo")
+st.caption("A geração leva de 30 s a alguns minutos (a primeira carrega o modelo). "
+           "Não gere com uma execução do benchmark em andamento: o tempo medido por ela seria afetado.")
+
+versao_servidor = ambiente.versao_ollama()   # texto da versão, ou None se ninguém responder
+servidor = os.environ.get("OLLAMA_HOST", ambiente.SERVIDOR_OLLAMA)
+ollama_ok = versao_servidor == ambiente.VERSAO_OLLAMA
+
+if versao_servidor is None:
+    st.warning(f"O Ollama {ambiente.VERSAO_OLLAMA} não está ligado em {servidor}. "
+               "Abra o painel pelo atalho **Benchmark de agentes**, que liga o servidor, "
+               "ou rode `.\\iniciar_ollama.bat` num terminal.")
+elif not ollama_ok:
+    st.warning(f"O servidor em {servidor} está na versão {versao_servidor}, mas o benchmark exige a "
+               f"{ambiente.VERSAO_OLLAMA}. Outra versão muda as respostas e quebra a comparação "
+               "com o histórico.")
+
+# Chave da combinação: o resultado guardado só aparece para a mesma escolha.
+chave = (versao, base, regua, alvo)
+
+if ollama_ok:
+    gerar = st.button("Gerar análise", type="primary")
+else:
+    gerar = st.button("Gerar análise", disabled=True)
+
+if gerar:
+    try:
+        with st.spinner("Pedindo a análise ao modelo local..."):
+            redacao = redator.redigir(dados)
+            sem_lastro = redator.numeros_sem_lastro(redacao["texto"], dados)
+            markdown = analisar.montar_markdown(dados, redacao, sem_lastro, versao_servidor)
+            caminho = analisar.gravar_analise(markdown, versao, base)
+        st.session_state["analise_gerada"] = {
+            "chave": chave, "redacao": redacao, "sem_lastro": sem_lastro, "caminho": caminho}
+    except Exception as erro:  # qualquer falha do modelo ou da gravação
+        st.session_state.pop("analise_gerada", None)
+        st.error(f"Não foi possível gerar a análise: {erro}")
+
+guardada = st.session_state.get("analise_gerada")
+if guardada and guardada["chave"] == chave:
+    redacao = guardada["redacao"]
+    st.markdown(redacao["texto"])
+    if guardada["sem_lastro"]:
+        st.warning("Números do texto que não existem nos fatos: "
+                   + ", ".join(guardada["sem_lastro"]) + ".")
+    else:
+        n = len(redator.numeros_do_texto(redacao["texto"]))
+        st.success(f"Todos os {n} números citados existem nos fatos.")
+    st.caption(f"Gravada em {guardada['caminho']}")
+    st.caption(f"{redacao['tokens_entrada']} tokens de entrada, {redacao['tokens_saida']} de saída, "
+               f"{redacao['tempo_s']} s.")

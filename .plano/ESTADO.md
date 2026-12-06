@@ -45,7 +45,7 @@ Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (obje
 | T06 | (U) AGUARDA USUÁRIO: escrever o PROMPT_ANALISTA e a verificação de números | P | usuário | nenhuma | CONCLUIDA | T05 |
 | T07 | Script analisar.py que grava a análise em Markdown | M | executor-tarefa | nenhuma | CONCLUIDA | T06 |
 | T08 | Página Análise: escolha da execução e fatos na tela | M | executor-tarefa | nenhuma | CONCLUIDA | T07 |
-| T09 | Página Análise: gerar com o modelo, verificar e gravar | M | executor-tarefa | nenhuma | PENDENTE | T08 |
+| T09 | Página Análise: gerar com o modelo, verificar e gravar | M | executor-tarefa | nenhuma | CONCLUIDA | T08 |
 | T10 | (U) AGUARDA USUÁRIO: análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | PENDENTE | T09 |
 | T11 | Conferir a análise real e a suíte de testes | P | executor-tarefa | nenhuma | PENDENTE | T10 |
 | T12 | Ligar os testes do analista ao hook testar-ao-editar | P | executor-tarefa | nenhuma | PENDENTE | T11 |

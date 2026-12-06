@@ -53,4 +53,5 @@ A página "Análise" (T08) já mostra os fatos de uma execução contra a base. 
 - Sem CSS próprio. Não cite nomes de arquivos ocultos em comandos do Bash.
 
 ## Resultado
-(preenchido pelo executor ao terminar)
+Concluída em 06/12/2026. `app_pages/analise.py`: seção "Análise redigida pelo modelo" (aviso fixo, confere Ollama 0.40.4, botão desligado com aviso se desligado/outra versão, geração com redator + verificação + gravação, resultado guardado em `st.session_state` por chave (execução, base, régua, alvo), `st.error` sem gravar em caso de exceção). `testar_analise.py`: +13 verificações (desligado, simulado com redator falso e número inventado 987, 1 arquivo em pasta temporária, troca de régua, redator que falha), tudo restaurado no `finally`; `ollama.chat` permaneceu proibido.
+Evidência: testar_analise 38/38 (saida=0); testar_dashboard 43/43; testar_executar 36/36; testar_analisar 32/32; testar_redator 34/34; testar_fatos 67/67. `git status` sem `resultados.csv` nem arquivos novos em `resultados/analises/`.

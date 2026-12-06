@@ -8,9 +8,12 @@
 import glob
 import os
 import sys
+import tempfile
 
 from streamlit.testing.v1 import AppTest
 
+import ambiente
+import analisar
 import fatos
 import redator
 from benchmark import ARQUIVO_CSV
@@ -24,7 +27,7 @@ def conferir(nome, condicao, detalhe=""):
 
 
 def chat_proibido(*args, **kwargs):
-    raise AssertionError("o modelo não pode ser chamado na página Análise (etapa 1)")
+    raise AssertionError("o modelo não pode ser chamado na página Análise ")
 
 
 def textos(pagina):
@@ -40,11 +43,34 @@ def seletor(pagina, rotulo):
     return achados[0] if achados else None
 
 
+def botao(pagina, rotulo):
+    achados = [b for b in pagina.button if b.label == rotulo]
+    return achados[0] if achados else None
+
+
+def avisos(pagina):
+    return "\n".join(w.value for w in pagina.warning)
+
+
+def erros(pagina):
+    return "\n".join(e.value for e in pagina.error)
+
+
+def texto_falso(mensagens):
+    return {"texto": "A execução acertou 44/45 casos e 987 foram perdidos.",
+            "tokens_entrada": 100, "tokens_saida": 20}
+
+
+def modelo_que_falha(mensagens):
+    raise RuntimeError("falha simulada do redator")
+
+
 def valor_metrica(pagina, inicio_rotulo):
     achados = [m for m in pagina.metric if m.label.startswith(inicio_rotulo)]
     return achados[0].value if achados else None
 
 
+host_original = os.environ.get("OLLAMA_HOST", ambiente.SERVIDOR_OLLAMA)
 chat_real = redator.ollama.chat
 redator.ollama.chat = chat_proibido
 
@@ -126,6 +152,60 @@ try:
     conferir("neutra: texto cita a régua neutra", "**neutra**" in textos(pagina)
              or "neutra" in textos(pagina))
 
+    # --- Botão "Gerar análise" com o Ollama desligado ---
+    os.environ["OLLAMA_HOST"] = "127.0.0.1:1"   # porta sem servidor
+    pagina = AppTest.from_file(PAGINA, default_timeout=60)
+    pagina.run()
+    b = botao(pagina, "Gerar análise")
+    conferir("desligado: botão Gerar análise existe e está desligado", b is not None and b.disabled)
+    conferir("desligado: aviso de 'não está ligado'", "não está ligado" in avisos(pagina))
+    os.environ["OLLAMA_HOST"] = host_original
+
+    # --- Ollama simulado, redator falso, pasta temporária ---
+    versao_real = ambiente.versao_ollama
+    modelo_real = redator.chamar_modelo
+    pasta_real = analisar.PASTA_ANALISES
+    ambiente.versao_ollama = lambda: ambiente.VERSAO_OLLAMA
+    redator.chamar_modelo = texto_falso
+    with tempfile.TemporaryDirectory() as pasta_tmp:
+        analisar.PASTA_ANALISES = pasta_tmp
+        try:
+            pagina = AppTest.from_file(PAGINA, default_timeout=60)
+            pagina.run()
+            b = botao(pagina, "Gerar análise")
+            conferir("simulado: botão ligado", b is not None and not b.disabled)
+            b.click().run()
+            conferir("simulado: sem exceção ao gerar", not pagina.exception, str(pagina.exception))
+            conferir("simulado: mostra o texto falso",
+                     any("987 foram perdidos" in m.value for m in pagina.markdown))
+            conferir("simulado: lista o número inventado", "987" in avisos(pagina), avisos(pagina))
+            conferir("simulado: 44/45 não é listado como sem lastro",
+                     "44" not in avisos(pagina).replace("987", ""), avisos(pagina))
+            conferir("simulado: grava 1 arquivo na pasta temporária", len(os.listdir(pasta_tmp)) == 1)
+            conferir("simulado: mostra o caminho gravado",
+                     any("Gravada em" in c.value for c in pagina.caption))
+            conferir("simulado: mostra tokens e tempo",
+                     any("100 tokens de entrada" in c.value for c in pagina.caption))
+            # Outra combinação: o texto guardado não deve aparecer.
+            pagina.radio[0].set_value("neutra")
+            pagina.run()
+            conferir("outra régua: texto guardado não aparece",
+                     not any("987 foram perdidos" in m.value for m in pagina.markdown))
+
+            # --- Redator que levanta exceção ---
+            for arquivo in os.listdir(pasta_tmp):
+                os.remove(os.path.join(pasta_tmp, arquivo))
+            redator.chamar_modelo = modelo_que_falha
+            pagina = AppTest.from_file(PAGINA, default_timeout=60)
+            pagina.run()
+            botao(pagina, "Gerar análise").click().run()
+            conferir("falha do redator: st.error aparece", "falha simulada" in erros(pagina), erros(pagina))
+            conferir("falha do redator: nada gravado", os.listdir(pasta_tmp) == [])
+        finally:
+            ambiente.versao_ollama = versao_real
+            redator.chamar_modelo = modelo_real
+            analisar.PASTA_ANALISES = pasta_real
+
     # --- Nada gravado ---
     stat_depois = os.stat(ARQUIVO_CSV)
     conferir("CSV com a mesma data de modificação", stat_antes.st_mtime_ns == stat_depois.st_mtime_ns)
@@ -133,6 +213,7 @@ try:
              set(glob.glob("resultados/analises/*")) == analises_antes)
 finally:
     redator.ollama.chat = chat_real
+    os.environ["OLLAMA_HOST"] = host_original
 
 passaram = sum(1 for _, ok, _ in resultados if ok)
 for nome, ok, detalhe in resultados:
