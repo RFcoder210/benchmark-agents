@@ -1,0 +1,210 @@
+# redator.py - o "redator" do agente analista do eval.
+#
+# Analogia: é o repórter que só escreve com os números que a apuração entregou.
+# O Python faz a apuração (fatos.py calcula tudo); o modelo local só redige o
+# texto. Este arquivo: (1) transforma os fatos num texto compacto, (2) chama o
+# modelo no Ollama fixado e (3) guarda os esqueletos que o usuário escreve na T06
+# (o prompt e a verificação de que todo número citado existe nos fatos).
+#
+# Nenhuma função daqui lê o conjunto oculto: os fatos já chegam filtrados.
+
+import json  # serializa os fatos para extrair os números permitidos
+import re    # expressões regulares: procurar padrões dentro de textos
+import time  # mede o tempo da chamada ao modelo
+
+import ambiente  # aponta para o Ollama fixado; precisa vir antes de "import ollama"
+import ollama
+
+from agente import MODELO
+
+# ---------------------------------------------------------------------------
+# PROMPT DO ANALISTA  >>> PARTE PARA VOCÊ ESCREVER (T06) <<<
+#
+# Analogia: é o "briefing" que o editor entrega ao repórter antes da matéria.
+# Roteiro do que o prompt deve pedir (escreva com suas palavras):
+#   1. Papel: analista de avaliação de agentes de IA.
+#   2. Português do Brasil, tom formal e objetivo.
+#   3. Usar SÓ números presentes nos fatos e NUNCA calcular números novos
+#      (nada de somar, subtrair ou arredondar por conta própria).
+#   4. A decisão da régua vem pronta nos fatos: o modelo a RELATA, não a decide.
+#   5. Numa calibração (rótulo com hífen, ex.: v15-repeticao), falar de
+#      consistência e ruído (limiar de 2 a 4 casos ao só reordenar os exemplos;
+#      1 execução por ordem), e não de aprovação.
+#   6. Seções curtas: Resumo, O que mudou, Erros, Tempo e tokens, Conclusão.
+#   7. Até cerca de 300 palavras.
+#   8. Não mencionar o conjunto oculto.
+# Conceito de Python: uma string de várias linhas, entre aspas triplas ("""...""").
+# ---------------------------------------------------------------------------
+PROMPT_ANALISTA = None
+
+
+# ---------------------------------------------------------------------------
+# VERIFICAÇÃO DE NÚMEROS  >>> PARTES PARA VOCÊ ESCREVER (T06) <<<
+#
+# Ideia: "o analista é avaliado, não só confiado". Depois que o modelo escreve,
+# o Python confere se cada número do texto existe nos fatos. Número sem lastro
+# = o modelo inventou ou calculou por conta própria.
+# ---------------------------------------------------------------------------
+def numeros_do_texto(texto):
+    """Devolve, na ordem, os números citados no texto, como strings.
+
+    Ignora números que fazem parte de palavras com letras (C08, v15,
+    v15-repeticao2, qwen3, 4b, 1ª). Exemplos:
+        "44/45" -> ["44", "45"];  "98%" -> ["98"];  "7,08 s" -> ["7,08"]
+
+    Roteiro:
+      1. Apague as palavras que contêm letra, trocando-as por espaço:
+             re.sub(r"\\b\\w*[^\\W\\d_]\\w*\\b", " ", texto)
+         (analogia: riscar com caneta tudo o que é nome, sobrando só os números).
+      2. Com o texto limpo, ache os números:
+             re.findall(r"\\d+(?:[.,]\\d+)?", limpo)
+      3. Devolva a lista (sem converter: continuam strings, com a vírgula).
+    Conceitos: expressão regular, re.sub, re.findall, lista.
+    """
+    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+
+
+def numeros_sem_lastro(texto, fatos):
+    """Devolve os números do texto que NÃO existem nos fatos (sem repetição,
+    na ordem em que aparecem).
+
+    Roteiro:
+      1. Pegue permitidos = numeros_permitidos(fatos).
+      2. Para cada número de numeros_do_texto(texto):
+           - troque a vírgula por ponto e converta para float;
+           - conte as casas decimais k (o que vem depois do separador);
+           - aceite se algum p de permitidos tiver round(p, k) == número
+             (assim "7,1" é aceito quando o fato é 7,08: o modelo pode
+             arredondar para menos casas, mas não inventar);
+           - se não aceito e ainda não está na lista de saída, acrescente o
+             número COMO ESTAVA ESCRITO no texto.
+      3. Devolva a lista dos não aceitos.
+    Conceitos: laço for, float(), round(), any(), lista sem repetição.
+    """
+    raise NotImplementedError("Sua vez: veja o roteiro nos comentários")
+
+
+# ---------------------------------------------------------------------------
+# Partes prontas (executor)
+# ---------------------------------------------------------------------------
+def _pct(acertos, total):
+    """Percentual inteiro de acertos/total, como texto (ex.: '98%')."""
+    return f"{round(100 * acertos / total)}%" if total else "0%"
+
+
+def _linhas_resumo(titulo, resumo):
+    """Linhas de texto de uma execução (versão ou base)."""
+    linhas = [
+        f"{titulo}: {resumo['rotulo']} (execução de {resumo['data']})",
+        f"  acertos: {resumo['acertos']}/{resumo['total']} ({resumo['percentual']}%)",
+    ]
+    por_acao = ", ".join(f"{a} {d['acertos']}/{d['total']}" for a, d in resumo["por_acao"].items())
+    por_ordem = ", ".join(f"{o} {d['acertos']}/{d['total']}" for o, d in resumo["por_ordem"].items())
+    por_tipo = ", ".join(f"{t} {n}" for t, n in resumo["erros_por_tipo"].items())
+    linhas.append(f"  por ação: {por_acao}")
+    linhas.append(f"  por ordem dos exemplos: {por_ordem}")
+    linhas.append(f"  erros por tipo: {por_tipo}")
+    if resumo["erros"]:
+        linhas.append("  erros:")
+        for e in resumo["erros"]:
+            linhas.append(f"    - {e['caso']}, ordem {e['ordem']}, tipo {e['tipo_erro']}: {e['observacao']}")
+    else:
+        linhas.append("  erros: nenhum")
+    linhas.append(
+        f"  tempo médio: {resumo['tempo_medio_s']} s; sem a 1ª resposta: "
+        f"{resumo['tempo_medio_sem_primeira_s']} s; máximo: {resumo['tempo_max_s']} s; "
+        f"tokens médios por mensagem: {resumo['tokens_medios']}")
+    return linhas
+
+
+def fatos_em_texto(fatos):
+    """Transforma o dicionário de fatos num texto em português, compacto e
+    determinístico (mesma entrada, mesmo texto). Nunca devolve o JSON inteiro:
+    o contexto do modelo é pequeno."""
+    versao, base, comp = fatos["versao"], fatos["base"], fatos["comparacao"]
+    linhas = []
+    if fatos["versao_eh_calibracao"]:
+        linhas.append("Tipo: lote de calibração (repetição para medir ruído), não é uma versão nova do agente.")
+    else:
+        linhas.append("Tipo: versão candidata do agente.")
+    linhas += _linhas_resumo("Versão", versao)
+    linhas += _linhas_resumo("Base de comparação", base)
+
+    linhas.append(f"Régua usada: {comp['regua']}")
+    if comp["alvo"] is not None:
+        linhas.append(f"  caso-alvo: {comp['alvo']}; subida do alvo: {comp['subida_alvo']} ordens")
+    for c in comp["condicoes"]:
+        situacao = "cumprida" if c["cumprida"] else "não cumprida"
+        linhas.append(f"  condição '{c['nome']}': valor {c['valor']}, limite {c['limite']}, {situacao}")
+    if comp["aprovada"]:
+        linhas.append(f"Decisão da régua: APROVAR {versao['rotulo']}")
+    else:
+        linhas.append(f"Decisão da régua: MANTER {base['rotulo']}")
+    linhas.append(f"Total de acertos: versão {comp['total_nova']}, base {comp['total_base']}, máximo {comp['maximo']}")
+    linhas.append(f"Ganhos de casos estáveis: {', '.join(comp['ganhos']) or 'nenhum'}")
+    linhas.append(f"Perdas de casos estáveis: {', '.join(comp['perdas']) or 'nenhuma'}")
+
+    mudaram = [c for c in comp["casos"] if c["mudou"]]
+    if mudaram:
+        linhas.append("Casos que mudaram (base -> versão):")
+        for c in mudaram:
+            linhas.append(f"  - {c['caso']}: {c['base']}/3 ({c['situacao_base']}) -> "
+                          f"{c['nova']}/3 ({c['situacao_nova']})")
+    else:
+        linhas.append("Casos que mudaram (base -> versão): nenhum")
+    linhas.append(f"Casos que não mudaram: {len(comp['casos']) - len(mudaram)}")
+
+    linhas.append("Travas em Python acionadas:")
+    for nome in ("versao", "base"):
+        rotulo = fatos[nome]["rotulo"]
+        travas = fatos["travas"].get(nome)
+        if not travas:
+            linhas.append(f"  {rotulo}: brutos indisponíveis")
+            continue
+        partes = ", ".join(f"{k} {v}" for k, v in travas["contagem"].items())
+        linhas.append(f"  {rotulo}: {partes}")
+    return "\n".join(linhas)
+
+
+def numeros_permitidos(fatos):
+    """Todos os números que o modelo recebeu: os do JSON dos fatos e os do
+    texto. Permitido = tudo o que o modelo recebeu. Devolve floats, sem
+    repetição e ordenados."""
+    juntos = json.dumps(fatos, ensure_ascii=False) + "\n" + fatos_em_texto(fatos)
+    # Apaga palavras com letra, para que C12 ou v15 não liberem 12 ou 15.
+    limpo = re.sub(r"\b\w*[^\W\d_]\w*\b", " ", juntos)
+    achados = re.findall(r"\d+(?:[.,]\d+)?", limpo)
+    return sorted({float(n.replace(",", ".")) for n in achados})
+
+
+def chamar_modelo(mensagens):
+    """Chama o modelo local (temperatura 0) e devolve texto e tokens."""
+    resposta = ollama.chat(model=MODELO, messages=mensagens, options={"temperature": 0})
+    return {
+        "texto": resposta.message.content,
+        "tokens_entrada": resposta.prompt_eval_count,
+        "tokens_saida": resposta.eval_count,
+    }
+
+
+def redigir(fatos, chamar=None):
+    """Pede ao modelo a análise dos fatos. `chamar` permite trocar a chamada
+    (testes). Devolve texto, tokens, tempo e modelo."""
+    if not PROMPT_ANALISTA:
+        raise RuntimeError("PROMPT_ANALISTA ainda não foi escrito (tarefa T06).")
+    mensagens = [
+        {"role": "system", "content": PROMPT_ANALISTA},
+        {"role": "user", "content": "Fatos da execução:\n" + fatos_em_texto(fatos)},
+    ]
+    if chamar is None:
+        chamar = chamar_modelo  # buscado agora, para os testes poderem trocá-lo
+    inicio = time.perf_counter()
+    saida = chamar(mensagens)
+    tempo_s = time.perf_counter() - inicio
+    return {
+        "texto": saida["texto"].strip(),
+        "tokens_entrada": saida["tokens_entrada"],
+        "tokens_saida": saida["tokens_saida"],
+        "tempo_s": round(tempo_s, 2),
+        "modelo": MODELO,
+    }

@@ -61,3 +61,6 @@ Arquitetura do analista: Python calcula (`fatos.montar_fatos()`, pronto e confer
 
 ## Resultado
 (preenchido pelo executor ao terminar)
+
+**Concluída (06/12/2026).** Criados `redator.py` (fatos_em_texto, numeros_permitidos, chamar_modelo, redigir prontos; esqueletos `PROMPT_ANALISTA = None`, `numeros_do_texto`, `numeros_sem_lastro` com roteiro e NotImplementedError) e `testar_redator.py`. O modelo não foi chamado.
+Verificação: `testar_redator.py` -> 24/27, saída 1; falham só numeros_do_texto, numeros_sem_lastro e PROMPT_ANALISTA (esperado até a T06). `grep` acha `PROMPT_ANALISTA = None` (linha 38); NotImplementedError aparece 2 vezes (além da contagem de linhas, os dois raise). `testar_fatos.py` 67/67.

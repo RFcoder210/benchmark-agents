@@ -23,3 +23,4 @@ Uma linha por dia de trabalho. O hook `iniciar-sessao.ps1` lê a última linha p
 | 17 | 2026-11-26 | Dia 17 · 26/11 · Botão Executar e progresso | Página Executar ligada: regras e processo em execucao.py, botão com confirmação e barra de progresso (T04–T09); a execução real (T10) fica para o próximo dia. |
 | 18 | 2026-11-27 | Dia 18 · 27/11 · Execução real pelo botão | Plano do app pessoal concluído (T10–T13): execução real v15-repeticao pelo botão (44/45, idêntica à v15), documentação, 2 correções na página Executar, relatório semanal em PDF e painel de tarefas com o plano. |
 | 19 | 2026-12-05 | Dia 19 · 05/12 · Funções de fatos (T03) | Novo objetivo (agente analista do eval) aprovado e entrega 1 pronta: `fatos.py` com resumo e comparação, testar_fatos 67/67 e conferência contra comparar_versoes.py (T01–T04). |
+| 20 | 2026-12-06 | Dia 20 · 06/12 · Redator do analista (T05) | (em andamento) |
