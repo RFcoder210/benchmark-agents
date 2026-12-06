@@ -1,98 +1,124 @@
 {
   "projeto": "Benchmark de agentes",
   "semana_inicio": "30/11/2026",
-  "versao": "1.0",
-  "atualizado_em": "05/12/2026",
-  "status": "agente analista do eval: entrega 1 (módulo de fatos) pronta; próxima tarefa T05",
+  "versao": "1.1",
+  "atualizado_em": "06/12/2026",
+  "status": "agente analista do eval: fatos, redator, script e página prontos (T01 a T09); próxima tarefa T10, a primeira análise real",
   "como_ler": "Este relatório é material de estudo, não ata. Comece pelo mapa (seção 2), que mostra todas as peças do projeto e destaca em verde o que mudou na semana. Depois leia cada lição da seção 3: o problema, a ideia, o funcionamento e o trecho real do código. No fim, responda às perguntas da seção 8 sem olhar; as respostas estão na última página. Todo termo técnico é explicado na primeira vez que aparece e está reunido no glossário.",
   "resumo": [
-    "Em 05/12/2026 você escolheu o novo objetivo do projeto: o <b>agente analista do eval</b>, um programa que lê os resultados do benchmark e escreve, em português, a análise crítica de uma execução comparada a uma versão de base.",
-    "A arquitetura também foi decidida por você no mesmo dia: <b>Python calcula, o modelo redige</b>. Todos os números saem de código testado; o modelo de linguagem só transforma esses números em texto.",
-    "A primeira entrega ficou pronta: <b>fatos.py</b>, o módulo que lê o CSV e as respostas cruas, resume uma execução e a compara com a base usando a mesma régua de <b>comparar_versoes.py</b>.",
-    "O conjunto oculto ficou <b>lacrado na leitura</b>: toda linha ou arquivo com final \"-oculto\" é descartado antes de ser convertido ou guardado, e um teste espiona cada arquivo aberto para provar isso.",
-    "As duas funções centrais, resumo_execucao e comparar_com_base, foram escritas pela sessão a seu pedido e explicadas linha a linha; o teste testar_fatos passa em 67 de 67 verificações, e os fatos deram exatamente o mesmo que a régua oficial em 4 pares de versões."
+    "Em 05/12/2026 você escolheu o novo objetivo do projeto: o <b>agente analista do eval</b>, um programa que lê os resultados do benchmark e escreve, em português, a análise crítica de uma execução comparada a uma versão de base. A arquitetura também foi sua: <b>Python calcula, o modelo redige</b>.",
+    "No mesmo dia ficou pronta a primeira peça, <b>fatos.py</b>: lê o CSV e as respostas cruas, lacra o conjunto oculto já na leitura, resume uma execução e a compara com a base usando a mesma régua de comparar_versoes.py (testar_fatos: 67 de 67).",
+    "Em 06/12/2026 veio o <b>redator</b> (redator.py): transforma os fatos num texto compacto, chama o modelo local com temperatura 0 e foi testado sem nunca chamar o modelo de verdade.",
+    "Também em 06/12, a seu pedido, a sessão escreveu e explicou o <b>prompt do analista</b> (sem nenhum algarismo, de propósito) e a <b>verificação de números</b>, que aponta todo número do texto que não existe nos fatos: o analista é avaliado, não só confiado (testar_redator: 34 de 34).",
+    "Por fim, o analista ganhou duas portas de saída: o script <b>analisar.py</b>, que grava a análise em Markdown (testar_analisar: 32 de 32), e a página <b>Análise</b> do painel, cujo botão só liga com o Ollama 0.40.4 no ar (testar_analise: 38 de 38).",
+    "As tarefas T01 a T09 estão concluídas e o modelo ainda não foi chamado em nenhuma delas. A próxima é sua: a T10, a primeira análise real (v15-repeticao contra v15), que você vai ler e avaliar."
   ],
   "mapa": {
-    "texto": "O projeto tem três camadas. Em cima, o <b>painel</b>, que é o que você vê no navegador. No meio, o <b>benchmark</b>, que aplica as provas e anota as notas. Embaixo, o <b>agente</b> e o <b>modelo</b>, que são o aluno sendo avaliado. As setas mostram quem chama quem. Nesta semana surgiu uma quarta peça, no canto de baixo à esquerda: <b>fatos.py</b>, o primeiro módulo do agente analista. Ele só lê o CSV (nunca grava) e reaproveita a régua de comparar_versoes.py. O redator, o script analisar.py e a página Análise ainda não existem; aparecem na lição 3.1 como próximos passos.",
+    "texto": "Três camadas: em cima, o <b>painel</b> (agora com três páginas); no meio, o <b>benchmark</b>, que aplica as provas e grava as notas no CSV; embaixo, o <b>agente</b> e o <b>modelo</b>, o aluno avaliado. As setas mostram quem chama quem. Nesta semana nasceu, à esquerda, o <b>agente analista</b>: a página Análise usa analisar.py, que pede os números a fatos.py e o texto a redator.py, o qual fala com o mesmo Ollama do agente. Simplificações da figura: a página também chama fatos.py e redator.py diretamente; analisar.py grava cada análise em resultados/analises/ (sem caixa); e duas setas curtas ficaram sem rótulo por falta de espaço: execucao.py \"inicia em segundo plano\" o benchmark, que \"grava 45 linhas\" no CSV.",
     "diagrama": {
-      "titulo": "Mapa do projeto em 05/12/2026: quem chama quem.",
-      "colunas": 3,
+      "titulo": "Mapa do projeto em 06/12/2026: quem chama quem. Em verde, o que nasceu ou mudou na semana.",
+      "colunas": 4,
+      "folga_horizontal": 24,
       "nos": [
         {
           "id": "voce",
           "texto": "Você\nabre o painel no navegador",
           "linha": 0,
           "coluna": 1,
+          "largura": 2,
           "tipo": "externo"
         },
         {
           "id": "painel",
-          "texto": "Painel (app.py)\nmenu com duas páginas",
+          "texto": "Painel (app.py)\nmenu com três páginas",
           "linha": 1,
-          "coluna": 1
+          "coluna": 1,
+          "largura": 2,
+          "tipo": "novo"
         },
         {
-          "id": "visao",
-          "texto": "Visão geral\ndashboard.py: gráficos e números",
+          "id": "pagina",
+          "texto": "Página Análise\nfatos e botão Gerar",
           "linha": 2,
-          "coluna": 0
-        },
-        {
-          "id": "executar",
-          "texto": "Página Executar\nconfirmação, botão e barra de progresso",
-          "linha": 2,
-          "coluna": 1
-        },
-        {
-          "id": "regras",
-          "texto": "Regras e processo\nexecucao.py: pode executar? quanto andou?",
-          "linha": 2,
-          "coluna": 2
-        },
-        {
-          "id": "csv",
-          "texto": "resultados.csv\ntodas as execuções já feitas",
-          "linha": 3,
-          "coluna": 0,
-          "tipo": "dados"
-        },
-        {
-          "id": "bench",
-          "texto": "Benchmark\nbenchmark.py: 15 casos em 3 ordens",
-          "linha": 3,
-          "coluna": 2
-        },
-        {
-          "id": "fatos",
-          "texto": "Fatos (fatos.py)\nresumo e comparação, sem modelo",
-          "linha": 4,
           "coluna": 0,
           "tipo": "novo"
         },
         {
+          "id": "visao",
+          "texto": "Visão geral\ndashboard.py",
+          "linha": 2,
+          "coluna": 1
+        },
+        {
           "id": "log",
-          "texto": "Log da execução\numa linha por resposta; a página relê a cada 2 s",
-          "linha": 4,
+          "texto": "Log da execução\nrelido a cada 2 s",
+          "linha": 2,
+          "coluna": 2,
+          "tipo": "dados"
+        },
+        {
+          "id": "executar",
+          "texto": "Página Executar\nbotão e progresso",
+          "linha": 2,
+          "coluna": 3
+        },
+        {
+          "id": "analisar",
+          "texto": "analisar.py\nmonta e grava a análise",
+          "linha": 3,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "csv",
+          "texto": "resultados.csv\ntodas as execuções",
+          "linha": 3,
           "coluna": 1,
           "tipo": "dados"
         },
         {
-          "id": "agente",
-          "texto": "Agente de gastos\nagente.py: mensagem vira dados",
-          "linha": 4,
+          "id": "bench",
+          "texto": "Benchmark\nbenchmark.py",
+          "linha": 3,
           "coluna": 2
         },
         {
-          "id": "regua",
-          "texto": "Régua (comparar_versoes.py)\nganhos, perdas e aprovação",
+          "id": "regras",
+          "texto": "Regras e processo\nexecucao.py",
+          "linha": 3,
+          "coluna": 3
+        },
+        {
+          "id": "fatos",
+          "texto": "Fatos\nfatos.py",
+          "linha": 4,
+          "coluna": 1,
+          "tipo": "novo"
+        },
+        {
+          "id": "redator",
+          "texto": "Redator\nredator.py",
           "linha": 5,
-          "coluna": 0
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "regua",
+          "texto": "Régua\ncomparar_versoes.py",
+          "linha": 5,
+          "coluna": 1
+        },
+        {
+          "id": "agente",
+          "texto": "Agente de gastos\nagente.py",
+          "linha": 5,
+          "coluna": 2
         },
         {
           "id": "ollama",
-          "texto": "Ollama 0.40.4\nservidor local do modelo",
-          "linha": 5,
-          "coluna": 2,
+          "texto": "Ollama 0.40.4\nservidor local",
+          "linha": 6,
+          "coluna": 1,
           "tipo": "externo"
         }
       ],
@@ -100,6 +126,10 @@
         {
           "de": "voce",
           "para": "painel"
+        },
+        {
+          "de": "painel",
+          "para": "pagina"
         },
         {
           "de": "painel",
@@ -115,28 +145,7 @@
         },
         {
           "de": "regras",
-          "para": "bench",
-          "rotulo": "inicia em segundo plano"
-        },
-        {
-          "de": "bench",
-          "para": "csv",
-          "rotulo": "grava 45 linhas"
-        },
-        {
-          "de": "csv",
-          "para": "visao",
-          "rotulo": "lido"
-        },
-        {
-          "de": "csv",
-          "para": "fatos",
-          "rotulo": "lido"
-        },
-        {
-          "de": "fatos",
-          "para": "regua",
-          "rotulo": "reaproveita"
+          "para": "bench"
         },
         {
           "de": "bench",
@@ -149,20 +158,59 @@
         },
         {
           "de": "bench",
+          "para": "csv"
+        },
+        {
+          "de": "csv",
+          "para": "visao",
+          "rotulo": "lido"
+        },
+        {
+          "de": "csv",
+          "para": "fatos",
+          "rotulo": "lido"
+        },
+        {
+          "de": "pagina",
+          "para": "analisar",
+          "rotulo": "usa"
+        },
+        {
+          "de": "analisar",
+          "para": "fatos"
+        },
+        {
+          "de": "analisar",
+          "para": "redator",
+          "rotulo": "pede o texto"
+        },
+        {
+          "de": "fatos",
+          "para": "regua",
+          "rotulo": "reaproveita"
+        },
+        {
+          "de": "bench",
           "para": "agente"
         },
         {
           "de": "agente",
           "para": "ollama",
           "rotulo": "pergunta"
+        },
+        {
+          "de": "redator",
+          "para": "ollama",
+          "rotulo": "pede"
         }
       ]
     },
     "componentes": [
       {
         "nome": "Painel (app.py)",
-        "o_que_e": "o programa em Streamlit que você abre no navegador. Ele só monta o menu e entrega cada página.",
-        "analogia": "a recepção de um prédio, que indica a sala certa."
+        "o_que_e": "o programa em Streamlit que você abre no navegador. Ele só monta o menu e entrega cada página; em 06/12/2026 ganhou a terceira entrada, \"Análise\".",
+        "analogia": "a recepção de um prédio, que indica a sala certa.",
+        "novo": true
       },
       {
         "nome": "Visão geral (dashboard.py)",
@@ -182,7 +230,7 @@
       },
       {
         "nome": "Agente (agente.py) e Ollama",
-        "o_que_e": "o aluno avaliado. O agente monta a pergunta; o Ollama é o programa que roda o modelo de linguagem no seu computador, de graça e sem internet."
+        "o_que_e": "o aluno avaliado. O agente monta a pergunta; o Ollama é o programa que roda o modelo de linguagem no seu computador, de graça e sem internet. Desde 06/12 o mesmo Ollama 0.40.4 também atende o redator do analista."
       },
       {
         "nome": "resultados.csv e o log",
@@ -197,6 +245,22 @@
       {
         "nome": "Régua (comparar_versoes.py)",
         "o_que_e": "já existia desde outubro: compara duas versões caso a caso e decide se a nova é aprovada. Não mudou nesta semana; fatos.py passou a usar as funções dela em vez de copiar a regra."
+      },
+      {
+        "nome": "Redator (redator.py)",
+        "novo": true,
+        "o_que_e": "a metade do analista que fala com o modelo. Transforma os fatos num texto curto, envia esse texto com o prompt do analista ao qwen3:4b-instruct (temperatura 0) e, depois, confere se cada número do texto existe nos fatos. Testado por testar_redator.py (34 verificações), sem chamar o modelo.",
+        "analogia": "o repórter que só escreve com os números que a apuração entregou, e o revisor que confere cada número antes de publicar."
+      },
+      {
+        "nome": "analisar.py",
+        "novo": true,
+        "o_que_e": "a porta de saída pela linha de comando. Lê as opções (--versao, --base, --neutra, --alvo, --sem-modelo), recusa rótulos ocultos, junta fatos, texto e verificação num Markdown e o grava em resultados/analises/. Suas funções de montagem também servem à página Análise. Testado por testar_analisar.py (32 verificações)."
+      },
+      {
+        "nome": "Página Análise (app_pages/analise.py)",
+        "novo": true,
+        "o_que_e": "a porta de saída pelo painel. Mostra os fatos da execução escolhida sem modelo nenhum; o botão \"Gerar análise\" só fica ligado com o Ollama 0.40.4 no ar e, ao ser clicado, redige, verifica e grava. Testada por testar_analise.py (38 verificações)."
       }
     ]
   },
@@ -207,9 +271,9 @@
       "sessao": "Dia 19",
       "em_uma_frase": "O analista é dividido em duas metades: uma, em Python, calcula todos os números de forma testável; a outra, o modelo de linguagem, só transforma esses números prontos em texto.",
       "problema": "Até agora, a análise de cada execução do benchmark (o que melhorou, o que piorou, se a versão passa na régua) era feita pelo Claude na sessão, item a item. O objetivo novo é que um programa faça isso sozinho, com o modelo local <b>qwen3:4b-instruct</b> (gratuito, no Ollama). Só que um modelo de 4 bilhões de parâmetros pode errar contas ou inventar números, e uma análise com um número errado é pior do que nenhuma análise.",
-      "ideia": "Separar a parte <b>determinística</b> (que dá sempre a mesma resposta para a mesma entrada, como uma soma) da parte <b>generativa</b> (o texto produzido pelo modelo, que pode variar e pode errar). Os números saem de funções em Python, que podem ser testadas com valores conhecidos; o modelo recebe esses números já prontos, como <b>fatos</b>, e só redige. O risco de o modelo inventar algo (o que se chama <b>alucinação</b>) não desaparece, mas fica cercado: na T06, uma verificação em Python vai conferir que todo número citado no texto existe nos fatos. Assim o próprio analista é avaliado, não só confiado.",
+      "ideia": "Separar a parte <b>determinística</b> (que dá sempre a mesma resposta para a mesma entrada, como uma soma) da parte <b>generativa</b> (o texto produzido pelo modelo, que pode variar e pode errar). Os números saem de funções em Python, que podem ser testadas com valores conhecidos; o modelo recebe esses números já prontos, como <b>fatos</b>, e só redige. O risco de o modelo inventar algo (o que se chama <b>alucinação</b>) não desaparece, mas fica cercado: desde a T06 (06/12/2026), uma verificação em Python confere se todo número citado no texto existe nos fatos (lição 3.7). Assim o próprio analista é avaliado, não só confiado.",
       "diagrama": {
-        "titulo": "O agente analista: em verde, o que ficou pronto nesta semana; o resto vem nas tarefas T05 a T09.",
+        "titulo": "O agente analista: em verde, o que ficou pronto na semana (fatos.py em 05/12; redator, verificação, script e página em 06/12). Falta só a análise real (T10).",
         "colunas": 2,
         "nos": [
           {
@@ -243,7 +307,8 @@
             "id": "redator",
             "texto": "Redator (T05 e T06)\no modelo redige",
             "linha": 3,
-            "coluna": 0
+            "coluna": 0,
+            "tipo": "novo"
           },
           {
             "id": "modelo",
@@ -256,13 +321,15 @@
             "id": "verif",
             "texto": "Verificação (T06)\ntodo número citado está nos fatos?",
             "linha": 4,
-            "coluna": 0
+            "coluna": 0,
+            "tipo": "novo"
           },
           {
             "id": "saida",
             "texto": "analisar.py e página Análise\n(T07 a T09)",
             "linha": 5,
-            "coluna": 0
+            "coluna": 0,
+            "tipo": "novo"
           }
         ],
         "ligacoes": [
@@ -303,12 +370,12 @@
       },
       "como_funciona": [
         "fatos.py lê o CSV e as respostas cruas da execução (os arquivos brutos_*.json) e calcula tudo: acertos por ação e por ordem, erros por tipo, tempo, tokens, ganhos, perdas e a decisão da régua.",
-        "A função montar_fatos junta esses resultados num único <b>dicionário</b> que pode ser gravado como JSON (por isso se diz que ele é <b>serializável</b>). É esse dicionário que o redator vai receber.",
-        "O redator (T05 e T06, ainda por fazer) envia os fatos ao modelo com um prompt próprio, que você vai escrever, e recebe o texto da análise.",
+        "A função montar_fatos junta esses resultados num único <b>dicionário</b> que pode ser gravado como JSON (por isso se diz que ele é <b>serializável</b>). É esse dicionário que o redator recebe.",
+        "O redator (T05 e T06, prontos em 06/12, lições 3.6 e 3.7) envia os fatos ao modelo com o prompt do analista e recebe o texto da análise.",
         "A verificação (T06) procura os números do texto e confere cada um contra os fatos. Pela decisão do plano, ela informa e não bloqueia: a análise é gravada com a lista de números sem lastro à vista.",
-        "Por fim, o script analisar.py (T07) e a página Análise do painel (T08 e T09) gravam e mostram o resultado."
+        "Por fim, o script analisar.py (T07, lição 3.8) e a página Análise do painel (T08 e T09, lição 3.9) gravam e mostram o resultado."
       ],
-      "como_sabemos": "A metade de Python já está testada: testar_fatos.py passa em 67 de 67 verificações, e na T04 os fatos deram exatamente o mesmo que comparar_versoes.py em 4 pares de versões (lição 3.5). A metade do modelo ainda não existe; ela será medida pela verificação de números (T06) e pela sua avaliação de uma análise real (T10)."
+      "como_sabemos": "A metade de Python está testada: testar_fatos.py passa em 67 de 67 verificações, e na T04 os fatos deram exatamente o mesmo que comparar_versoes.py em 4 pares de versões (lição 3.5). A metade do modelo já existe e está testada sem o modelo (testar_redator 34 de 34, testar_analisar 32 de 32, testar_analise 38 de 38); o que ainda falta é a medida real: a verificação de números e a sua avaliação aplicadas a uma análise de verdade (T10)."
     },
     {
       "titulo": "Lacrar o conjunto oculto já na leitura",
@@ -452,6 +519,402 @@
         "<b>Comparar dicionários com ==</b>: dois dicionários são iguais quando têm as mesmas chaves com os mesmos valores, em qualquer ordem."
       ],
       "como_sabemos": "testar_fatos.py: 67 de 67 verificações, com código de saída 0. Tabela da T04 registrada em .plano/tarefas/T04-conferir-fatos.md, com os 4 pares idênticos."
+    },
+    {
+      "titulo": "O redator: falar com o modelo sem que os testes o chamem",
+      "data": "06/12/2026",
+      "sessao": "Dia 20",
+      "em_uma_frase": "redator.py transforma os fatos num texto curto, monta as duas mensagens da conversa e chama o modelo com temperatura 0; a chamada entra como parâmetro, para os testes poderem trocá-la por uma função falsa.",
+      "problema": "O redator precisa conversar com o qwen3:4b-instruct no Ollama, mas os testes não podem chamar o modelo: seriam lentos (cada resposta leva segundos), ocupariam a GPU e não dariam sempre a mesma resposta, e um teste precisa de resultado previsível. Além disso, o modelo tem <b>contexto</b> pequeno (a quantidade de texto que ele consegue ler de uma vez), então o dicionário inteiro de fatos, em JSON, seria grande demais.",
+      "ideia": "<b>Injeção de dependência</b> (a função recebe de fora a peça de que depende, em vez de criá-la por conta própria): redigir recebe o parâmetro chamar. No programa, ele fica vazio e redigir usa chamar_modelo, que fala com o Ollama; nos testes, recebe um <b>dublê de teste</b> (uma função falsa que imita a verdadeira e devolve uma resposta combinada). Como segunda barreira, testar_redator.py troca ollama.chat por uma função que falha de propósito: se algum teste tentasse chamar o modelo, o teste quebraria na hora. Analogia: o ensaio de uma peça com um ator substituto; o espetáculo é o mesmo, só muda quem está no palco.",
+      "diagrama": {
+        "titulo": "Quem o redator chama: no programa, o Ollama; nos testes, uma função falsa (seta tracejada).",
+        "colunas": 2,
+        "nos": [
+          {
+            "id": "fatos",
+            "texto": "Fatos\no dicionário de montar_fatos",
+            "linha": 0,
+            "coluna": 0,
+            "tipo": "dados"
+          },
+          {
+            "id": "texto",
+            "texto": "fatos_em_texto\ntexto curto e sempre igual",
+            "linha": 1,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "prompt",
+            "texto": "PROMPT_ANALISTA\nas regras do analista",
+            "linha": 1,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "redigir",
+            "texto": "redigir(fatos, chamar)\nmonta as 2 mensagens e mede o tempo",
+            "linha": 2,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "chamar",
+            "texto": "chamar_modelo\ntemperatura 0",
+            "linha": 3,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "falso",
+            "texto": "Função falsa\nresposta combinada, só nos testes",
+            "linha": 3,
+            "coluna": 1
+          },
+          {
+            "id": "ollama",
+            "texto": "qwen3:4b-instruct\nno Ollama 0.40.4",
+            "linha": 4,
+            "coluna": 0,
+            "tipo": "externo"
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "fatos",
+            "para": "texto"
+          },
+          {
+            "de": "texto",
+            "para": "redigir",
+            "rotulo": "mensagem user"
+          },
+          {
+            "de": "prompt",
+            "para": "redigir",
+            "rotulo": "mensagem system"
+          },
+          {
+            "de": "redigir",
+            "para": "chamar",
+            "rotulo": "no programa"
+          },
+          {
+            "de": "redigir",
+            "para": "falso",
+            "rotulo": "nos testes",
+            "tracejada": true
+          },
+          {
+            "de": "chamar",
+            "para": "ollama"
+          }
+        ]
+      },
+      "como_funciona": [
+        "fatos_em_texto transforma o dicionário de fatos em poucas linhas de português (acertos, ação, ordem, erros, tempo, régua, decisão, casos que mudaram e travas acionadas). É <b>determinística</b>: a mesma entrada dá sempre o mesmo texto. Nunca envia o JSON inteiro, porque o contexto do modelo é pequeno.",
+        "numeros_permitidos junta todos os números que o modelo recebeu (os do JSON e os do texto) numa lista ordenada e sem repetição. É a \"lista de convidados\" que a verificação da lição 3.7 consulta.",
+        "redigir monta a conversa em duas mensagens: a de papel <b>system</b> (as instruções fixas, o PROMPT_ANALISTA) e a de papel <b>user</b> (os fatos em texto).",
+        "chamar_modelo envia as mensagens com <b>temperatura</b> 0 (o ajuste que controla o quanto o modelo sorteia palavras; com 0, ele escolhe sempre a mais provável e varia o mínimo) e devolve o texto e os tokens de entrada e de saída.",
+        "Na T05, o prompt e as duas funções de verificação ficaram como <b>esqueletos</b> (lição 3.5) para a T06; o teste deu 24 de 27, e as 3 falhas eram exatamente essas partes."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 229,
+        "linha_final": 249,
+        "explicacao": [
+          "Linha 229: chamar=None é o ponto da injeção. Quem chama redigir pode passar a própria função de chamada; se não passar, ela fica None.",
+          "Linhas 232 e 233: enquanto o prompt não existia (na T05 ele era None), redigir se recusava a rodar com um <b>RuntimeError</b> (erro de Python para situações que não deveriam acontecer durante a execução).",
+          "Linhas 234 a 237: a conversa é uma lista de dois dicionários, cada um com \"role\" (quem fala) e \"content\" (o que diz). É o formato que o Ollama espera.",
+          "Linhas 238 e 239: se ninguém passou chamar, usa chamar_modelo. O comentário explica por que a busca é feita aqui, e não no cabeçalho como chamar=chamar_modelo: um valor padrão é fixado no momento em que a função é definida, e o teste que troca redator.chamar_modelo depois não seria visto.",
+          "Linhas 240 a 242: time.perf_counter() é um cronômetro de alta precisão; a diferença entre as duas leituras é o tempo da chamada.",
+          "Linhas 243 a 249: devolve um dicionário com o texto (strip tira espaços e quebras de linha das pontas), os tokens, o tempo com 2 casas e o nome do modelo, que vão para a seção \"Como foi gerada\" da análise."
+        ],
+        "trecho": "def redigir(fatos, chamar=None):\n    \"\"\"Pede ao modelo a análise dos fatos. `chamar` permite trocar a chamada\n    (testes). Devolve texto, tokens, tempo e modelo.\"\"\"\n    if not PROMPT_ANALISTA:\n        raise RuntimeError(\"PROMPT_ANALISTA ainda não foi escrito (tarefa T06).\")\n    mensagens = [\n        {\"role\": \"system\", \"content\": PROMPT_ANALISTA},\n        {\"role\": \"user\", \"content\": \"Fatos da execução:\\n\" + fatos_em_texto(fatos)},\n    ]\n    if chamar is None:\n        chamar = chamar_modelo  # buscado agora, para os testes poderem trocá-lo\n    inicio = time.perf_counter()\n    saida = chamar(mensagens)\n    tempo_s = time.perf_counter() - inicio\n    return {\n        \"texto\": saida[\"texto\"].strip(),\n        \"tokens_entrada\": saida[\"tokens_entrada\"],\n        \"tokens_saida\": saida[\"tokens_saida\"],\n        \"tempo_s\": round(tempo_s, 2),\n        \"modelo\": MODELO,\n    }"
+      },
+      "python": [
+        "<b>Função como valor</b>: em Python, uma função pode ser guardada numa variável e passada como argumento, como qualquer outro dado; chamar(mensagens) executa a função que estiver em chamar.",
+        "<b>None como valor padrão</b>: parâmetro=None e, dentro da função, \"if parametro is None\" é o jeito seguro de ter um padrão que só é decidido na hora da chamada.",
+        "<b>Lista de dicionários</b>: mensagens é uma lista em que cada item é um dicionário com as mesmas chaves.",
+        "<b>str.strip()</b>: devolve o texto sem espaços e quebras de linha no começo e no fim."
+      ],
+      "como_sabemos": "testar_redator.py troca ollama.chat por modelo_proibido, uma função que levanta AssertionError (\"modelo chamado no teste\"), e desfaz a troca no fim, num bloco finally. Os testes de redigir usam uma função falsa que guarda as mensagens recebidas e conferem: são 2 mensagens, a system é o prompt, a user contém os fatos em texto, o texto volta sem espaços nas pontas, e sem o parâmetro chamar a função usada é redator.chamar_modelo. Também conferem que fatos_em_texto é determinística, não contém \"oculto\" e que números de rótulos como C12 e v15 não entram na lista de permitidos. Resultado: 24 de 27 na T05 (as 3 falhas esperadas) e 34 de 34 depois da T06."
+    },
+    {
+      "titulo": "O analista é avaliado, não só confiado: prompt sem algarismos e verificação de números",
+      "data": "06/12/2026",
+      "sessao": "Dia 20",
+      "em_uma_frase": "O prompt pede ao modelo que use só números dos fatos e não contém nenhum algarismo; depois, o Python procura cada número do texto e aponta os que não existem nos fatos, aceitando apenas arredondamento.",
+      "problema": "Uma instrução no prompt não é garantia: um modelo de 4B pode obedecer quase sempre e, numa resposta, calcular uma diferença ou inventar um percentual. Sem conferência, um número errado passaria despercebido dentro de um texto bem escrito. Havia ainda uma armadilha no próprio prompt: se ele citasse um exemplo como \"2 a 4 casos\", o modelo poderia repetir esses números, que não estão nos fatos.",
+      "ideia": "Tratar o analista como os outros agentes do projeto: <b>medir, e não confiar</b>. A regra vai no prompt, mas a prova vem de código <b>determinístico</b>. Um número do texto que não aparece nos fatos é um número <b>sem lastro</b> (sem respaldo nos dados, como uma nota sem dinheiro no cofre): ou o modelo inventou, ou calculou por conta própria. A verificação usa <b>expressões regulares</b> (padrões que descrevem trechos de texto, como \"um ou mais dígitos\") para achar os números, e aceita só o arredondamento de um fato. Você pediu \"Você escreve e explica\": a sessão escreveu o prompt e as duas funções e as explicou linha a linha, para você analisar a explicação.",
+      "diagrama": {
+        "titulo": "Como numeros_sem_lastro decide se cada número do texto tem lastro nos fatos.",
+        "colunas": 3,
+        "nos": [
+          {
+            "id": "achar",
+            "texto": "numeros_do_texto\nacha os números do texto",
+            "linha": 0,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "perm",
+            "texto": "numeros_permitidos\nnúmeros que o modelo recebeu",
+            "linha": 0,
+            "coluna": 2
+          },
+          {
+            "id": "dec",
+            "texto": "Algum permitido, arredondado, dá o valor?",
+            "linha": 1,
+            "coluna": 1,
+            "tipo": "decisao"
+          },
+          {
+            "id": "aceito",
+            "texto": "Aceito\nex.: 7,1 para o fato 7,08",
+            "linha": 2,
+            "coluna": 0
+          },
+          {
+            "id": "sem",
+            "texto": "Sem lastro\nentra na lista como foi escrito",
+            "linha": 2,
+            "coluna": 2,
+            "tipo": "novo"
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "achar",
+            "para": "dec",
+            "rotulo": "cada número"
+          },
+          {
+            "de": "perm",
+            "para": "dec",
+            "rotulo": "compara"
+          },
+          {
+            "de": "dec",
+            "para": "aceito",
+            "rotulo": "sim"
+          },
+          {
+            "de": "dec",
+            "para": "sem",
+            "rotulo": "não"
+          }
+        ]
+      },
+      "como_funciona": [
+        "O PROMPT_ANALISTA dá o papel (analista de avaliação de agentes), pede português formal, proíbe calcular números novos (\"não some, não subtraia, não faça médias nem diferenças\"), manda relatar a decisão da régua em vez de decidir, trata o lote de calibração como questão de consistência e ruído, fixa cinco seções em Markdown e um limite de cerca de trezentas palavras. Até o limite está escrito por extenso: o prompt não tem nenhum algarismo.",
+        "numeros_do_texto faz duas passadas. Primeiro, re.sub troca por espaço toda palavra que tem pelo menos uma letra, com o padrão \\b\\w*[^\\W\\d_]\\w*\\b. A peça central, [^\\W\\d_], é uma <b>classe de caracteres</b> que quer dizer \"letra\": um caractere de palavra que não é dígito nem sublinhado. Assim C08, v15, qwen3 e 4b somem inteiros, e o 08 de C08 não vira um número solto. Depois, re.findall acha os números que sobraram com \\d+(?:[.,]\\d+)?: dígitos, seguidos ou não de vírgula ou ponto e mais dígitos.",
+        "numeros_sem_lastro percorre esses números, converte cada um para float, conta as casas decimais e aceita o número se algum permitido, arredondado ao mesmo número de casas, der exatamente o valor. Assim 7,1 é aceito para o fato 7,08 (o modelo pode arredondar), mas 43 não é aceito quando o fato é 44.",
+        "Na explicação, um texto de teste com \"a diferença foi de 1,67 s\" teve o 1,67 apontado como sem lastro: é uma diferença que o modelo teria calculado, e diferenças não estão nos fatos. É exatamente o tipo de número que a regra do prompt proíbe.",
+        "A verificação informa e não bloqueia (decisão do plano de 05/12): a análise é gravada mesmo assim. Lista vazia quer dizer que todos os números têm lastro; senão, a página e o arquivo mostram um aviso com a lista."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 95,
+        "linha_final": 123,
+        "explicacao": [
+          "Linhas 96 a 111: a documentação traz o roteiro deixado na T05 para quem fosse escrever a função; o código abaixo segue esse roteiro passo a passo.",
+          "Linha 112: a lista de convidados, com todos os números que o modelo recebeu, já como float.",
+          "Linha 113: começa vazia a lista de quem foi barrado na porta.",
+          "Linha 114: o laço percorre os números achados no texto, ainda como strings, na ordem em que aparecem.",
+          "Linhas 115 e 116: \"7,08\" vira \"7.08\" e depois o número 7.08; float só entende ponto como separador decimal.",
+          "Linha 118: uma <b>expressão condicional</b> (valor1 if condição else valor2 numa linha só). split(\".\") corta o texto no ponto; [1] é a parte depois dele, e len conta seus dígitos. Sem ponto, são 0 casas.",
+          "Linha 120: any devolve True se pelo menos um item da expressão geradora for verdadeiro. round(p, casas) arredonda cada permitido ao mesmo número de casas do número escrito, e a comparação exige igualdade exata.",
+          "Linhas 121 e 122: se não foi aceito e ainda não está na lista, entra nela como estava escrito (com vírgula), para o aviso mostrar o que o modelo de fato escreveu.",
+          "Linha 123: devolve a lista; vazia quer dizer que todo número tem lastro."
+        ],
+        "trecho": "def numeros_sem_lastro(texto, fatos):\n    \"\"\"Devolve os números do texto que NÃO existem nos fatos (sem repetição,\n    na ordem em que aparecem).\n\n    Roteiro:\n      1. Pegue permitidos = numeros_permitidos(fatos).\n      2. Para cada número de numeros_do_texto(texto):\n           - troque a vírgula por ponto e converta para float;\n           - conte as casas decimais k (o que vem depois do separador);\n           - aceite se algum p de permitidos tiver round(p, k) == número\n             (assim \"7,1\" é aceito quando o fato é 7,08: o modelo pode\n             arredondar para menos casas, mas não inventar);\n           - se não aceito e ainda não está na lista de saída, acrescente o\n             número COMO ESTAVA ESCRITO no texto.\n      3. Devolva a lista dos não aceitos.\n    Conceitos: laço for, float(), round(), any(), lista sem repetição.\n    \"\"\"\n    permitidos = numeros_permitidos(fatos)  # a \"lista de convidados\"\n    sem_lastro = []                         # quem foi barrado na porta\n    for escrito in numeros_do_texto(texto):\n        com_ponto = escrito.replace(\",\", \".\")   # \"7,08\" -> \"7.08\"\n        valor = float(com_ponto)                # \"7.08\" -> 7.08\n        # Casas decimais: o que vem depois do ponto (\"7.1\" -> 1; \"44\" -> 0).\n        casas = len(com_ponto.split(\".\")[1]) if \".\" in com_ponto else 0\n        # Aceito se algum permitido, arredondado às mesmas casas, dá o valor.\n        aceito = any(round(p, casas) == valor for p in permitidos)\n        if not aceito and escrito not in sem_lastro:\n            sem_lastro.append(escrito)          # guarda como estava escrito\n    return sem_lastro"
+      },
+      "python": [
+        "<b>Expressão regular</b>: o módulo re descreve padrões de texto. re.sub(padrão, troca, texto) substitui o que casa com o padrão; re.findall(padrão, texto) devolve a lista de tudo o que casou.",
+        "<b>String crua</b>: o r antes das aspas (r\"\\d+\") faz a barra invertida valer como texto, e não como código de escape do Python.",
+        "<b>any()</b>: verdadeiro se pelo menos um item for verdadeiro; para de procurar no primeiro que encontra.",
+        "<b>round(x, casas)</b>: arredonda x ao número de casas pedido.",
+        "<b>split</b>: \"7.08\".split(\".\") dá a lista [\"7\", \"08\"].",
+        "<b>in numa lista</b>: \"escrito not in sem_lastro\" evita guardar o mesmo número duas vezes."
+      ],
+      "alternativas": [
+        "Descartado: citar no prompt o limiar de ruído com números (\"2 a 4 casos\"), porque o modelo poderia repeti-los e a verificação os marcaria como sem lastro quando não estivessem nos fatos daquela execução. A ideia foi mantida em palavras (\"só reordenar os exemplos do prompt já muda alguns casos\")."
+      ],
+      "como_sabemos": "testar_redator.py, com o modelo proibido, confere: \"44/45\" e \"98%\" dão [\"44\", \"45\", \"98\"]; C08 e qwen3:4b-instruct não dão número nenhum; \"7,08 s\" dá [\"7,08\"]; com os fatos reais de v15-repeticao contra v15, \"acertou 44/45 (98%)\" não tem número sem lastro, \"tempo de 7,1 s\" é aceito por arredondamento, \"acertou 43/45\" aponta o 43 e \"37 ganhos e 37 perdas\" aponta o 37 uma vez só. Também confere que o prompt tem pelo menos 200 caracteres. Resultado: 34 de 34, com código de saída 0, e nenhum NotImplementedError restante em redator.py."
+    },
+    {
+      "titulo": "analisar.py: a análise pela linha de comando, gravada em Markdown",
+      "data": "06/12/2026",
+      "sessao": "Dia 20",
+      "em_uma_frase": "Um script lê as opções do terminal, recusa rótulos ocultos antes de tocar em qualquer dado, monta um documento com fatos, texto do modelo, verificação e \"como foi gerada\", e o grava em resultados/analises/.",
+      "problema": "Fatos e redator eram peças soltas: faltava um jeito de usá-los de ponta a ponta e de guardar o resultado. Uma análise que só aparece na tela se perde; e uma análise guardada sem dizer com que modelo, que versão do Ollama e que opções foi feita não pode ser refeita nem comparada depois.",
+      "ideia": "Uma <b>interface de linha de comando</b> (o programa recebe instruções como opções escritas no terminal) com argparse, a mesma biblioteca de benchmark.py --rotulo. A validação acontece na porta de entrada: o rótulo passa por uma função de conferência antes de o programa continuar. O documento final segue a ideia de <b>rastreabilidade</b> (poder dizer de onde veio cada resultado): ele separa o que o Python calculou do que o modelo escreveu e termina com o modelo, a versão do Ollama, os tokens, o tempo e o comando equivalente para gerar de novo.",
+      "como_funciona": [
+        "main lê as opções antes de qualquer acesso ao Ollama, como benchmark.py já fazia.",
+        "montar_fatos calcula os fatos; um ValueError (por exemplo, rótulo inexistente) encerra com a mensagem do erro.",
+        "Sem --sem-modelo, o script confere o Ollama fixado, chama redator.redigir e numeros_sem_lastro.",
+        "montar_markdown monta as seções \"Fatos (calculados pelo Python)\", \"Análise (redigida pelo modelo)\", \"Verificação dos números\" e \"Como foi gerada\"; fatos_em_markdown, que gera as tabelas dos fatos, é reaproveitada pela página Análise.",
+        "gravar_analise grava em UTF-8 com um nome que leva versão, base, data e hora até os segundos, por exemplo analise_v15-repeticao_vs_v15_2026-12-06_193459.md. A pasta é resolvida dentro da função (pasta=None), e não no cabeçalho, para o teste poder trocá-la por uma pasta temporária."
+      ],
+      "codigo": {
+        "arquivo": "analisar.py",
+        "linha_inicial": 49,
+        "linha_final": 75,
+        "explicacao": [
+          "Linhas 49 a 54: _rotulo_conferido é usada pelo argparse como \"tipo\" da opção: recebe o texto digitado e devolve o valor aceito. Se o rótulo for do conjunto oculto (eh_oculto, de fatos.py), levanta <b>ArgumentTypeError</b>; o argparse mostra a mensagem e encerra com <b>código de saída</b> 2 (o número que um programa devolve ao terminar: 0 é sucesso, outro valor é erro).",
+          "Linha 53: {texto!r} mostra o texto entre aspas, como o Python o escreveria, o que deixa claro até um espaço sobrando.",
+          "Linha 57: argv=None quer dizer \"use o que foi digitado no terminal\"; os testes passam uma lista própria, como [\"--versao\", \"v15-oculto\"].",
+          "Linhas 61 a 63: o ArgumentParser é o porteiro das opções; description aparece na ajuda (--help).",
+          "Linhas 64 e 65: --versao é obrigatória (required=True) e passa pela conferência.",
+          "Linhas 66 e 67: --base, se omitida, vale BASE_OFICIAL (v15), e também é conferida.",
+          "Linhas 68 a 72: um <b>grupo mutuamente exclusivo</b>: --neutra e --alvo não podem vir juntas, porque cada uma escolhe uma régua diferente. store_true faz da opção um interruptor: presente é True, ausente é False.",
+          "Linhas 73 e 74: --sem-modelo permite gerar o documento só com os fatos, sem Ollama; foi assim que o exemplo da T07 foi gerado.",
+          "Linha 75: parse_args lê tudo e devolve um objeto com um atributo por opção (opcoes.versao, opcoes.sem_modelo...)."
+        ],
+        "trecho": "def _rotulo_conferido(texto):\n    \"\"\"Tipo do argparse: recusa rótulos do conjunto oculto.\"\"\"\n    if modulo_fatos.eh_oculto(texto):\n        raise argparse.ArgumentTypeError(\n            f\"o rótulo {texto!r} é do conjunto oculto e não pode ser analisado\")\n    return texto\n\n\ndef escolher_opcoes(argv=None):\n    \"\"\"Lê as opções da linha de comando. Devolve o objeto com versao, base,\n    neutra, alvo e sem_modelo. Encerra com código 2 (argparse) se algo estiver\n    errado. argv=None significa usar sys.argv[1:].\"\"\"\n    parser = argparse.ArgumentParser(\n        description=\"Analisa uma execução do benchmark contra a base e grava um \"\n                    \"Markdown em resultados/analises/.\")\n    parser.add_argument(\"--versao\", required=True, type=_rotulo_conferido,\n                        help=\"rótulo da execução a analisar (ex.: v15-repeticao)\")\n    parser.add_argument(\"--base\", default=modulo_fatos.BASE_OFICIAL, type=_rotulo_conferido,\n                        help=f\"rótulo da base (padrão: {modulo_fatos.BASE_OFICIAL})\")\n    grupo = parser.add_mutually_exclusive_group()\n    grupo.add_argument(\"--neutra\", action=\"store_true\",\n                       help=\"usa a régua neutra (trava de segurança)\")\n    grupo.add_argument(\"--alvo\", metavar=\"CASO\",\n                       help=\"usa a régua dirigida, mirando um caso (ex.: C08)\")\n    parser.add_argument(\"--sem-modelo\", action=\"store_true\",\n                        help=\"grava só os fatos, sem chamar o Ollama\")\n    return parser.parse_args(argv)"
+      },
+      "python": [
+        "<b>argparse</b>: biblioteca padrão para ler opções de linha de comando, com ajuda e mensagens de erro prontas.",
+        "<b>Hífen e sublinhado</b>: a opção --sem-modelo vira o atributo sem_modelo, porque hífen não pode fazer parte de um nome em Python.",
+        "<b>f-string com !r</b>: f\"{x!r}\" usa a representação de x (repr), com aspas para textos.",
+        "<b>Atribuição encadeada</b>: a = b = c = None, em main, põe None nas três variáveis de uma vez."
+      ],
+      "como_sabemos": "testar_analisar.py passa em 32 de 32 (código 0). Pela linha de comando, --versao v15-oculto --sem-modelo termina com uma mensagem que cita \"oculto\" e código 2. O exemplo gerado sem modelo tem as seções \"Fatos\" e \"Como foi gerada\", os totais 44/45 e 44/45 e a decisão MANTER v15. testar_fatos e testar_redator continuaram passando, o CSV não foi modificado e o Ollama não foi chamado."
+    },
+    {
+      "titulo": "A página Análise: fatos na tela e um botão que só liga com o Ollama certo",
+      "data": "06/12/2026",
+      "sessao": "Dia 20",
+      "em_uma_frase": "A terceira página do painel mostra os fatos da execução escolhida sem usar modelo; o botão \"Gerar análise\" só liga com o Ollama 0.40.4 no ar e, ao ser clicado, redige, verifica, grava e guarda o resultado na memória da sessão do navegador.",
+      "problema": "O objetivo de 05/12 pedia também uma página \"Análise\" no painel, para ver e gerar a análise sem terminal. Três dificuldades: gerar com outra versão do Ollama mudaria as respostas e quebraria a comparação com o histórico; o Streamlit roda o script da página inteiro de novo a cada clique, então o texto gerado sumiria no clique seguinte; e um texto guardado não pode aparecer depois que você troca a execução ou a régua, porque falaria de outra comparação.",
+      "ideia": "Três ideias. <b>Reaproveitar a lógica e trocar só a tela</b>: a página não calcula nada; chama fatos.montar_fatos, analisar.fatos_em_markdown, redator.redigir e analisar.gravar_analise, como a página Executar faz com execucao.py. <b>Trava na interface</b>: em vez de confiar que você vai lembrar de ligar o Ollama certo, o botão fica desligado (disabled) e um aviso diz como ligá-lo. <b>Estado da sessão</b>: st.session_state é um dicionário que sobrevive às reexecuções da página; o resultado fica guardado junto de uma <b>chave</b> com as escolhas (execução, base, régua, alvo) e só é mostrado se as escolhas atuais forem as mesmas. Analogia: o recibo da lavanderia; você só retira a roupa com o número certo.",
+      "diagrama": {
+        "titulo": "O caminho de um clique na página Análise (o Streamlit roda a página inteira a cada clique).",
+        "colunas": 2,
+        "nos": [
+          {
+            "id": "abre",
+            "texto": "Página roda\nescolhas: execução, base, régua, alvo",
+            "linha": 0,
+            "coluna": 0
+          },
+          {
+            "id": "fatos",
+            "texto": "Fatos na tela\nmétricas e tabelas, sem modelo",
+            "linha": 1,
+            "coluna": 0
+          },
+          {
+            "id": "dec",
+            "texto": "Ollama 0.40.4 no ar?",
+            "linha": 2,
+            "coluna": 0,
+            "tipo": "decisao"
+          },
+          {
+            "id": "off",
+            "texto": "Botão desligado\naviso de como ligar o Ollama",
+            "linha": 2,
+            "coluna": 1
+          },
+          {
+            "id": "gera",
+            "texto": "Clique em Gerar análise\nredige, verifica e grava",
+            "linha": 3,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "erro",
+            "texto": "Falhou\nst.error; nada guardado",
+            "linha": 4,
+            "coluna": 1
+          },
+          {
+            "id": "guarda",
+            "texto": "st.session_state\nresultado guardado com a chave",
+            "linha": 4,
+            "coluna": 0,
+            "tipo": "novo"
+          },
+          {
+            "id": "mostra",
+            "texto": "Mostra texto e verificação\nsó se a chave for a mesma",
+            "linha": 5,
+            "coluna": 0
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "abre",
+            "para": "fatos"
+          },
+          {
+            "de": "fatos",
+            "para": "dec"
+          },
+          {
+            "de": "dec",
+            "para": "off",
+            "rotulo": "não"
+          },
+          {
+            "de": "dec",
+            "para": "gera",
+            "rotulo": "sim"
+          },
+          {
+            "de": "gera",
+            "para": "erro",
+            "rotulo": "exceção"
+          },
+          {
+            "de": "gera",
+            "para": "guarda"
+          },
+          {
+            "de": "guarda",
+            "para": "mostra"
+          }
+        ]
+      },
+      "como_funciona": [
+        "T08: a página lê o CSV uma vez (os rótulos ocultos já saem descartados), oferece as execuções da mais recente para a mais antiga, põe a base em v15 por padrão e, na régua dirigida, abre o seletor do caso-alvo. Avisos explicam a comparação de uma execução consigo mesma e o lote de calibração.",
+        "Os fatos aparecem em três métricas (acertos da execução, acertos da base e decisão da régua) e nas tabelas de analisar.fatos_em_markdown. Nada disso usa modelo nem grava arquivo.",
+        "T09: ambiente.versao_ollama() pergunta a versão ao servidor. Se ninguém responde, ou se a versão não é a 0.40.4, aparece um aviso e o botão fica desligado.",
+        "Com o botão ligado, o clique redige, verifica, monta o Markdown e grava. Qualquer exceção vira uma mensagem de erro e apaga o resultado guardado.",
+        "Abaixo do botão, o resultado guardado só aparece se a chave for igual às escolhas atuais. Sem números sem lastro, a página diz quantos números foram conferidos; com eles, mostra um aviso com a lista. Também mostra o arquivo gravado, os tokens e o tempo.",
+        "Conferida no navegador: em janela estreita (cerca de 800 px), o destaque \"MANTER v15\" da métrica da decisão aparece cortado. É só estético; o ajuste fica a decidir."
+      ],
+      "codigo": {
+        "arquivo": "app_pages/analise.py",
+        "linha_inicial": 85,
+        "linha_final": 117,
+        "explicacao": [
+          "Linha 85: versao_ollama devolve o texto da versão do servidor, ou None se ninguém responder.",
+          "Linha 86: os.environ.get lê a variável de ambiente OLLAMA_HOST e, se ela não existir, usa o endereço padrão de ambiente.py; serve só para o aviso dizer onde procurou.",
+          "Linha 87: ollama_ok é True só com a versão exata exigida pelo benchmark.",
+          "Linhas 89 a 96: dois avisos diferentes, um para servidor desligado e outro para versão errada, cada um dizendo o que fazer.",
+          "Linha 99: a chave é uma <b>tupla</b> (uma sequência fixa de valores, entre parênteses) com as quatro escolhas.",
+          "Linhas 101 a 104: o mesmo botão em duas formas: ligado e em destaque (type=\"primary\"), ou desligado (disabled=True). st.button devolve True só na reexecução que veio do clique.",
+          "Linhas 107 e 108: try protege a geração; st.spinner mostra a mensagem de espera enquanto o bloco with roda.",
+          "Linhas 109 a 112: as quatro chamadas já testadas em outros módulos: redigir, verificar, montar o Markdown e gravar.",
+          "Linhas 113 e 114: o resultado vai para st.session_state junto com a chave, para sobreviver à próxima reexecução.",
+          "Linhas 115 a 117: except Exception captura qualquer erro; pop(\"analise_gerada\", None) apaga o resultado antigo sem dar erro se ele não existir, e st.error mostra o motivo."
+        ],
+        "trecho": "versao_servidor = ambiente.versao_ollama()   # texto da versão, ou None se ninguém responder\nservidor = os.environ.get(\"OLLAMA_HOST\", ambiente.SERVIDOR_OLLAMA)\nollama_ok = versao_servidor == ambiente.VERSAO_OLLAMA\n\nif versao_servidor is None:\n    st.warning(f\"O Ollama {ambiente.VERSAO_OLLAMA} não está ligado em {servidor}. \"\n               \"Abra o painel pelo atalho **Benchmark de agentes**, que liga o servidor, \"\n               \"ou rode `.\\\\iniciar_ollama.bat` num terminal.\")\nelif not ollama_ok:\n    st.warning(f\"O servidor em {servidor} está na versão {versao_servidor}, mas o benchmark exige a \"\n               f\"{ambiente.VERSAO_OLLAMA}. Outra versão muda as respostas e quebra a comparação \"\n               \"com o histórico.\")\n\n# Chave da combinação: o resultado guardado só aparece para a mesma escolha.\nchave = (versao, base, regua, alvo)\n\nif ollama_ok:\n    gerar = st.button(\"Gerar análise\", type=\"primary\")\nelse:\n    gerar = st.button(\"Gerar análise\", disabled=True)\n\nif gerar:\n    try:\n        with st.spinner(\"Pedindo a análise ao modelo local...\"):\n            redacao = redator.redigir(dados)\n            sem_lastro = redator.numeros_sem_lastro(redacao[\"texto\"], dados)\n            markdown = analisar.montar_markdown(dados, redacao, sem_lastro, versao_servidor)\n            caminho = analisar.gravar_analise(markdown, versao, base)\n        st.session_state[\"analise_gerada\"] = {\n            \"chave\": chave, \"redacao\": redacao, \"sem_lastro\": sem_lastro, \"caminho\": caminho}\n    except Exception as erro:  # qualquer falha do modelo ou da gravação\n        st.session_state.pop(\"analise_gerada\", None)\n        st.error(f\"Não foi possível gerar a análise: {erro}\")"
+      },
+      "python": [
+        "<b>Tupla</b>: como uma lista, mas não pode ser alterada; serve bem como chave de comparação.",
+        "<b>try e except</b>: tenta o bloco e, se der erro, executa o tratamento em vez de quebrar a página.",
+        "<b>with</b>: abre um contexto e o fecha sozinho no fim do bloco (aqui, o indicador de espera).",
+        "<b>dict.pop(chave, padrão)</b>: remove a chave e devolve o valor; com o padrão, não dá erro quando a chave não existe."
+      ],
+      "como_sabemos": "testar_analise.py roda a página sem navegador, com o AppTest do Streamlit, e passa em 38 de 38: 25 verificações da T08 (seletores, nenhuma opção com \"oculto\", 44/45 e MANTER v15 iguais a montar_fatos, réguas neutra e dirigida) e 13 da T09. Nestas, o Ollama aparece desligado (botão desligado e aviso) e depois simulado, com um redator falso que escreve o número inventado 987: o aviso lista o 987 e não lista 44/45, um único arquivo é gravado numa pasta temporária, o texto guardado some ao trocar de régua e um redator que falha mostra st.error sem gravar nada. ollama.chat continua proibido durante todo o teste, e o CSV e resultados/analises/ ficam intocados. testar_dashboard (43 de 43) e testar_executar (36 de 36) continuaram passando."
     }
   ],
   "glossario": [
@@ -468,12 +931,12 @@
     {
       "termo": "Generativo",
       "definicao": "produzido por um modelo de linguagem; pode variar e pode errar.",
-      "no_projeto": "o texto do redator (T05 e T06)."
+      "no_projeto": "o texto do redator (redator.py, desde 06/12)."
     },
     {
       "termo": "Alucinação",
       "definicao": "quando o modelo afirma algo que não está nos dados, como um número inventado.",
-      "no_projeto": "o risco que a verificação de números da T06 vai medir."
+      "no_projeto": "o risco que a verificação de números (T06) aponta como número sem lastro."
     },
     {
       "termo": "Fatos",
@@ -559,6 +1022,86 @@
       "termo": "Valor de verdade",
       "definicao": "como um valor se comporta num if: texto vazio, lista vazia, 0 e None são falsos.",
       "no_projeto": "if linha[\"tipo_erro\"] e if restantes em resumo_execucao."
+    },
+    {
+      "termo": "Contexto do modelo",
+      "definicao": "a quantidade de texto que o modelo consegue ler de uma vez.",
+      "no_projeto": "por isso fatos_em_texto envia um texto curto, e não o JSON inteiro."
+    },
+    {
+      "termo": "Temperatura",
+      "definicao": "ajuste que controla o quanto o modelo sorteia as palavras; 0 é o mínimo de variação.",
+      "no_projeto": "chamar_modelo usa temperatura 0."
+    },
+    {
+      "termo": "Mensagens system e user",
+      "definicao": "os papéis de uma conversa com o modelo: system traz as instruções fixas, user traz o pedido.",
+      "no_projeto": "PROMPT_ANALISTA na system; os fatos em texto na user."
+    },
+    {
+      "termo": "Injeção de dependência",
+      "definicao": "a função recebe de fora a peça de que depende, em vez de criá-la por conta própria.",
+      "no_projeto": "redigir(fatos, chamar=None)."
+    },
+    {
+      "termo": "Dublê de teste",
+      "definicao": "função falsa que imita a verdadeira e devolve uma resposta combinada.",
+      "no_projeto": "o redator falso de testar_analise.py e a função falso de testar_redator.py."
+    },
+    {
+      "termo": "Número sem lastro",
+      "definicao": "número do texto do modelo que não existe nos fatos.",
+      "no_projeto": "devolvido por numeros_sem_lastro; o 43 e o 37 nos testes."
+    },
+    {
+      "termo": "Expressão regular",
+      "definicao": "padrão que descreve trechos de texto, usado para procurar ou trocar.",
+      "no_projeto": "re.sub e re.findall em numeros_do_texto."
+    },
+    {
+      "termo": "Classe de caracteres",
+      "definicao": "lista, entre colchetes, dos caracteres aceitos numa posição da expressão regular; com ^ no início, a lista dos recusados.",
+      "no_projeto": "[^\\W\\d_], que quer dizer \"letra\"."
+    },
+    {
+      "termo": "String crua",
+      "definicao": "texto com r antes das aspas, em que a barra invertida vale como ela mesma.",
+      "no_projeto": "os padrões r\"\\d+(?:[.,]\\d+)?\" do redator."
+    },
+    {
+      "termo": "Interface de linha de comando",
+      "definicao": "jeito de usar um programa escrevendo opções no terminal.",
+      "no_projeto": "analisar.py --versao v15-repeticao --base v15."
+    },
+    {
+      "termo": "Grupo mutuamente exclusivo",
+      "definicao": "opções do argparse que não podem ser usadas juntas.",
+      "no_projeto": "--neutra e --alvo em analisar.py."
+    },
+    {
+      "termo": "Código de saída",
+      "definicao": "número que um programa devolve ao terminar: 0 é sucesso, outro valor é erro.",
+      "no_projeto": "2 quando analisar.py recusa um rótulo oculto."
+    },
+    {
+      "termo": "Rastreabilidade",
+      "definicao": "poder dizer de onde veio cada resultado e como refazê-lo.",
+      "no_projeto": "a seção \"Como foi gerada\" de cada análise."
+    },
+    {
+      "termo": "st.session_state",
+      "definicao": "dicionário do Streamlit que sobrevive às reexecuções da página durante a visita.",
+      "no_projeto": "guarda a análise gerada, junto da chave das escolhas."
+    },
+    {
+      "termo": "Trava na interface",
+      "definicao": "impedir pela tela uma ação perigosa, em vez de confiar que o usuário vai lembrar.",
+      "no_projeto": "o botão Gerar análise desligado sem o Ollama 0.40.4."
+    },
+    {
+      "termo": "push --force",
+      "definicao": "envio ao GitHub que sobrescreve o histórico remoto; apaga commits que outros possam ter.",
+      "no_projeto": "proibido sem pedido explícito; por isso as correções da T06 foram commits novos."
     }
   ],
   "decisoes": [
@@ -591,19 +1134,50 @@
       "data": "05/12/2026",
       "quem": "usuário",
       "texto": "Na T03, a sessão escreveu as duas funções a seu pedido e as explicou linha a linha. Nas próximas tarefas suas, a sessão vai oferecer as duas opções: você escreve com orientação, ou a sessão escreve e explica."
+    },
+    {
+      "data": "06/12/2026",
+      "quem": "usuário",
+      "texto": "Na T06 você escolheu a segunda opção (\"Você escreve e explica\"): a sessão escreveu o prompt do analista e a verificação de números, e você analisou a explicação linha a linha."
+    },
+    {
+      "data": "06/12/2026",
+      "quem": "sessão",
+      "texto": "O PROMPT_ANALISTA não tem nenhum algarismo, para o modelo não repetir números que a verificação marcaria como sem lastro."
+    },
+    {
+      "data": "06/12/2026",
+      "quem": "sessão, seguindo o roteiro da T05",
+      "texto": "A verificação aceita arredondamento: um número escrito com menos casas é aceito se algum fato, arredondado às mesmas casas, der exatamente o valor (7,1 para 7,08)."
+    },
+    {
+      "data": "06/12/2026",
+      "quem": "sessão",
+      "texto": "Pela conferência da página no navegador, em janela de cerca de 800 px o destaque \"MANTER v15\" aparece cortado. Registrado como só estético; o ajuste fica a decidir por você."
+    },
+    {
+      "data": "06/12/2026",
+      "quem": "sessão, pela regra do projeto",
+      "texto": "As correções do registro da T06 entraram como commits novos, e não fundidas ao commit anterior, porque isso exigiria push --force, proibido sem pedido explícito."
     }
   ],
   "aprendizados": [
     "(05/12) Escrever o teste antes do código deixa a falha visível: na T02, 37 de 43 passaram, e as 6 falhas eram exatamente os blocos que chamavam as funções ainda vazias. Quando as funções ficaram prontas, o mesmo teste passou para 67 de 67.",
     "(05/12) Um teste também precisa provar que observou alguma coisa: o espião de open poderia \"passar\" sem ter visto arquivo nenhum, por isso há uma verificação extra de que ele registrou aberturas.",
     "(05/12) Uma função que encerra o programa (sys.exit) serve bem num script de terminal, mas não pode ser reaproveitada como peça de outro programa: por isso a contagem de acertos foi refeita em fatos.py com ValueError.",
-    "(05/12) Dado novo da T04: o tempo médio da v15-repeticao é 7,08 s, mas 6,52 s sem a 1ª resposta. A carga a frio explica parte da diferença para os 5,4 s da v15; se ela explica o resto é a conferir."
+    "(05/12) Dado novo da T04: o tempo médio da v15-repeticao é 7,08 s, mas 6,52 s sem a 1ª resposta. A carga a frio explica parte da diferença para os 5,4 s da v15; se ela explica o resto é a conferir.",
+    "(06/12) Uma regra no prompt não é garantia. Na explicação da T06, um texto de teste com \"a diferença foi de 1,67 s\" teve o 1,67 apontado como sem lastro: era uma diferença calculada, que o prompt proíbe. Sem a verificação em Python, esse número passaria despercebido.",
+    "(06/12) Ferramentas de texto também erram: um sed (comando que troca texto em arquivos) apagou as barras invertidas de [^\\W\\d_] no registro da T06. A correção foi feita com a ferramenta de edição, em dois commits (f3ac69c e 6f4b91c). Lição: barras invertidas mudam de sentido a cada camada (shell, sed, Python), e o resultado precisa ser relido.",
+    "(06/12) Juntar a correção ao commit anterior deixaria o histórico mais limpo, mas, depois do push, exigiria push --force, que a regra do projeto proíbe. Commits normais custam um pouco de histórico e não arriscam nada.",
+    "(06/12) Valor padrão de parâmetro é fixado quando a função é definida. Por isso redigir usa chamar=None e gravar_analise usa pasta=None, decidindo o valor dentro da função: só assim os testes conseguem trocar a chamada ao modelo e a pasta.",
+    "(06/12) O nome do arquivo da análise vai até os segundos: duas análises da mesma comparação no mesmo segundo se sobrescreveriam. O teste espera 1,1 s entre as gravações para não cair nisso."
   ],
   "proximos": [
-    "<b>Construir</b> o redator (T05): a chamada ao modelo com temperatura 0 e a conversão dos fatos em texto compacto. Você vai ver como um programa conversa com um modelo local pelo Ollama.",
-    "<b>Escrever</b> o prompt do analista e a verificação de números (T06), você mesmo ou com a sessão explicando. Você vai aprender a avaliar um agente pelo que ele afirma, e não só confiar no texto.",
-    "<b>Montar</b> o script analisar.py (T07), que grava fatos, texto e verificação em Markdown. Você vai rever argparse e aprender a montar um relatório em texto a partir de dados.",
-    "<b>Criar</b> a página Análise do painel (T08 e T09), testada com um redator falso. Você vai reaplicar a separação entre regras e tela que já usou na página Executar."
+    "<b>Rodar</b> a primeira análise real (T10): v15-repeticao contra v15, com o Ollama 0.40.4 ligado (.\\iniciar_ollama.bat) e nenhuma execução do benchmark em andamento, e avaliar o texto. Você vai aprender a avaliar a saída de um agente generativo: ler o texto contra os fatos e julgar a verificação de números.",
+    "<b>Conferir</b> a análise real e a suíte de testes (T11). Você vai ver se o prompt sem algarismos funcionou na prática e se a verificação acertou; um ajuste no prompt, se houver, segue a regra de uma mudança por vez.",
+    "<b>Ligar</b> os testes do analista ao hook testar-ao-editar (T12). Você vai entender como uma automação roda os testes certos sempre que um arquivo muda.",
+    "<b>Documentar</b> o analista no README e no CLAUDE.md (T13) e <b>conferir</b> os critérios de conclusão (T14). Você vai praticar explicar o projeto para quem chega de fora, o que conta no portfólio.",
+    "<b>Decidir</b> se vale ajustar o destaque \"MANTER v15\" cortado em janela estreita. Você vai pesar custo e benefício de um ajuste só estético."
   ],
   "perguntas": [
     {
@@ -615,18 +1189,6 @@
       "resposta": "Porque assim nenhuma função seguinte precisa lembrar da regra: a linha oculta nem chega a existir na lista. Filtrar depois exigiria que todas as funções acertassem sempre."
     },
     {
-      "pergunta": "Para que serve a verificação de que o espião registrou pelo menos uma abertura?",
-      "resposta": "Para o teste não passar por engano. Se o espião não tivesse sido instalado, ele não veria arquivo nenhum e a verificação \"nenhum caminho com oculto\" passaria sem provar nada."
-    },
-    {
-      "pergunta": "Em resumo_execucao, o que setdefault devolve, e por que alterar gaveta_acao altera por_acao?",
-      "resposta": "Devolve a gaveta da ação, criando-a com os dois contadores zerados se ela ainda não existe. gaveta_acao não é uma cópia: aponta para o mesmo dicionário guardado dentro de por_acao."
-    },
-    {
-      "pergunta": "Por que o resumo traz o tempo médio sem a 1ª resposta?",
-      "resposta": "Porque a 1ª resposta inclui a carga a frio do modelo (31,41 s na v15-repeticao), que puxa a média para cima e não reflete o ritmo normal: 7,08 s com ela, 6,52 s sem ela."
-    },
-    {
       "pergunta": "Por que comparar_com_base chama versao_aprovada em vez de decidir por conta própria a partir das condições?",
       "resposta": "Para a regra morar num lugar só (fonte única da verdade). Se houvesse uma segunda cópia, um ajuste futuro na régua faria as duas discordarem. As condições só explicam a decisão."
     },
@@ -635,8 +1197,20 @@
       "resposta": "Porque um valor esperado tirado da própria função só prova que ela concorda consigo mesma. Calculado à mão, ele é um oráculo independente; a T04 acrescentou uma segunda prova, comparando com comparar_versoes.py."
     },
     {
-      "pergunta": "Por que fatos.py não reaproveitou acertos_por_caso de comparar_versoes.py, se reaproveitou as outras funções?",
-      "resposta": "Porque aquela função encerra o programa com sys.exit quando falta a versão e não filtra o oculto. Para uma peça usada por outros programas, o certo é levantar ValueError e lacrar o oculto."
+      "pergunta": "Por que redigir recebe o parâmetro chamar, e por que o padrão é None, e não chamar_modelo?",
+      "resposta": "Para os testes poderem trocar a chamada ao modelo por uma função falsa (injeção de dependência), sem precisar do Ollama. O padrão é None porque um valor padrão é fixado quando a função é definida; buscando chamar_modelo dentro da função, a troca feita pelo teste é vista."
+    },
+    {
+      "pergunta": "Por que o prompt do analista não tem nenhum algarismo?",
+      "resposta": "Porque o modelo tende a repetir números que lê. Um exemplo como \"2 a 4 casos\" poderia aparecer no texto e seria marcado como sem lastro, já que não está nos fatos daquela execução. A ideia foi mantida em palavras."
+    },
+    {
+      "pergunta": "Com o fato 7,08 s, por que \"7,1 s\" é aceito e \"a diferença foi de 1,67 s\" não?",
+      "resposta": "7,1 é o arredondamento de 7,08 a uma casa, e a verificação aceita arredondar um fato. 1,67 não é nenhum fato arredondado: é uma diferença que o modelo teria calculado, justamente o que o prompt proíbe."
+    },
+    {
+      "pergunta": "Por que a página guarda a análise em st.session_state junto com a chave (execução, base, régua, alvo)?",
+      "resposta": "Porque o Streamlit roda a página inteira a cada clique e o texto sumiria; o session_state sobrevive às reexecuções. A chave impede que um texto gerado para uma comparação apareça depois que você troca a execução, a base, a régua ou o alvo."
     }
   ]
 }

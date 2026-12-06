@@ -64,3 +64,4 @@ Concluída em 06/12/2026.
 - Verificação: `testar_analise.py` 25/25, saida=0; `testar_dashboard.py` 43/43; `testar_executar.py` 36/36 (Ollama desligado). `git status` sem `resultados.csv` nem `resultados/analises/`.
 - Seletores achados pelo rótulo (sem precisar de índice); `radio[0]` usado para a régua.
 - Conferência visual no navegador não feita: fica para a T10.
+- 06/12/2026 (sessão principal, depois do executor): página conferida no navegador; em 1280 px tudo certo e sem erros no console; em ~800 px o destaque "MANTER v15" aparece cortado (estético).

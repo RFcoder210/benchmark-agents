@@ -117,3 +117,4 @@ Medições:
 - 27/11/2026, atualização v2.1 (14 para 19 páginas, 3 lições novas, feita por subagente para poupar o contexto da sessão): de 57% para 65% (8 p.p.), dentro da estimativa.
 - Reserva ajustada em 27/11/2026: ALERTA em 75% e CRÍTICO em 80% da janela de 5 h (cerca de 20 p.p. livres para o encerramento com o PDF).
 - 05/12/2026, v1.0 da semana de 30/11 (14 páginas, feita por subagente): de 50% para 59% (9 p.p.) da janela de 5 h.
+- 06/12/2026, v1.1 da semana de 30/11 (14 para 26 páginas, 4 lições novas, feita por subagente): de 37% para 43% (6 p.p.) da janela de 5 h, medidos depois da leitura inicial (o total real foi um pouco maior). Sem poppler na máquina, o Read não abre o PDF: a conferência foi feita com o texto extraído por pypdf (página a página, com detecção de fundo vazio) e com os diagramas exportados em SVG (renderSVG) e fotografados pelo Chrome headless.
