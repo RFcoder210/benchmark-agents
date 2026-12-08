@@ -37,3 +37,4 @@ O hook `.claude/hooks/testar-ao-editar.py` roda, logo após cada edição, os te
 
 ## Resultado
 (preenchido pelo executor ao terminar)
+Hook atualizado: MAPA com fatos/redator/analisar (+ testar_fatos em comparar_versoes, testar_analise em app), MAPA_PAGINAS para app_pages/, teste ausente é pulado, tabela do cabeçalho atualizada. Simulações: fatos.py -> 4 testes, saída 0; app_pages/analise.py -> só testar_analise; app_pages/executar.py -> só testar_executar; mapa com teste inexistente (cópia no scratchpad) -> sem falha, saída 0.

@@ -8,10 +8,16 @@ O que faz (em linguagem simples):
 
         agente.py            -> testar_trava_pagamento.py
         benchmark.py         -> testar_comparar.py, testar_mutacao.py, testar_executar.py
-        comparar_versoes.py  -> testar_regua.py, testar_dashboard.py
+        comparar_versoes.py  -> testar_regua.py, testar_dashboard.py, testar_fatos.py
         dashboard.py         -> testar_dashboard.py
-        app.py               -> testar_dashboard.py, testar_executar.py
-        app_pages/*.py       -> testar_executar.py
+        app.py               -> testar_dashboard.py, testar_executar.py, testar_analise.py
+        fatos.py             -> testar_fatos.py, testar_redator.py, testar_analisar.py,
+                                testar_analise.py
+        redator.py           -> testar_redator.py, testar_analisar.py, testar_analise.py
+        analisar.py          -> testar_analisar.py, testar_analise.py
+        app_pages/executar.py -> testar_executar.py
+        app_pages/analise.py  -> testar_analise.py
+        outro app_pages/*.py  -> testar_executar.py
         testar_*.py          -> o próprio teste (menos o testar_classificador.py,
                                 que chama o modelo)
 
@@ -39,9 +45,18 @@ COM_MODELO = {"testar_classificador.py"}
 MAPA = {
     "agente.py": ["testar_trava_pagamento.py"],
     "benchmark.py": ["testar_comparar.py", "testar_mutacao.py", "testar_executar.py"],
-    "comparar_versoes.py": ["testar_regua.py", "testar_dashboard.py"],
+    "comparar_versoes.py": ["testar_regua.py", "testar_dashboard.py", "testar_fatos.py"],
     "dashboard.py": ["testar_dashboard.py"],
-    "app.py": ["testar_dashboard.py", "testar_executar.py"],
+    "app.py": ["testar_dashboard.py", "testar_executar.py", "testar_analise.py"],
+    "fatos.py": ["testar_fatos.py", "testar_redator.py", "testar_analisar.py", "testar_analise.py"],
+    "redator.py": ["testar_redator.py", "testar_analisar.py", "testar_analise.py"],
+    "analisar.py": ["testar_analisar.py", "testar_analise.py"],
+}
+
+# Arquivos de app_pages/ com testes próprios (os demais usam testar_executar.py).
+MAPA_PAGINAS = {
+    "executar.py": ["testar_executar.py"],
+    "analise.py": ["testar_analise.py"],
 }
 
 LIMITE_SEGUNDOS = 120
@@ -69,7 +84,7 @@ def testes_para(caminho, raiz):
     if len(partes) == 1 and nome in MAPA:
         return MAPA[nome]
     if len(partes) == 2 and partes[0] == "app_pages" and nome.endswith(".py"):
-        return ["testar_executar.py"]
+        return MAPA_PAGINAS.get(nome, ["testar_executar.py"])
     if len(partes) == 1 and nome.startswith("testar_") and nome.endswith(".py") and nome not in COM_MODELO:
         return [nome]
     return []
@@ -108,6 +123,11 @@ def main():
 
     raiz = raiz_do_projeto(entrada)
     testes = testes_para(caminho, raiz)
+    if not testes:
+        return 0
+
+    # Teste que não existe na raiz é pulado, sem acusar falha.
+    testes = [t for t in testes if (raiz / t).is_file()]
     if not testes:
         return 0
 
