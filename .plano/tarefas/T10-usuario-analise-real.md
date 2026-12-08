@@ -41,4 +41,17 @@ O analista está pronto e testado sem o modelo. Agora ele roda de verdade, uma v
 - Se o Ollama cair (ex.: "CUDA error", já visto em 27/10), rodar de novo; nada é gravado no CSV.
 
 ## Resultado
-(preenchido ao terminar: arquivo gerado, verificação, avaliação do usuário)
+**CONCLUIDA em 08/12/2026.** Ollama 0.40.4 ligado pela sessão (a pedido do usuário); `analisar.py --versao v15-repeticao --base v15`; nenhum benchmark rodando, CSV intacto. Modelo com temperatura 0: o mesmo prompt dá o mesmo texto (confirmado: a 4ª geração saiu idêntica à 2ª).
+
+**Números conferem com `comparar_versoes.py v15 v15-repeticao`: sim** (44/45 e 44/45, 0 ganhos, 0 perdas, régua normal, MANTER v15; C08 sensível, os outros 14 estáveis).
+
+| Geração | Arquivo (`resultados/analises/`) | Prompt | Números | Avaliação |
+|---|---|---|---|---|
+| 1 | `..._2026-12-08_174959.md` | original | 11 citados, 0 sem lastro | Erro de fato: "os 15 casos permaneceram estáveis" (C08 é sensível; os fatos só dizem "casos que não mudaram: 15"); julgou "não houve mudança significativa" no tempo (6,52 s × 4,8 s sem a 1ª resposta); frase vazia "condições cumpridas ou não conforme definido"; títulos `##` dentro de seção `##`. Sem nota do usuário. |
+| 2 | `..._2026-12-08_180114.md` | + regra contra classificações e julgamentos fora dos fatos (**mudança 1, mantida**) | 12 citados, 0 sem lastro | Os dois defeitos-alvo sumiram. Restaram "condição ... não foi atingida (valor 0)" (estava cumprida) e "ruído observado é consistente com a estabilidade". **Nota do usuário: 5.** |
+| 3 | `..._2026-12-08_182005.md` | mudança 1 + troca de "as condições cumpridas ou não" por "para cada condição, diga se foi cumprida ou não cumprida" (**mudança 2, pedida pelo usuário, medida à parte**) | 11 citados, 0 sem lastro | Sumiu a frase ambígua, mas voltaram "todos os casos permaneceram estáveis" e "variação significativa"; não relatou as condições uma a uma. **Reprovada e desfeita** (decisão do usuário). |
+| 4 | `..._2026-12-08_183716.md` | igual à 2 (mudança 2 desfeita) | 12 citados, 0 sem lastro | Idêntica à geração 2. Prompt final = o da geração 2. |
+
+**Lições:** (1) a verificação em Python confere se cada número existe, não o que se afirma com ele ("15 estáveis" passou porque o 15 existe); (2) num modelo de 4B, mexer numa regra do prompt desfaz outra (gangorra, como no agente de gastos); o conserto robusto é no Python; (3) o tempo da v15-repeticao continua mais alto sem a 1ª resposta (6,52 s × 4,8 s), então a carga a frio não explica toda a diferença registrada em 27/11 (assunto para a T11).
+
+**Sugestões para tarefa nova (fora da T10):** `fatos_em_texto()` listar os casos sensíveis/instáveis, para o modelo não deduzir "estável"; trocar no prompt "as condições cumpridas ou não" depois disso, medindo de novo; `analisar.py` rebaixar os títulos do modelo para `###`; o Python já enviar decimais com vírgula (tirar a regra da vírgula do prompt).

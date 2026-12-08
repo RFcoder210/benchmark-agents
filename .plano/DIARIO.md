@@ -24,3 +24,4 @@ Uma linha por dia de trabalho. O hook `iniciar-sessao.ps1` lê a última linha p
 | 18 | 2026-11-27 | Dia 18 · 27/11 · Execução real pelo botão | Plano do app pessoal concluído (T10–T13): execução real v15-repeticao pelo botão (44/45, idêntica à v15), documentação, 2 correções na página Executar, relatório semanal em PDF e painel de tarefas com o plano. |
 | 19 | 2026-12-05 | Dia 19 · 05/12 · Funções de fatos (T03) | Novo objetivo (agente analista do eval) aprovado e entrega 1 pronta: `fatos.py` com resumo e comparação, testar_fatos 67/67 e conferência contra comparar_versoes.py (T01–T04). |
 | 20 | 2026-12-06 | Dia 20 · 06/12 · Redator e página Análise | Entrega 2 pronta sem o modelo: redator com prompt e verificação de números, script analisar.py e página Análise (T05–T09); a análise real com o Ollama (T10) fica para o próximo dia. |
+| 21 | 2026-12-08 | Dia 21 · 08/12 · Análise real com o modelo | (em andamento) |

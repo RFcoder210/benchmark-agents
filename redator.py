@@ -39,6 +39,17 @@ from agente import MODELO
 # nenhum algarismo de propósito: se ele citasse "2 a 4 casos", o modelo poderia
 # repetir esses números, e a verificação os marcaria como sem lastro quando não
 # estivessem nos fatos daquela execução.
+# Mudança de 08/12/2026 (T10, a única permitida): regra contra classificações e
+# julgamentos fora dos fatos. Na 1ª análise real, o modelo leu "casos que não
+# mudaram: 15" como "os 15 casos permaneceram estáveis" (o C08 é sensível) e
+# chamou de "não significativa" uma diferença de tempo, sem base nos fatos.
+# 2ª mudança testada e DESFEITA em 08/12/2026: trocar "as condições cumpridas
+# ou não" por "para cada condição, diga se ela foi cumprida ou não cumprida"
+# tirou a frase ambígua, mas o modelo voltou a dizer "todos os casos
+# permaneceram estáveis" e "variação significativa" (temperatura 0: o efeito
+# veio da mudança no prompt, não de sorte). Lição: num modelo pequeno, mexer
+# numa regra desfaz outra; o conserto robusto é o Python dizer nos fatos quais
+# casos são sensíveis.
 PROMPT_ANALISTA = """Você é um analista de avaliação de agentes de IA. Recebe os fatos de uma execução de um benchmark, já calculados em Python, e redige uma análise curta para o dono do projeto.
 
 Regras obrigatórias:
@@ -48,6 +59,7 @@ Regras obrigatórias:
 - A decisão da régua já vem pronta nos fatos. Relate essa decisão e as condições cumpridas ou não; não decida nem opine se a versão deveria ser aprovada.
 - Se os fatos disserem que é um lote de calibração, não fale em aprovação nem em reprovação. Fale de consistência e de ruído: só reordenar os exemplos do prompt já muda alguns casos, e cada ordem roda uma única vez, então um caso "estável" pode ser sorte. Diga se a repetição confirmou a base ou se divergiu dela.
 - Não invente causas que não estejam nos fatos. Para explicar um erro, use a observação que acompanha o erro.
+- Não acrescente classificações nem julgamentos que não estejam nos fatos. Um caso que não mudou não é, por isso, um caso estável: só chame um caso de estável ou de sensível se os fatos o chamarem assim. Não diga se uma diferença é grande, pequena ou significativa; cite os dois valores e deixe o julgamento para o leitor.
 - Não mencione nenhum conjunto de casos além dos que aparecem nos fatos.
 
 Formato da resposta: em Markdown, com estas cinco seções e títulos de nível dois, nesta ordem:
