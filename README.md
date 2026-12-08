@@ -105,6 +105,23 @@ Um benchmark também pode estar errado, então ele passou por um [teste de muta�
 
 As falhas não detectadas viraram limites conhecidos, listados a seguir.
 
+## Agente analista do eval
+
+Uma extensão do projeto: um segundo agente que lê os resultados do benchmark e escreve uma análise em português. A divisão é **Python calcula, o modelo redige**. [fatos.py](fatos.py) lê o CSV e as respostas cruas e calcula tudo (totais, ganhos, perdas, decisão da régua, tempos e tokens), reaproveitando as funções de `comparar_versoes.py`. O `qwen3:4b-instruct` local só transforma esses fatos em texto ([redator.py](redator.py)). Assim, os números são testáveis e o modelo não faz contas.
+
+**O analista também é avaliado.** Depois de redigir, `numeros_sem_lastro()` extrai os números do texto e aponta qualquer um que não exista nos fatos (inventado ou calculado pelo modelo). Os resultados da análise e dessa verificação ficam gravados junto do texto em `resultados/analises/`. O conjunto oculto fica fora do analista: rótulos `-oculto` são recusados na leitura e há testes para isso.
+
+**Primeira análise real (08/12/2026), `v15-repeticao` contra `v15`.** Os fatos batem com a régua oficial (44/45 nas duas, 0 ganhos, 0 perdas, decisão "manter a v15"). O texto final citou 12 números, nenhum sem lastro, e recebeu nota 5 de 5 do meu julgamento. A verificação, porém, só confere se o número existe, não o que se afirma com ele: uma versão anterior disse que "os 15 casos permaneceram estáveis" (o C08 é sensível) e passou na verificação. Uma regra a mais no prompt corrigiu isso; uma segunda mudança fez o erro voltar e foi desfeita. No texto aprovado ainda restam frases imprecisas (por exemplo, uma condição da régua descrita como não atingida quando estava cumprida). Em um modelo de 4B, mexer em uma regra do prompt desfaz outra, como já ocorria no agente de gastos.
+
+Uso, com o Ollama ligado (e **sem uma execução do benchmark em andamento**):
+
+```powershell
+.venv\Scripts\python analisar.py --versao v15-repeticao --base v15
+.venv\Scripts\python analisar.py --versao v15-repeticao --base v15 --sem-modelo
+```
+
+O segundo comando grava só os fatos, sem chamar o modelo. A página **Análise** do painel faz o mesmo pelo botão "Gerar análise".
+
 ## Limites
 
 - **A amostra é pequena.** São 15 casos de ajuste e 5 ocultos, todos sintéticos. O 44/45 foi obtido nos casos usados para os ajustes; portanto, não mede a generalização.
@@ -135,10 +152,15 @@ py -m venv .venv
 .venv\Scripts\python testar_execucao.py
 .venv\Scripts\python testar_processo.py
 .venv\Scripts\python testar_executar.py
+.venv\Scripts\python testar_fatos.py
+.venv\Scripts\python testar_redator.py
+.venv\Scripts\python testar_analisar.py
+.venv\Scripts\python testar_analise.py
+.venv\Scripts\python analisar.py --versao v15-repeticao --base v15 --sem-modelo
 .venv\Scripts\streamlit run app.py
 ```
 
-O último comando abre o painel no navegador, com duas páginas: **Visão geral** (os gráficos) e **Executar** (roda o benchmark pelo painel).
+O último comando abre o painel no navegador, com três páginas: **Visão geral** (os gráficos), **Executar** (roda o benchmark pelo painel) e **Análise** (gera a análise escrita de uma versão).
 
 **Pela página Executar:** com o Ollama 0.40.4 ligado na porta 11500, a página confere o servidor e a versão, e valida o rótulo da nova versão antes de liberar o botão.
 
@@ -186,6 +208,12 @@ O último comando abre o painel no navegador, com duas páginas: **Visão geral*
 | [execucao.py](execucao.py) | Regras da página Executar: validação, processo em segundo plano e leitura do progresso |
 | `testar_rotulo.py`, `testar_execucao.py`, `testar_processo.py` | Testes da opção `--rotulo`, das regras e do processo em segundo plano |
 | [testar_executar.py](testar_executar.py) | Testa a página Executar sem navegador e sem o modelo (comando falso) |
+| [fatos.py](fatos.py) | Analista: lê o CSV e os brutos e calcula os fatos (nada do conjunto oculto) |
+| [redator.py](redator.py) | Analista: prompt, chamada ao modelo e verificação dos números do texto |
+| [analisar.py](analisar.py) | Analista em linha de comando; grava o Markdown em `resultados/analises/` |
+| [app_pages/analise.py](app_pages/analise.py) | Página "Análise": gera e mostra a análise de uma versão |
+| `testar_fatos.py`, `testar_redator.py`, `testar_analisar.py`, `testar_analise.py` | Testes do analista, sem o modelo |
+| `resultados/analises/` | Análises geradas (Markdown, versionadas) |
 | [.streamlit/config.toml](.streamlit/config.toml) | Tema visual do painel ("Grafite") |
 | [abrir_benchmark.bat](abrir_benchmark.bat) | Liga o Ollama e o painel com um duplo clique |
 | [ambiente.py](ambiente.py) | Fixa e confere a versão do Ollama |

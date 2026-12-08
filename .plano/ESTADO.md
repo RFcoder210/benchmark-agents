@@ -49,5 +49,5 @@ Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (obje
 | T10 | (U) AGUARDA USUÁRIO: análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | CONCLUIDA | T09 |
 | T11 | Conferir a análise real e a suíte de testes | P | executor-tarefa | nenhuma | CONCLUIDA | T10 |
 | T12 | Ligar os testes do analista ao hook testar-ao-editar | P | executor-tarefa | nenhuma | CONCLUIDA | T11 |
-| T13 | Documentar o analista no README e no CLAUDE.md | P | executor-tarefa | nenhuma | PENDENTE | T12 |
+| T13 | Documentar o analista no README e no CLAUDE.md | P | executor-tarefa | nenhuma | CONCLUIDA | T12 |
 | T14 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | PENDENTE | T13 |

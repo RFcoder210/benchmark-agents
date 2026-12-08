@@ -45,4 +45,4 @@ O analista do eval está pronto: `fatos.py` (Python calcula), `redator.py` (o mo
 - Nunca citar o conteúdo do conjunto oculto.
 
 ## Resultado
-(preenchido pelo executor ao terminar)
+**CONCLUIDA em 08/12/2026.** README.md: nova seção "Agente analista do eval" (antes de "Limites"), "Como rodar" (4 testes novos e `analisar.py ... --sem-modelo`; painel com 3 páginas) e "Estrutura" (fatos, redator, analisar, página Análise, testes, `resultados/analises/`). CLAUDE.md: item "Agente analista do eval", página "Análise" no parágrafo do app e mapeamentos do hook `testar-ao-editar` (T12). Números citados (44/45 x 44/45, 0 ganhos, 0 perdas, 12 números, 0 sem lastro, nota 5, 67/34/32/38 verificações) conferidos nos Resultados da T10/T11. Greps do critério de pronto encontram `analisar.py`, `testar_fatos.py` e `resultados/analises` nos arquivos pedidos. Nenhum arquivo de "Não alterar" tocado.
