@@ -1,0 +1,784 @@
+{
+  "projeto": "Benchmark de agentes",
+  "semana_inicio": "07/12/2026",
+  "versao": "1.0",
+  "atualizado_em": "08/12/2026",
+  "status": "objetivo agente analista do eval concluído em 08/12/2026 (T01 a T14); próximo objetivo a definir",
+  "como_ler": "Este relatório é material de estudo, não ata. Comece pelo mapa (seção 2), que mostra todas as peças do projeto e destaca em verde o que mudou na semana. Depois leia cada lição da seção 3: o problema, a ideia, o funcionamento e o trecho real do código. No fim, responda às perguntas da seção 8 sem olhar; as respostas estão na última página. Todo termo técnico é explicado na primeira vez que aparece e está reunido no glossário.",
+  "resumo": [
+    "Em 08/12/2026 (Dia 21) o <b>agente analista</b> rodou pela primeira vez com o modelo de verdade: analisou a v15-repeticao contra a v15, com os números iguais aos da régua oficial e nenhum número sem lastro.",
+    "Você leu o texto e deu <b>nota 5</b> à versão com uma regra nova no prompt (mudança 1). Uma segunda mudança, pedida por você, consertou uma frase mas estragou outras e foi desfeita.",
+    "A conferência mostrou o limite da verificação: ela confere se o número existe, não se a frase está certa. O conserto robusto fica para o Python.",
+    "O <b>hook testar-ao-editar</b> passou a rodar os quatro testes do analista, e o README e o CLAUDE.md ganharam a documentação.",
+    "Por fim, você conferiu os 8 critérios e respondeu \"Todos cumpridos\": o objetivo do analista está <b>concluído</b>. O próximo objetivo ainda será escolhido."
+  ],
+  "mapa": {
+    "texto": "As mesmas três camadas da semana passada: em cima, o <b>painel</b> (três páginas); no meio, o <b>benchmark</b>, que aplica as provas e grava as notas no CSV; embaixo, o <b>agente</b> e o <b>modelo</b>. À esquerda fica o <b>agente analista</b>, completo desde 06/12/2026 e usado de verdade pela primeira vez em 08/12/2026. Nesta semana só uma peça da figura mudou: o <b>redator</b>, que ganhou uma regra nova no prompt (lição 3.2). As primeiras análises reais foram gravadas por analisar.py em resultados/analises/ (sem caixa). Fora da figura, porque não faz parte do programa e sim da oficina, mudou também o <b>hook testar-ao-editar</b> do Claude Code, que agora roda os testes do analista (lição 3.4). Simplificações da figura: a página Análise também chama fatos.py e redator.py diretamente; e duas setas curtas ficaram sem rótulo por falta de espaço: execucao.py \"inicia em segundo plano\" o benchmark, que \"grava 45 linhas\" no CSV.",
+    "diagrama": {
+      "titulo": "Mapa do projeto em 08/12/2026: quem chama quem. Em verde, o que mudou na semana (só o redator).",
+      "colunas": 4,
+      "folga_horizontal": 24,
+      "nos": [
+        {
+          "id": "voce",
+          "texto": "Você\nabre o painel no navegador",
+          "linha": 0,
+          "coluna": 1,
+          "largura": 2,
+          "tipo": "externo"
+        },
+        {
+          "id": "painel",
+          "texto": "Painel (app.py)\nmenu com três páginas",
+          "linha": 1,
+          "coluna": 1,
+          "largura": 2
+        },
+        {
+          "id": "pagina",
+          "texto": "Página Análise\nfatos e botão Gerar",
+          "linha": 2,
+          "coluna": 0
+        },
+        {
+          "id": "visao",
+          "texto": "Visão geral\ndashboard.py",
+          "linha": 2,
+          "coluna": 1
+        },
+        {
+          "id": "log",
+          "texto": "Log da execução\nrelido a cada 2 s",
+          "linha": 2,
+          "coluna": 2,
+          "tipo": "dados"
+        },
+        {
+          "id": "executar",
+          "texto": "Página Executar\nbotão e progresso",
+          "linha": 2,
+          "coluna": 3
+        },
+        {
+          "id": "analisar",
+          "texto": "analisar.py\nmonta e grava a análise",
+          "linha": 3,
+          "coluna": 0
+        },
+        {
+          "id": "csv",
+          "texto": "resultados.csv\ntodas as execuções",
+          "linha": 3,
+          "coluna": 1,
+          "tipo": "dados"
+        },
+        {
+          "id": "bench",
+          "texto": "Benchmark\nbenchmark.py",
+          "linha": 3,
+          "coluna": 2
+        },
+        {
+          "id": "regras",
+          "texto": "Regras e processo\nexecucao.py",
+          "linha": 3,
+          "coluna": 3
+        },
+        {
+          "id": "fatos",
+          "texto": "Fatos\nfatos.py",
+          "linha": 4,
+          "coluna": 1
+        },
+        {
+          "id": "redator",
+          "texto": "Redator\nredator.py",
+          "linha": 5,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "regua",
+          "texto": "Régua\ncomparar_versoes.py",
+          "linha": 5,
+          "coluna": 1
+        },
+        {
+          "id": "agente",
+          "texto": "Agente de gastos\nagente.py",
+          "linha": 5,
+          "coluna": 2
+        },
+        {
+          "id": "ollama",
+          "texto": "Ollama 0.40.4\nservidor local",
+          "linha": 6,
+          "coluna": 1,
+          "tipo": "externo"
+        }
+      ],
+      "ligacoes": [
+        {
+          "de": "voce",
+          "para": "painel"
+        },
+        {
+          "de": "painel",
+          "para": "pagina"
+        },
+        {
+          "de": "painel",
+          "para": "visao"
+        },
+        {
+          "de": "painel",
+          "para": "executar"
+        },
+        {
+          "de": "executar",
+          "para": "regras"
+        },
+        {
+          "de": "regras",
+          "para": "bench"
+        },
+        {
+          "de": "bench",
+          "para": "log",
+          "rotulo": "escreve"
+        },
+        {
+          "de": "log",
+          "para": "executar"
+        },
+        {
+          "de": "bench",
+          "para": "csv"
+        },
+        {
+          "de": "csv",
+          "para": "visao",
+          "rotulo": "lido"
+        },
+        {
+          "de": "csv",
+          "para": "fatos",
+          "rotulo": "lido"
+        },
+        {
+          "de": "pagina",
+          "para": "analisar",
+          "rotulo": "usa"
+        },
+        {
+          "de": "analisar",
+          "para": "fatos"
+        },
+        {
+          "de": "analisar",
+          "para": "redator",
+          "rotulo": "pede o texto"
+        },
+        {
+          "de": "fatos",
+          "para": "regua",
+          "rotulo": "reaproveita"
+        },
+        {
+          "de": "bench",
+          "para": "agente"
+        },
+        {
+          "de": "agente",
+          "para": "ollama",
+          "rotulo": "pergunta"
+        },
+        {
+          "de": "redator",
+          "para": "ollama",
+          "rotulo": "pede"
+        }
+      ]
+    },
+    "componentes": [
+      {
+        "nome": "Painel (app.py)",
+        "o_que_e": "o programa em Streamlit que você abre no navegador. Ele só monta o menu e entrega cada página: Visão geral, Executar e Análise.",
+        "analogia": "a recepção de um prédio, que indica a sala certa."
+      },
+      {
+        "nome": "Visão geral (dashboard.py)",
+        "o_que_e": "a página dos gráficos. Ela só lê o CSV e nunca grava nada."
+      },
+      {
+        "nome": "Página Executar",
+        "o_que_e": "a tela do botão. Mostra se o ambiente está pronto, pede a confirmação e exibe o progresso."
+      },
+      {
+        "nome": "Regras e processo (execucao.py)",
+        "o_que_e": "as decisões e o encanamento por trás do botão, sem nenhuma tela. É o que realmente lança e acompanha o benchmark."
+      },
+      {
+        "nome": "Benchmark (benchmark.py)",
+        "o_que_e": "aplica os 15 casos de teste ao agente, em 3 ordens dos exemplos, compara com o gabarito e grava o resultado no CSV e as respostas cruas em resultados/brutos_*.json."
+      },
+      {
+        "nome": "Agente (agente.py) e Ollama",
+        "o_que_e": "o aluno avaliado. O agente monta a pergunta; o Ollama é o programa que roda o modelo de linguagem no seu computador, de graça e sem internet. Desde 06/12 o mesmo Ollama 0.40.4 também atende o redator do analista."
+      },
+      {
+        "nome": "resultados.csv e o log",
+        "o_que_e": "dois arquivos. O CSV guarda tudo para sempre; o log é passageiro e serve só para a página saber quanto a execução já andou."
+      },
+      {
+        "nome": "Fatos (fatos.py)",
+        "o_que_e": "o primeiro módulo do agente analista. Lê o CSV e as respostas cruas, descarta o conjunto oculto já na leitura e devolve, sem modelo nenhum, o resumo de uma execução e a comparação dela com a base. Testado por testar_fatos.py (67 verificações).",
+        "analogia": "o contador da escola: soma as notas e preenche o boletim, mas não escreve o parecer."
+      },
+      {
+        "nome": "Régua (comparar_versoes.py)",
+        "o_que_e": "já existia desde outubro: compara duas versões caso a caso e decide se a nova é aprovada. Não mudou nesta semana; fatos.py passou a usar as funções dela em vez de copiar a regra."
+      },
+      {
+        "nome": "Redator (redator.py)",
+        "o_que_e": "a metade do analista que fala com o modelo. Transforma os fatos num texto curto, envia esse texto com o prompt do analista ao qwen3:4b-instruct (temperatura 0) e confere se cada número do texto existe nos fatos. Em 08/12/2026 o prompt ganhou uma regra contra classificações e julgamentos que não estão nos fatos (lição 3.2). testar_redator.py: 34 de 34.",
+        "analogia": "o repórter que só escreve com os números que a apuração entregou, e o revisor que confere cada número antes de publicar.",
+        "novo": true
+      },
+      {
+        "nome": "analisar.py",
+        "o_que_e": "a porta de saída pela linha de comando. Junta fatos, texto e verificação num Markdown e o grava em resultados/analises/. Em 08/12/2026 gerou as quatro primeiras análises reais (lição 3.1). testar_analisar.py: 32 de 32."
+      },
+      {
+        "nome": "Página Análise (app_pages/analise.py)",
+        "o_que_e": "a porta de saída pelo painel. Mostra os fatos da execução escolhida sem modelo nenhum; o botão \"Gerar análise\" só fica ligado com o Ollama 0.40.4 no ar e, ao ser clicado, redige, verifica e grava. Testada por testar_analise.py (38 verificações)."
+      },
+      {
+        "nome": "Hook testar-ao-editar (.claude/hooks/)",
+        "novo": true,
+        "o_que_e": "não faz parte do programa, e sim da oficina: é um script que o Claude Code roda sozinho logo depois de editar um arquivo, e que executa só os testes sem modelo ligados a esse arquivo. Existe desde 20/11/2026; em 08/12/2026 passou a conhecer os quatro testes do analista (lição 3.4).",
+        "analogia": "o inspetor da linha de montagem, que confere cada peça assim que ela sai da máquina."
+      }
+    ]
+  },
+  "licoes": [
+    {
+      "titulo": "A primeira análise real: o número confere, a afirmação nem sempre",
+      "data": "08/12/2026",
+      "sessao": "Dia 21",
+      "em_uma_frase": "O analista rodou pela primeira vez com o modelo de verdade, todos os números citados existiam nos fatos, e mesmo assim o texto tinha frases erradas: a verificação em Python confere o número, não o que se afirma com ele.",
+      "problema": "Até 06/12/2026 o analista só tinha conversado com uma função falsa, nos testes. Faltava a medida real (T10): pedir ao <b>qwen3:4b-instruct</b> a análise da v15-repeticao contra a v15 e ler o texto contra os fatos. Só uma leitura humana diz se o texto é útil; só uma conferência contra a régua oficial diz se os números são os certos.",
+      "ideia": "Combinar duas formas de avaliar um agente generativo. A <b>verificação automática</b> (código determinístico, a mesma resposta sempre) confere o que dá para conferir por regra: cada número do texto tem de existir nos fatos. A <b>avaliação humana</b> (você lendo e dando nota) julga o resto: se as frases dizem a verdade. A T10 mostrou por que as duas são necessárias: a verificação confere a <b>existência</b> do número, não a <b>afirmação</b> feita com ele. Analogia: o revisor que confere se cada valor da reportagem aparece na planilha, mas não se a reportagem descreveu certo o que o valor significa.",
+      "como_funciona": [
+        "A pedido seu, a sessão ligou o Ollama 0.40.4 e rodou analisar.py --versao v15-repeticao --base v15, sem nenhum benchmark em andamento; o CSV ficou intacto.",
+        "Os números da análise conferiram com comparar_versoes.py v15 v15-repeticao: 44/45 nas duas, 0 ganhos, 0 perdas, régua normal, decisão MANTER v15; o C08 é sensível e os outros 14 casos são estáveis.",
+        "Na 1ª geração, o modelo citou 11 números e nenhum ficou sem lastro. Mesmo assim, escreveu \"os 15 casos permaneceram estáveis\". O 15 existe nos fatos (\"Casos que não mudaram: 15\", linha 206 do trecho abaixo), então a verificação o aceitou; mas não mudar não é ser estável, e o C08 é <b>sensível</b> (acerta em 2 das 3 ordens) nas duas execuções.",
+        "Na versão final do prompt (gerações 2 e 4, lição 3.2), 12 números citados e 0 sem lastro, e você deu <b>nota 5</b>. Ainda assim ficou uma frase errada: \"a condição de perdas ... não foi atingida (valor 0)\", quando ela foi cumprida (0 perdas, máximo 0)."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 198,
+        "linha_final": 206,
+        "explicacao": [
+          "Linha 198: uma <b>compreensão de lista</b> com filtro: guarda só os casos cuja chave \"mudou\" é True.",
+          "Linhas 199 a 203: se a lista não está vazia, escreve uma linha por caso, com os acertos e a situação na base e na versão.",
+          "Linhas 204 e 205: se nenhum caso mudou, escreve \"nenhum\". Foi o que aconteceu na v15-repeticao contra a v15.",
+          "Linha 206: a linha que confundiu o modelo. Ela conta quantos casos não mudaram (o total de casos menos os que mudaram) e deu 15. É uma <b>contagem</b>, não uma <b>classificação</b>: o C08 não mudou, mas continua sensível. O modelo traduziu \"não mudaram: 15\" por \"15 estáveis\", e a verificação aceitou porque o número 15 estava ali."
+        ],
+        "trecho": "    mudaram = [c for c in comp[\"casos\"] if c[\"mudou\"]]\n    if mudaram:\n        linhas.append(\"Casos que mudaram (base -> versão):\")\n        for c in mudaram:\n            linhas.append(f\"  - {c['caso']}: {c['base']}/3 ({c['situacao_base']}) -> \"\n                          f\"{c['nova']}/3 ({c['situacao_nova']})\")\n    else:\n        linhas.append(\"Casos que mudaram (base -> versão): nenhum\")\n    linhas.append(f\"Casos que não mudaram: {len(comp['casos']) - len(mudaram)}\")"
+      },
+      "python": [
+        "<b>Compreensão de lista com filtro</b>: [c for c in lista if condição] cria uma lista nova só com os itens que passam na condição.",
+        "<b>Valor de verdade de uma lista</b>: \"if mudaram:\" é verdadeiro quando a lista tem pelo menos um item e falso quando está vazia.",
+        "<b>f-string</b>: f\"... {expressão} ...\" monta um texto com valores calculados no meio."
+      ],
+      "como_sabemos": "Resultado da T10 (tabela das 4 gerações em .plano/tarefas/T10-usuario-analise-real.md) e da T11: régua oficial e seção Fatos iguais em total, ganhos, perdas, decisão e régua; 12 números extraídos (44, 45, 15, 0, 0, 7,08, 5,41, 6,52, 4,8, 31,41, 32,64 e 2808) e nenhum sem lastro. As frases erradas foram listadas na T11, sem correção, e viraram candidatas a um objetivo novo."
+    },
+    {
+      "titulo": "Melhorar o prompt uma mudança por geração, e a gangorra do modelo pequeno",
+      "data": "08/12/2026",
+      "sessao": "Dia 21",
+      "em_uma_frase": "Com temperatura 0, o mesmo prompt dá o mesmo texto; por isso cada mudança no prompt foi medida sozinha, e a segunda, que consertou uma frase e estragou outras, foi desfeita.",
+      "problema": "A 1ª geração tinha quatro defeitos: chamou os 15 casos de estáveis, julgou \"não houve mudança significativa\" no tempo (6,52 s contra 4,8 s sem a 1ª resposta), escreveu a frase vazia \"condições cumpridas ou não conforme definido\" e pôs títulos de nível dois dentro de uma seção de nível dois. Era preciso ajustar o <b>prompt de sistema</b> (as instruções fixas que o modelo recebe antes dos fatos) sem saber de antemão qual ajuste ajudaria.",
+      "ideia": "A mesma regra do benchmark, aplicada ao analista: <b>uma mudança por vez</b>, para saber qual mudança causou qual efeito. Ela só funciona porque o texto é <b>reprodutível</b>: com <b>temperatura</b> 0, o modelo escolhe sempre a palavra mais provável, e a mesma entrada dá a mesma saída (a 4ª geração saiu idêntica à 2ª). Assim, uma diferença entre duas gerações vem da mudança no prompt, e não de sorte. A T10 também mostrou o <b>efeito gangorra</b> (consertar um ponto faz outro piorar), o mesmo que o agente de gastos já tinha mostrado: num modelo de 4B, mexer numa regra do prompt desfaz outra. Daí a conclusão registrada no código: o conserto robusto é o Python dizer nos fatos quais casos são sensíveis.",
+      "diagrama": {
+        "titulo": "As quatro gerações da T10 (08/12/2026). Em verde, o prompt que ficou.",
+        "colunas": 3,
+        "nos": [
+          {
+            "id": "g1",
+            "texto": "Geração 1: prompt original\nfrases erradas",
+            "linha": 0,
+            "coluna": 1
+          },
+          {
+            "id": "g2",
+            "texto": "Geração 2: + mudança 1\nnota 5 do usuário",
+            "linha": 1,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "g3",
+            "texto": "Geração 3: + mudança 2\nerros antigos voltaram",
+            "linha": 2,
+            "coluna": 1
+          },
+          {
+            "id": "dec",
+            "texto": "Melhorou sem piorar outra coisa?",
+            "linha": 3,
+            "coluna": 1,
+            "tipo": "decisao"
+          },
+          {
+            "id": "g4",
+            "texto": "Geração 4: igual à 2\nmudança 2 desfeita",
+            "linha": 4,
+            "coluna": 1,
+            "tipo": "novo"
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "g1",
+            "para": "g2",
+            "rotulo": "mudança 1"
+          },
+          {
+            "de": "g2",
+            "para": "g3",
+            "rotulo": "mudança 2"
+          },
+          {
+            "de": "g3",
+            "para": "dec"
+          },
+          {
+            "de": "dec",
+            "para": "g4",
+            "rotulo": "não: desfazer"
+          }
+        ]
+      },
+      "como_funciona": [
+        "Mudança 1 (a única permitida pela T10): uma regra contra classificações e julgamentos que não estão nos fatos. Na geração 2, os dois defeitos-alvo sumiram: o texto deixou de chamar os casos de estáveis e de julgar a diferença de tempo. Você deu nota 5.",
+        "Mudança 2, pedida por você e medida à parte: trocar \"as condições cumpridas ou não\" por \"para cada condição, diga se ela foi cumprida ou não cumprida\". A frase ambígua sumiu, mas voltaram \"todos os casos permaneceram estáveis\" e \"variação significativa\", e o texto não relatou as condições uma a uma.",
+        "Você decidiu desfazer a mudança 2. A geração 4, com o prompt da geração 2, saiu idêntica a ela: a prova de que a temperatura 0 torna o texto reprodutível e de que a piora da geração 3 veio da mudança, não do acaso.",
+        "O que ficou para depois: fazer fatos_em_texto() listar os casos sensíveis e só então voltar a trocar a frase das condições, medindo de novo."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 42,
+        "linha_final": 62,
+        "explicacao": [
+          "Linhas 42 a 45: comentário da mudança 1, com o motivo: os dois defeitos da 1ª análise real.",
+          "Linhas 46 a 52: comentário da mudança 2, que foi desfeita. Registra o que foi trocado, o que voltou a dar errado, por que não foi sorte (temperatura 0) e a lição. Guardar no código o que foi tentado e descartado evita repetir a tentativa.",
+          "Linha 53: PROMPT_ANALISTA é uma <b>string de três aspas</b>, o jeito de Python escrever um texto de várias linhas.",
+          "Linha 57: a regra mais importante: usar só números dos fatos e nunca calcular. É ela que a verificação de números fiscaliza.",
+          "Linha 59: a frase \"as condições cumpridas ou não\", que a mudança 2 tentou trocar e que voltou ao texto original.",
+          "Linha 62: a mudança 1, mantida. Diz ao modelo que um caso que não mudou não é, por isso, estável, e que ele não deve chamar uma diferença de grande, pequena ou significativa: deve citar os dois valores e deixar o julgamento para o leitor."
+        ],
+        "trecho": "# Mudança de 08/12/2026 (T10, a única permitida): regra contra classificações e\n# julgamentos fora dos fatos. Na 1ª análise real, o modelo leu \"casos que não\n# mudaram: 15\" como \"os 15 casos permaneceram estáveis\" (o C08 é sensível) e\n# chamou de \"não significativa\" uma diferença de tempo, sem base nos fatos.\n# 2ª mudança testada e DESFEITA em 08/12/2026: trocar \"as condições cumpridas\n# ou não\" por \"para cada condição, diga se ela foi cumprida ou não cumprida\"\n# tirou a frase ambígua, mas o modelo voltou a dizer \"todos os casos\n# permaneceram estáveis\" e \"variação significativa\" (temperatura 0: o efeito\n# veio da mudança no prompt, não de sorte). Lição: num modelo pequeno, mexer\n# numa regra desfaz outra; o conserto robusto é o Python dizer nos fatos quais\n# casos são sensíveis.\nPROMPT_ANALISTA = \"\"\"Você é um analista de avaliação de agentes de IA. Recebe os fatos de uma execução de um benchmark, já calculados em Python, e redige uma análise curta para o dono do projeto.\n\nRegras obrigatórias:\n- Escreva em português do Brasil, com tom formal e objetivo.\n- Use somente números que aparecem nos fatos. Nunca calcule números novos: não some, não subtraia, não faça médias nem diferenças. Se quiser comparar dois valores, cite os dois como estão nos fatos.\n- Escreva decimais com vírgula (por exemplo, o fato 7.08 vira 7,08).\n- A decisão da régua já vem pronta nos fatos. Relate essa decisão e as condições cumpridas ou não; não decida nem opine se a versão deveria ser aprovada.\n- Se os fatos disserem que é um lote de calibração, não fale em aprovação nem em reprovação. Fale de consistência e de ruído: só reordenar os exemplos do prompt já muda alguns casos, e cada ordem roda uma única vez, então um caso \"estável\" pode ser sorte. Diga se a repetição confirmou a base ou se divergiu dela.\n- Não invente causas que não estejam nos fatos. Para explicar um erro, use a observação que acompanha o erro.\n- Não acrescente classificações nem julgamentos que não estejam nos fatos. Um caso que não mudou não é, por isso, um caso estável: só chame um caso de estável ou de sensível se os fatos o chamarem assim. Não diga se uma diferença é grande, pequena ou significativa; cite os dois valores e deixe o julgamento para o leitor."
+      },
+      "python": [
+        "<b>String de três aspas</b>: \"\"\"...\"\"\" guarda um texto com quebras de linha, como o prompt inteiro.",
+        "<b>Comentário com #</b>: o Python ignora; serve para registrar o porquê de uma decisão para quem lê o código depois."
+      ],
+      "alternativas": [
+        "Descartado: a mudança 2 (condições \"cumprida ou não cumprida\", uma a uma), porque tirou a frase ambígua mas trouxe de volta \"todos os casos permaneceram estáveis\" e \"variação significativa\" (decisão sua, 08/12/2026)."
+      ],
+      "como_sabemos": "A tabela da T10 registra as quatro gerações, cada uma num arquivo de resultados/analises/: 11, 12, 11 e 12 números citados, todos com lastro; a geração 4 idêntica à 2. O prompt final é o da geração 2."
+    },
+    {
+      "titulo": "Ponto decimal para a máquina, vírgula para o leitor",
+      "data": "08/12/2026",
+      "sessao": "Dia 21",
+      "em_uma_frase": "Por dentro, o Python só entende 7.08; o leitor brasileiro escreve 7,08. O projeto converte nas bordas, e a verificação aceita as duas formas trocando a vírgula por ponto antes de comparar.",
+      "problema": "O mesmo número aparece de três jeitos no caminho do analista. No CSV, o benchmark grava o tempo com vírgula (\"7,08\"). Nos fatos que o modelo recebe, o Python escreve com ponto (7.08), porque é assim que ele mostra um <b>float</b> (número decimal). E o prompt pede ao modelo que escreva com vírgula no texto. Se a verificação comparasse os textos \"7,08\" e \"7.08\", acusaria um número sem lastro que, na verdade, está certo.",
+      "ideia": "Separar a <b>representação interna</b> (o número como o computador o guarda e calcula) da <b>formatação</b> (o número como o leitor o lê, que depende da <b>localização</b>, a convenção de cada país: vírgula decimal no Brasil, ponto nos Estados Unidos). A conversão acontece só nas bordas: ao ler o CSV (fatos.py troca a vírgula por ponto antes do float), ao conferir o texto (numeros_sem_lastro, abaixo) e ao gravar o CSV. Analogia: o caixa de câmbio, que converte a moeda na fronteira; dentro do país, todo mundo usa uma só.",
+      "como_funciona": [
+        "numeros_do_texto devolve os números como estavam escritos, ainda como texto e com a vírgula (\"7,08\").",
+        "numeros_sem_lastro troca a vírgula por ponto, converte em float e conta as casas decimais.",
+        "Compara com os permitidos arredondados às mesmas casas, o que aceita \"7,1\" quando o fato é 7.08, mas não um número inventado.",
+        "Se o número for barrado, entra na lista do jeito que o leitor o viu, com vírgula.",
+        "Sugestão anotada na T10, ainda não feita: o Python já enviar os decimais com vírgula e tirar do prompt a regra da vírgula (linha 58 do redator), passando mais uma tarefa do modelo para o código, na linha da lição 3.2."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 124,
+        "linha_final": 135,
+        "explicacao": [
+          "Linha 124: a lista de permitidos, todos os números que o modelo recebeu, já como float.",
+          "Linha 125: lista vazia que vai receber os números barrados.",
+          "Linha 126: percorre cada número achado no texto, ainda como string.",
+          "Linha 127: a conversão da borda. replace troca a vírgula do leitor pelo ponto da máquina.",
+          "Linha 128: float só aceita ponto: float(\"7.08\") dá 7.08, e float(\"7,08\") daria erro.",
+          "Linha 130: uma <b>expressão condicional</b> (x if condição else y) conta as casas decimais: split(\".\") parte o texto no ponto, e [1] pega o que vem depois dele.",
+          "Linha 132: any devolve True se pelo menos um permitido, arredondado às mesmas casas, dá o valor escrito.",
+          "Linhas 133 e 134: o número barrado é guardado como estava escrito (com vírgula), e uma vez só."
+        ],
+        "trecho": "    permitidos = numeros_permitidos(fatos)  # a \"lista de convidados\"\n    sem_lastro = []                         # quem foi barrado na porta\n    for escrito in numeros_do_texto(texto):\n        com_ponto = escrito.replace(\",\", \".\")   # \"7,08\" -> \"7.08\"\n        valor = float(com_ponto)                # \"7.08\" -> 7.08\n        # Casas decimais: o que vem depois do ponto (\"7.1\" -> 1; \"44\" -> 0).\n        casas = len(com_ponto.split(\".\")[1]) if \".\" in com_ponto else 0\n        # Aceito se algum permitido, arredondado às mesmas casas, dá o valor.\n        aceito = any(round(p, casas) == valor for p in permitidos)\n        if not aceito and escrito not in sem_lastro:\n            sem_lastro.append(escrito)          # guarda como estava escrito\n    return sem_lastro"
+      },
+      "python": [
+        "<b>str.replace(velho, novo)</b>: devolve uma cópia do texto com as trocas; o texto original não muda.",
+        "<b>float()</b>: converte texto em número decimal; exige ponto como separador.",
+        "<b>str.split(separador)</b>: parte o texto numa lista; \"7.08\".split(\".\") dá [\"7\", \"08\"].",
+        "<b>any()</b>: recebe uma sequência de verdadeiros e falsos e diz se algum é verdadeiro."
+      ],
+      "como_sabemos": "Na análise real conferida pela T11, o texto citou 7,08, 5,41, 6,52, 4,8, 31,41 e 32,64 com vírgula, e todos foram aceitos (0 sem lastro). testar_redator.py passou em 34 de 34 na suíte da T11."
+    },
+    {
+      "titulo": "Um inspetor que roda só os testes do arquivo editado",
+      "data": "08/12/2026",
+      "sessao": "Dia 21",
+      "em_uma_frase": "O hook testar-ao-editar, que o Claude Code roda logo depois de cada edição, passou a saber quais dos quatro testes do analista dependem de cada arquivo, e roda só esses.",
+      "problema": "O analista trouxe quatro testes novos (testar_fatos, testar_redator, testar_analisar e testar_analise), mas o hook ainda não os conhecia. Uma edição em redator.py não rodava teste nenhum, e qualquer edição numa página de app_pages/ rodava sempre testar_executar.py, inclusive na página Análise, que tem teste próprio. Um defeito só seria descoberto mais tarde, longe da edição que o causou.",
+      "ideia": "Um <b>hook</b> (programa que o Claude Code executa sozinho quando acontece um evento; aqui, o evento <b>PostToolUse</b>, logo depois de uma ferramenta de edição) consulta um <b>mapa de dependências</b>: para cada arquivo, a lista dos testes que podem quebrar quando ele muda. Como redator.py, analisar.py e a página usam fatos.py, editar fatos.py roda os quatro testes. É o princípio do <b>retorno rápido</b>: descobrir o erro segundos depois de causá-lo. O próprio arquivo usa a analogia do inspetor de linha de montagem.",
+      "diagrama": {
+        "titulo": "O que o hook faz depois de cada edição.",
+        "colunas": 3,
+        "nos": [
+          {
+            "id": "edit",
+            "texto": "Claude edita um arquivo\nferramenta Edit ou Write",
+            "linha": 0,
+            "coluna": 1,
+            "tipo": "externo"
+          },
+          {
+            "id": "hook",
+            "texto": "testar-ao-editar.py\nconsulta o mapa",
+            "linha": 1,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "dec1",
+            "texto": "Há testes ligados ao arquivo?",
+            "linha": 2,
+            "coluna": 1,
+            "tipo": "decisao"
+          },
+          {
+            "id": "nada",
+            "texto": "Nada a fazer",
+            "linha": 2,
+            "coluna": 0
+          },
+          {
+            "id": "roda",
+            "texto": "Roda cada teste\nsem modelo, até 120 s",
+            "linha": 3,
+            "coluna": 1
+          },
+          {
+            "id": "dec2",
+            "texto": "Todos passaram?",
+            "linha": 4,
+            "coluna": 1,
+            "tipo": "decisao"
+          },
+          {
+            "id": "ok",
+            "texto": "Linha curta\nquais testes rodaram",
+            "linha": 5,
+            "coluna": 0
+          },
+          {
+            "id": "falha",
+            "texto": "Final da saída do erro\nvolta ao Claude",
+            "linha": 5,
+            "coluna": 2
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "edit",
+            "para": "hook"
+          },
+          {
+            "de": "hook",
+            "para": "dec1"
+          },
+          {
+            "de": "dec1",
+            "para": "nada",
+            "rotulo": "não"
+          },
+          {
+            "de": "dec1",
+            "para": "roda",
+            "rotulo": "sim"
+          },
+          {
+            "de": "roda",
+            "para": "dec2"
+          },
+          {
+            "de": "dec2",
+            "para": "ok",
+            "rotulo": "sim"
+          },
+          {
+            "de": "dec2",
+            "para": "falha",
+            "rotulo": "não"
+          }
+        ]
+      },
+      "como_funciona": [
+        "O Claude Code entrega ao hook, pela entrada padrão, um JSON com o caminho do arquivo editado.",
+        "testes_para descobre os testes: arquivo na raiz procura em MAPA; arquivo em app_pages/ procura em MAPA_PAGINAS e, se não achar, usa testar_executar.py; um próprio testar_*.py roda a si mesmo (menos o que chama o modelo).",
+        "Novidade da T12: um teste do mapa que não existe na pasta é pulado sem acusar falha.",
+        "Cada teste roda com o Python do .venv, com limite de 120 segundos. Se algum falhar, o hook devolve o <b>código de saída</b> 2 e o final da saída do teste, e o Claude vê o erro na hora; se todos passarem, devolve uma linha curta dizendo quais rodaram."
+      ],
+      "codigo": {
+        "arquivo": ".claude/hooks/testar-ao-editar.py",
+        "linha_inicial": 44,
+        "linha_final": 60,
+        "explicacao": [
+          "Linha 45: MAPA é um <b>dicionário</b> cuja chave é o nome do arquivo e cujo valor é uma <b>lista</b> de testes.",
+          "Linha 48: comparar_versoes.py ganhou testar_fatos.py, porque fatos.py reaproveita as funções da régua.",
+          "Linha 50: app.py ganhou testar_analise.py, porque o menu agora tem a página Análise.",
+          "Linhas 51 a 53: as três entradas novas do analista. Quanto mais \"embaixo\" está o arquivo (fatos.py é usado por todos), mais testes ele dispara.",
+          "Linhas 57 a 60: MAPA_PAGINAS, novo na T12. Cada página de app_pages/ com teste próprio tem a sua entrada; antes, toda página rodava testar_executar.py."
+        ],
+        "trecho": "# Arquivo editado -> testes ligados a ele.\nMAPA = {\n    \"agente.py\": [\"testar_trava_pagamento.py\"],\n    \"benchmark.py\": [\"testar_comparar.py\", \"testar_mutacao.py\", \"testar_executar.py\"],\n    \"comparar_versoes.py\": [\"testar_regua.py\", \"testar_dashboard.py\", \"testar_fatos.py\"],\n    \"dashboard.py\": [\"testar_dashboard.py\"],\n    \"app.py\": [\"testar_dashboard.py\", \"testar_executar.py\", \"testar_analise.py\"],\n    \"fatos.py\": [\"testar_fatos.py\", \"testar_redator.py\", \"testar_analisar.py\", \"testar_analise.py\"],\n    \"redator.py\": [\"testar_redator.py\", \"testar_analisar.py\", \"testar_analise.py\"],\n    \"analisar.py\": [\"testar_analisar.py\", \"testar_analise.py\"],\n}\n\n# Arquivos de app_pages/ com testes próprios (os demais usam testar_executar.py).\nMAPA_PAGINAS = {\n    \"executar.py\": [\"testar_executar.py\"],\n    \"analise.py\": [\"testar_analise.py\"],\n}"
+      },
+      "python": [
+        "<b>Dicionário com listas como valores</b>: MAPA[\"fatos.py\"] devolve a lista dos quatro testes.",
+        "<b>dict.get(chave, padrão)</b>: MAPA_PAGINAS.get(nome, [\"testar_executar.py\"]) usa o padrão quando a página não tem entrada.",
+        "<b>Compreensão de lista com filtro</b>: [t for t in testes if (raiz / t).is_file()] guarda só os testes que existem."
+      ],
+      "como_sabemos": "Simulações da T12: editar fatos.py rodou 4 testes, com saída 0; app_pages/analise.py rodou só testar_analise; app_pages/executar.py rodou só testar_executar; e um mapa com um teste inexistente (numa cópia, fora do projeto) não acusou falha."
+    },
+    {
+      "titulo": "Fechar um objetivo: conferir os critérios de conclusão",
+      "data": "08/12/2026",
+      "sessao": "Dia 21",
+      "em_uma_frase": "O objetivo do analista terminou quando você conferiu, um a um, os 8 critérios escritos no começo, cada um ao lado da sua evidência, e respondeu \"Todos cumpridos\".",
+      "problema": "Como saber que um objetivo está pronto? \"Parece funcionar\" não basta, e sempre há uma melhoria a mais para fazer: sem uma linha de chegada, o trabalho nunca termina, ou termina sem que nada prove que ficou bom.",
+      "ideia": "<b>Critérios de conclusão</b> (também chamados de critérios de aceitação ou \"definição de pronto\"): condições verificáveis escritas antes de começar, em .plano/OBJETIVO.md. No fim, cada critério é posto ao lado de uma <b>evidência</b> (um teste que passa, o resultado registrado de uma tarefa), e quem decide é você, não a sessão. A documentação (T13: seção \"Agente analista do eval\" no README e o item no CLAUDE.md) faz parte do pronto. O que surgiu no caminho e não estava nos critérios não entra à força: vira candidato a um objetivo novo, o que se chama <b>controle de escopo</b>.",
+      "como_funciona": [
+        "Fatos sem modelo: T03 e T04, testar_fatos com 67 verificações.",
+        "O conjunto oculto nunca é lido: testado em testar_fatos.py.",
+        "Redator e verificação de números: testar_redator, 34 verificações.",
+        "Script analisar.py: testar_analisar, 32 verificações.",
+        "Página Análise: testar_analise, 38 verificações, com o redator trocado por um falso.",
+        "Análise real: T10, nota 5, números iguais aos de comparar_versoes.py.",
+        "Suíte de testes sem modelo toda passando: T11.",
+        "Documentação: T13 (README e CLAUDE.md)."
+      ],
+      "como_sabemos": "Resultado da T14 em .plano/tarefas/T14-usuario-conferir-criterios.md: sua resposta \"Todos cumpridos\" em 08/12/2026 (commit 43042e6). As sugestões da T10 e o limite da verificação ficaram registrados como candidatos a objetivo novo, fora do plano encerrado."
+    }
+  ],
+  "glossario": [
+    {
+      "termo": "Análise real",
+      "definicao": "a primeira execução de um agente com o modelo de verdade, e não com uma função falsa.",
+      "no_projeto": "a T10, em 08/12/2026: v15-repeticao contra v15."
+    },
+    {
+      "termo": "Avaliação humana",
+      "definicao": "uma pessoa lê a saída do agente e a julga, por exemplo com uma nota.",
+      "no_projeto": "você deu nota 5 à geração 2 da análise."
+    },
+    {
+      "termo": "Verificação automática",
+      "definicao": "conferência feita por código determinístico, que dá sempre a mesma resposta.",
+      "no_projeto": "numeros_sem_lastro confere os números do texto contra os fatos."
+    },
+    {
+      "termo": "Número sem lastro",
+      "definicao": "número citado no texto que não existe nos fatos: inventado ou calculado pelo modelo.",
+      "no_projeto": "nas 4 gerações da T10, nenhum."
+    },
+    {
+      "termo": "Existência x afirmação",
+      "definicao": "conferir que um número existe é diferente de conferir que a frase feita com ele é verdadeira.",
+      "no_projeto": "\"15 casos estáveis\" passou porque o 15 existe; o C08 é sensível."
+    },
+    {
+      "termo": "Caso estável",
+      "definicao": "caso que acerta nas 3 ordens dos exemplos, ou que erra nas 3.",
+      "no_projeto": "14 dos 15 casos na v15 e na v15-repeticao."
+    },
+    {
+      "termo": "Caso sensível",
+      "definicao": "caso que acerta em algumas ordens e erra em outras.",
+      "no_projeto": "o C08 (2 de 3) nas duas execuções."
+    },
+    {
+      "termo": "Prompt de sistema",
+      "definicao": "as instruções fixas que o modelo recebe antes da pergunta (mensagem de papel system).",
+      "no_projeto": "PROMPT_ANALISTA, em redator.py."
+    },
+    {
+      "termo": "Temperatura",
+      "definicao": "ajuste que controla o quanto o modelo sorteia as palavras; com 0, ele escolhe sempre a mais provável.",
+      "no_projeto": "o redator usa 0."
+    },
+    {
+      "termo": "Reprodutível",
+      "definicao": "que dá o mesmo resultado quando repetido nas mesmas condições.",
+      "no_projeto": "a geração 4 saiu idêntica à 2."
+    },
+    {
+      "termo": "Uma mudança por vez",
+      "definicao": "regra de experimento: mudar uma coisa só entre duas medidas, para saber qual mudança causou o efeito.",
+      "no_projeto": "cada mudança do prompt foi medida numa geração própria."
+    },
+    {
+      "termo": "Efeito gangorra",
+      "definicao": "consertar um ponto faz outro piorar.",
+      "no_projeto": "a mudança 2 tirou uma frase ambígua e trouxe de volta \"todos os casos estáveis\"."
+    },
+    {
+      "termo": "Lote de calibração",
+      "definicao": "execução repetida para medir o ruído, não uma versão nova.",
+      "no_projeto": "a v15-repeticao."
+    },
+    {
+      "termo": "Float",
+      "definicao": "o tipo de número decimal do Python; escreve-se com ponto.",
+      "no_projeto": "os tempos, como 7.08."
+    },
+    {
+      "termo": "Representação interna x formatação",
+      "definicao": "como o computador guarda o número x como o leitor o vê.",
+      "no_projeto": "7.08 nos fatos, 7,08 no texto e no CSV."
+    },
+    {
+      "termo": "Localização",
+      "definicao": "as convenções de um país para números, datas e moedas.",
+      "no_projeto": "vírgula decimal no Brasil."
+    },
+    {
+      "termo": "Expressão condicional",
+      "definicao": "x if condição else y: escolhe um de dois valores numa linha só.",
+      "no_projeto": "contar as casas decimais em numeros_sem_lastro."
+    },
+    {
+      "termo": "Hook",
+      "definicao": "programa que o Claude Code executa sozinho quando acontece um evento.",
+      "no_projeto": "testar-ao-editar.py e proteger-oculto.py."
+    },
+    {
+      "termo": "PostToolUse",
+      "definicao": "o evento \"logo depois de uma ferramenta ser usada\".",
+      "no_projeto": "o hook roda os testes depois de Edit ou Write."
+    },
+    {
+      "termo": "Mapa de dependências",
+      "definicao": "tabela que diz, para cada arquivo, o que pode quebrar quando ele muda.",
+      "no_projeto": "MAPA e MAPA_PAGINAS no hook."
+    },
+    {
+      "termo": "Código de saída",
+      "definicao": "número que um programa devolve ao terminar; 0 quer dizer sucesso.",
+      "no_projeto": "o hook devolve 2 quando um teste falha."
+    },
+    {
+      "termo": "Retorno rápido",
+      "definicao": "descobrir um erro logo depois de causá-lo, quando é mais barato corrigir.",
+      "no_projeto": "o hook roda os testes segundos depois da edição."
+    },
+    {
+      "termo": "Critérios de conclusão",
+      "definicao": "condições verificáveis, escritas antes de começar, que dizem quando um objetivo está pronto.",
+      "no_projeto": "os 8 critérios de .plano/OBJETIVO.md."
+    },
+    {
+      "termo": "Evidência",
+      "definicao": "o que prova que um critério foi cumprido: um teste, um resultado registrado.",
+      "no_projeto": "a tabela da T14."
+    },
+    {
+      "termo": "Controle de escopo",
+      "definicao": "não deixar o objetivo crescer no meio do caminho; o que surgir vira objetivo novo.",
+      "no_projeto": "as sugestões da T10 ficaram fora do plano."
+    }
+  ],
+  "decisoes": [
+    {
+      "data": "08/12/2026",
+      "quem": "usuário",
+      "texto": "Ligar o Ollama 0.40.4 pela sessão para a primeira análise real (T10)."
+    },
+    {
+      "data": "08/12/2026",
+      "quem": "usuário",
+      "texto": "Nota 5 ao texto da geração 2: a mudança 1 no PROMPT_ANALISTA (regra contra classificações e julgamentos fora dos fatos) foi mantida."
+    },
+    {
+      "data": "08/12/2026",
+      "quem": "usuário",
+      "texto": "Pedir a mudança 2 (condições \"cumprida ou não cumprida\", uma a uma), medida à parte, e depois desfazê-la, porque trouxe de volta os erros que a mudança 1 tinha tirado."
+    },
+    {
+      "data": "08/12/2026",
+      "quem": "sessão",
+      "texto": "Registro do método: com temperatura 0 o texto do redator é reprodutível, e as mudanças no prompt são medidas uma por geração."
+    },
+    {
+      "data": "08/12/2026",
+      "quem": "sessão",
+      "texto": "O tempo maior da v15-repeticao (6,52 s contra 4,8 s sem a 1ª resposta) não se explica pela carga a frio; a causa fica sem verificar."
+    },
+    {
+      "data": "08/12/2026",
+      "quem": "sessão",
+      "texto": "Anotar como candidatos a um objetivo novo, fora do plano: casos sensíveis em fatos_em_texto(), títulos de nível três no analisar.py, decimais com vírgula feitos pelo Python e o limite da verificação (confere o número, não a afirmação)."
+    },
+    {
+      "data": "08/12/2026",
+      "quem": "usuário",
+      "texto": "\"Todos cumpridos\": os 8 critérios conferidos, e o objetivo agente analista do eval foi concluído (T14)."
+    }
+  ],
+  "aprendizados": [
+    "(08/12) Uma verificação automática só prova aquilo que ela mede: a de números aceitou \"15 casos estáveis\" porque o 15 existe nos fatos. Para a afirmação, foi preciso a sua leitura e a conferência da T11.",
+    "(08/12) Os fatos podem induzir o erro: \"Casos que não mudaram: 15\" é uma contagem, mas o modelo a leu como classificação. Por isso o conserto robusto é o Python escrever nos fatos quais casos são sensíveis.",
+    "(08/12) Num modelo de 4B, consertar uma regra do prompt pode desfazer outra (gangorra), como já tinha acontecido com o agente de gastos.",
+    "(08/12) Temperatura 0 transforma o prompt num experimento controlado: a geração 4 repetiu a 2, então as diferenças entre gerações vêm das mudanças.",
+    "(08/12) Uma instrução vaga gera uma frase vaga: \"as condições cumpridas ou não\" virou \"cumpridas ou não conforme definido\", que não diz nada.",
+    "(08/12) Nem toda diferença se explica pela primeira hipótese: o tempo maior da v15-repeticao continua sem a 1ª resposta, então a carga a frio não explica tudo."
+  ],
+  "proximos": [
+    "<b>Definir</b> o próximo objetivo: consertos do analista ou uma nova versão do agente de gastos (v16, que pede casos ocultos novos). Você vai aprender a escolher e delimitar um escopo.",
+    "<b>Fazer</b> fatos_em_texto() listar os casos sensíveis e só depois voltar a mexer na frase das condições, medindo de novo. Você vai aprender a mover uma regra do prompt para o código.",
+    "<b>Passar</b> para o Python a vírgula decimal e o rebaixamento dos títulos do modelo para o nível três no analisar.py. Você vai aprender a formatar a saída na borda do programa.",
+    "<b>Investigar</b> por que a v15-repeticao foi mais lenta mesmo sem a 1ª resposta. Você vai aprender a medir desempenho e a separar a causa de uma coincidência."
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Se nenhum número da análise ficou sem lastro, por que o texto ainda tinha erros?",
+      "resposta": "Porque a verificação confere se cada número existe nos fatos, não se a frase feita com ele é verdadeira. \"15 casos estáveis\" usa um 15 que existe, mas o C08 é sensível."
+    },
+    {
+      "pergunta": "Por que a temperatura 0 foi essencial para comparar as versões do prompt?",
+      "resposta": "Porque com ela o mesmo prompt dá o mesmo texto (a geração 4 repetiu a 2). Assim, a diferença entre duas gerações só pode vir da mudança feita, e não do sorteio de palavras."
+    },
+    {
+      "pergunta": "Por que a mudança 2 foi desfeita, se ela consertou a frase ambígua?",
+      "resposta": "Porque trouxe de volta dois erros que a mudança 1 tinha tirado (\"todos os casos estáveis\" e \"variação significativa\"). Uma mudança que conserta um ponto e piora outro não passa: é o efeito gangorra."
+    },
+    {
+      "pergunta": "Por que se diz que o conserto robusto é no Python, e não no prompt?",
+      "resposta": "Porque o código é determinístico e testável: se fatos_em_texto() disser quais casos são sensíveis, o modelo não precisa deduzir, e uma regra a mais no prompt não desequilibra as outras."
+    },
+    {
+      "pergunta": "Por que numeros_sem_lastro troca a vírgula por ponto antes de comparar?",
+      "resposta": "Porque o float do Python só aceita ponto e os fatos guardam os números com ponto, enquanto o texto para o leitor usa vírgula. Sem a troca, 7,08 seria barrado mesmo estando certo."
+    },
+    {
+      "pergunta": "Por que editar fatos.py roda quatro testes, e editar analisar.py só dois?",
+      "resposta": "Porque fatos.py é usado pelo redator, pelo analisar.py e pela página Análise: uma mudança nele pode quebrar os quatro. analisar.py só é usado pela página, então só os testes dos dois rodam."
+    },
+    {
+      "pergunta": "Quem decidiu que o objetivo estava pronto, e com base em quê?",
+      "resposta": "Você, em 08/12/2026, conferindo os 8 critérios escritos no começo, cada um ao lado de uma evidência (testes e resultados das tarefas)."
+    }
+  ]
+}

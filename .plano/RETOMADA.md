@@ -20,3 +20,4 @@
 - Fechar a janela minimizada do Ollama 0.40.4, se ainda estiver aberta.
 ## Ler se necessário
 - `.plano/tarefas/T10-usuario-analise-real.md` (Resultado), `.plano/tarefas/T14-usuario-conferir-criterios.md`.
+- O relatório semanal (semana-2026-12-07, v1.0, 15 páginas) foi concluído depois que a janela de 5 h renovou; nada ficou em andamento.
