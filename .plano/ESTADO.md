@@ -30,7 +30,7 @@ Diagnóstico feito em 14/12/2026, a partir de `.plano/OBJETIVO.md`, do código a
 |---|---|---|---|---|---|---|
 | T01 | Casos sensíveis e estáveis em fatos_em_texto() | P | executor-tarefa | nenhuma | CONCLUIDA | nenhuma |
 | T02 | Decimais com vírgula nos fatos enviados ao modelo | P | executor-tarefa | nenhuma | CONCLUIDA | T01 |
-| T03 | Rebaixar os títulos do modelo para ### | M | executor-tarefa | nenhuma | PENDENTE | T02 |
+| T03 | Rebaixar os títulos do modelo para ### | M | executor-tarefa | nenhuma | CONCLUIDA | T02 |
 | T04 | Teste e esqueleto da conferência das afirmações sobre a régua | M | executor-tarefa | nenhuma | PENDENTE | T03 |
 | T05 | (U) AGUARDA USUÁRIO: escrever afirmacoes_erradas_da_regua() | P | usuário | nenhuma | PENDENTE | T04 |
 | T06 | Conferência da régua no analisar.py e na página Análise | M | executor-tarefa | nenhuma | PENDENTE | T05 |

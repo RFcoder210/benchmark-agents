@@ -192,6 +192,16 @@ try:
             conferir("outra régua: texto guardado não aparece",
                      not any("987 foram perdidos" in m.value for m in pagina.markdown))
 
+            # --- Títulos do modelo rebaixados na página ---
+            redator.chamar_modelo = lambda mensagens: {
+                "texto": "## Resumo\nAcertou 44/45.", "tokens_entrada": 10, "tokens_saida": 5}
+            pagina = AppTest.from_file(PAGINA, default_timeout=60)
+            pagina.run()
+            botao(pagina, "Gerar análise").click().run()
+            linhas_md = [l for m in pagina.markdown for l in m.value.split("\n")]
+            conferir("títulos: página mostra ### Resumo", "### Resumo" in linhas_md)
+            conferir("títulos: página não tem linha ## Resumo", "## Resumo" not in linhas_md)
+
             # --- Redator que levanta exceção ---
             for arquivo in os.listdir(pasta_tmp):
                 os.remove(os.path.join(pasta_tmp, arquivo))

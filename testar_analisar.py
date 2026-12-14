@@ -129,6 +129,25 @@ try:
             conferir("main imprime os números sem lastro", "43" in saida.getvalue())
         bloco("modelo falso", t_modelo_falso)
 
+        def t_titulos_rebaixados():
+            ambiente.conferir_ollama = lambda: None
+            ambiente.versao_ollama = lambda: "0.40.4"
+            time.sleep(1.1)  # nome do arquivo usa segundos
+            redator.chamar_modelo = lambda mensagens: {
+                "texto": "## Resumo\nAcertou 44/45.\n## O que mudou\nNada.",
+                "tokens_entrada": 10, "tokens_saida": 5}
+            antes = set(os.listdir(pasta_temp))
+            with contextlib.redirect_stdout(io.StringIO()):
+                analisar.main(["--versao", "v15-repeticao", "--base", "v15"])
+            novos = set(os.listdir(pasta_temp)) - antes
+            conferir("títulos: grava 1 arquivo", len(novos) == 1)
+            texto = ler(os.path.join(pasta_temp, novos.pop()))
+            conferir("títulos: arquivo tem ### Resumo", "### Resumo" in texto)
+            trecho = texto.split("## Análise (redigida pelo modelo)")[1].split("## Verificação dos números")[0]
+            ruins = [l for l in trecho.split("\n") if l.startswith("## ") or l.startswith("# ")]
+            conferir("títulos: nenhuma linha # ou ## no trecho do modelo", ruins == [], str(ruins))
+        bloco("titulos rebaixados", t_titulos_rebaixados)
+
         def t_sem_lastro_vazio():
             md = analisar.montar_markdown(
                 fatos, {"texto": "Acertou 44/45.", "tokens_entrada": 1, "tokens_saida": 2,

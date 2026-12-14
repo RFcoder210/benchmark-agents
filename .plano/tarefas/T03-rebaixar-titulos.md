@@ -56,3 +56,7 @@ O prompt do analista pede ao modelo cinco seções com títulos `## Resumo`, `##
 
 ## Resultado
 (preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+
+Feito: `rebaixar_titulos()` em redator.py, aplicada em `redigir()` após o `.strip()`. Testes acrescentados nos três arquivos.
+Evidência: testar_redator 52 -> 58/58; testar_analisar 32 -> 35/35; testar_analise 38 -> 40/40; todos com código 0. `git status --short resultados/` vazio; analisar.py e app_pages/analise.py intactos.
+Observação: 1 correção durante o trabalho (teste usava `redigir({})`, que exige fatos reais; passou a usar `fatos`).

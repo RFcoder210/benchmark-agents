@@ -185,6 +185,18 @@ def t_virgula():
     conferir("virgula(44)", redator.virgula(44) == "44")
 bloco("virgula", t_virgula)
 
+def t_titulos():
+    rb = redator.rebaixar_titulos
+    conferir("títulos: exemplo geral",
+             rb("## Resumo\nTexto.\n# Geral\n### Sub\n###### Fundo") == "### Resumo\nTexto.\n### Geral\n#### Sub\n###### Fundo")
+    conferir("títulos: #hashtag não muda", rb("#hashtag") == "#hashtag")
+    conferir("títulos: ## no meio não muda", rb("Texto com ## no meio") == "Texto com ## no meio")
+    conferir("títulos: bloco de código intacto", rb("```\n## x\n```\n## y") == "```\n## x\n```\n### y")
+    conferir("títulos: nível 4 vira 5", rb("#### a") == "##### a")
+    saida = redator.redigir(fatos, chamar=lambda m: {"texto": "## Resumo\nOk.", "tokens_entrada": 1, "tokens_saida": 1})
+    conferir("títulos: redigir() rebaixa", saida["texto"].startswith("### Resumo"), saida["texto"])
+bloco("titulos", t_titulos)
+
 conferir("PROMPT_ANALISTA tem pelo menos 200 caracteres",
          isinstance(redator.PROMPT_ANALISTA, str) and len(redator.PROMPT_ANALISTA) >= 200)
 

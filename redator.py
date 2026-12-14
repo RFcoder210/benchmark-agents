@@ -267,6 +267,30 @@ def chamar_modelo(mensagens):
     }
 
 
+def rebaixar_titulos(texto):
+    """Desce os títulos Markdown do texto do modelo para o nível ### (no
+    máximo ######), para não competirem com os títulos ## do arquivo.
+
+    Analogia: é como recuar o texto de um tópico num sumário, para que ele
+    fique "dentro" do capítulo e não no mesmo nível dele. Linhas dentro de um
+    bloco de código (entre linhas que começam com três crases) não são tocadas.
+    """
+    linhas = []
+    em_codigo = False  # True enquanto estivermos dentro de um bloco de código
+    for linha in texto.split("\n"):
+        if linha.startswith("```"):
+            em_codigo = not em_codigo  # cada cerca abre ou fecha o bloco
+        elif not em_codigo:
+            achou = re.match(r"^(#{1,6})\s", linha)
+            if achou:
+                nivel = len(achou.group(1))
+                # níveis 1 e 2 viram 3; 3 a 5 descem um; 6 fica 6
+                novo = 3 if nivel <= 2 else min(nivel + 1, 6)
+                linha = "#" * novo + linha[nivel:]
+        linhas.append(linha)
+    return "\n".join(linhas)
+
+
 def redigir(fatos, chamar=None):
     """Pede ao modelo a análise dos fatos. `chamar` permite trocar a chamada
     (testes). Devolve texto, tokens, tempo e modelo."""
@@ -282,7 +306,7 @@ def redigir(fatos, chamar=None):
     saida = chamar(mensagens)
     tempo_s = time.perf_counter() - inicio
     return {
-        "texto": saida["texto"].strip(),
+        "texto": rebaixar_titulos(saida["texto"].strip()),
         "tokens_entrada": saida["tokens_entrada"],
         "tokens_saida": saida["tokens_saida"],
         "tempo_s": round(tempo_s, 2),
