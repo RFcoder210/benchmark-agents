@@ -36,5 +36,5 @@ Diagnóstico feito em 14/12/2026, a partir de `.plano/OBJETIVO.md`, do código a
 | T06 | Conferência da régua no analisar.py e na página Análise | M | executor-tarefa | nenhuma | CONCLUIDA | T05 |
 | T07 | (U) AGUARDA USUÁRIO: nova análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | CONCLUIDA | T06 |
 | T08 | Conferir a análise real e a suíte de testes sem modelo | P | executor-tarefa | nenhuma | CONCLUIDA | T07 |
-| T09 | Documentar os consertos no README e no CLAUDE.md | P | executor-tarefa | nenhuma | PENDENTE | T08 |
+| T09 | Documentar os consertos no README e no CLAUDE.md | P | executor-tarefa | nenhuma | CONCLUIDA | T08 |
 | T10 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | PENDENTE | T09 |

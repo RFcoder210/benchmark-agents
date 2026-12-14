@@ -44,3 +44,6 @@ O README é a vitrine do projeto para o portfólio, e o CLAUDE.md guarda os fato
 
 ## Resultado
 (preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+
+Feito (14/12/2026): README (seção do analista: consertos, segunda análise real, limites; parágrafo das frases falsas atualizado) e CLAUDE.md (item "Agente analista do eval" com consertos, EXCECAO/situacao_das_condicoes, nova análise e limites; contagens 105/43/43 nos dois itens; sugestões da T10 marcadas como feitas).
+Conferência manual: contagens do CLAUDE.md (testar_fatos 67, redator 105, analisar 43, analise 43) iguais ao Resultado da T08. grep afirmacoes_erradas_da_regua: 1 linha em cada arquivo; grep "sensíve" no README acha a menção. git diff --stat: só README.md, CLAUDE.md e .plano/.
