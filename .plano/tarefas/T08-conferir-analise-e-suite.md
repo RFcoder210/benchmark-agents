@@ -40,3 +40,16 @@ Na T07 o usuário gerou e avaliou uma nova análise real de `v15-repeticao` × `
 
 ## Resultado
 (preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+
+### Execução (14/12/2026)
+Arquivo conferido: `resultados/analises/analise_v15-repeticao_vs_v15_2026-12-14_124034.md`.
+
+**1. Régua oficial x seção "Fatos"** (`comparar_versoes.py v15 v15-repeticao`): totais 44/45 x 44/45; ganhos 0 (mín. 2); perdas 0 (máx. 0); régua normal; decisão MANTER v15; só o C08 sensível nas duas. O arquivo traz o mesmo: totais, ganhos 0 não cumprido, perdas 0 e total 44=44 cumpridos, MANTER v15. Sem divergência.
+
+**2. Verificações recalculadas** sobre o texto do modelo: `numeros_sem_lastro` = [] (arquivo: "12 números existem", igual). `afirmacoes_erradas_da_regua` = [] hoje; o arquivo gravado às 12:40 registra 1 afirmação ("...todas as condições cumpridas exceto a de ganhos...") que era o alarme falso da frase com "exceto", corrigido no commit 704ccf0 depois da geração. Diferença esperada e explicada; não é pendência.
+
+**3. Formato do trecho do modelo:** nenhum título `#` ou `##` (usa `###`); nenhum decimal com ponto (`\d\.\d`), os decimais vieram com vírgula. Nada a informar à T09.
+
+**4. Suíte sem modelo (todas rc=0):** testar_fatos 67/67; testar_redator 105/105; testar_analisar 43/43; testar_analise 43/43; testar_comparar "Total: 44/45 execuções corretas"; testar_regua 11/11; testar_trava_pagamento "Tudo certo."; testar_rotulo 25/25; testar_execucao 15/15; testar_processo 13/13; testar_executar 39/39; testar_dashboard 43/43; testar_mutacao rc=0, "Sobreviveram aos testes: 1/13" e "Sobreviveram: 0/10".
+
+**5.** `git diff --stat resultados/resultados.csv` vazio; `git status --short` mostra só `.plano/ESTADO.md` modificado antes desta tarefa (nenhum arquivo novo em `resultados/`). Nenhum arquivo de código alterado; PENDENCIAS.md não necessário.
