@@ -1,0 +1,854 @@
+{
+  "projeto": "Benchmark de agentes",
+  "semana_inicio": "14/12/2026",
+  "versao": "1.0",
+  "atualizado_em": "14/12/2026",
+  "status": "objetivo consertos do analista: T01 a T09 concluídas em 14/12/2026; a T10 (conferir os critérios de conclusão, tarefa sua) fica para 15/12/2026",
+  "como_ler": "Este relatório é material de estudo, não ata. Comece pelo mapa (seção 2), que mostra todas as peças do projeto e destaca em verde o que mudou na semana. Depois leia cada lição da seção 3: o problema, a ideia, o funcionamento e o trecho real do código. No fim, responda às perguntas da seção 8 sem olhar; as respostas estão na última página. Todo termo técnico é explicado na primeira vez que aparece e está reunido no glossário.",
+  "resumo": [
+    "Em 14/12/2026 (Dia 22) você escolheu o novo objetivo, os <b>consertos do analista</b>, e aprovou o plano de 10 tarefas. As tarefas T01 a T09 ficaram prontas no mesmo dia.",
+    "Os quatro pontos fracos que a primeira análise real (08/12/2026) revelou foram consertados <b>em Python, sem mudar uma palavra do prompt</b>: o modelo agora recebe a situação dos casos (estáveis e sensíveis), os decimais chegam com vírgula, os títulos do modelo são rebaixados e as afirmações sobre a régua são conferidas.",
+    "A conferência da régua, a função afirmacoes_erradas_da_regua, foi escrita pela sessão a seu pedido e explicada linha a linha. Ela <b>informa, mas não bloqueia</b>: aponta a frase errada e deixa a análise ser gravada.",
+    "A segunda análise real (v15-repeticao contra v15) recebeu <b>nota 5</b>, com 12 números citados e nenhum sem lastro. A conferência acusou uma frase correta, com \"exceto\" (um alarme falso), e você mandou corrigir na hora.",
+    "Toda a suíte de testes sem modelo passou, o README e o CLAUDE.md foram atualizados, e a conferência final dos critérios (T10) ficou, a seu pedido, para 15/12/2026."
+  ],
+  "mapa": {
+    "texto": "As mesmas três camadas da semana passada: em cima, o <b>painel</b> (três páginas); no meio, o <b>benchmark</b>, que aplica as provas e grava as notas no CSV; embaixo, o <b>agente</b> e o <b>modelo</b>. À esquerda fica o <b>agente analista</b>, que é onde toda a novidade desta semana se encaixa. O <b>redator</b> mudou por dentro: prepara melhor os fatos que envia ao modelo, ajusta o texto que recebe de volta e ganhou uma segunda conferência, a das afirmações sobre a régua (lições 3.1 a 3.4). Essa conferência aparece em dois lugares, e por isso também estão em verde o <b>analisar.py</b>, que a grava numa seção própria do arquivo de análise, e a <b>página Análise</b>, que a mostra como aviso. fatos.py não mudou: a situação dos casos já estava nos fatos, e o conserto foi só escrevê-la no texto enviado ao modelo. Simplificações da figura: a página Análise também chama fatos.py e redator.py diretamente; e duas setas curtas ficaram sem rótulo por falta de espaço: execucao.py \"inicia em segundo plano\" o benchmark, que \"grava 45 linhas\" no CSV.",
+    "diagrama": {
+      "titulo": "Mapa do projeto em 14/12/2026: quem chama quem. Em verde, o que mudou na semana (redator, analisar.py e página Análise).",
+      "colunas": 4,
+      "folga_horizontal": 24,
+      "nos": [
+        {
+          "id": "voce",
+          "texto": "Você\nabre o painel no navegador",
+          "linha": 0,
+          "coluna": 1,
+          "largura": 2,
+          "tipo": "externo"
+        },
+        {
+          "id": "painel",
+          "texto": "Painel (app.py)\nmenu com três páginas",
+          "linha": 1,
+          "coluna": 1,
+          "largura": 2
+        },
+        {
+          "id": "pagina",
+          "texto": "Página Análise\nfatos, texto e avisos",
+          "linha": 2,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "visao",
+          "texto": "Visão geral\ndashboard.py",
+          "linha": 2,
+          "coluna": 1
+        },
+        {
+          "id": "log",
+          "texto": "Log da execução\nrelido a cada 2 s",
+          "linha": 2,
+          "coluna": 2,
+          "tipo": "dados"
+        },
+        {
+          "id": "executar",
+          "texto": "Página Executar\nbotão e progresso",
+          "linha": 2,
+          "coluna": 3
+        },
+        {
+          "id": "analisar",
+          "texto": "analisar.py\nmonta e grava a análise",
+          "linha": 3,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "csv",
+          "texto": "resultados.csv\ntodas as execuções",
+          "linha": 3,
+          "coluna": 1,
+          "tipo": "dados"
+        },
+        {
+          "id": "bench",
+          "texto": "Benchmark\nbenchmark.py",
+          "linha": 3,
+          "coluna": 2
+        },
+        {
+          "id": "regras",
+          "texto": "Regras e processo\nexecucao.py",
+          "linha": 3,
+          "coluna": 3
+        },
+        {
+          "id": "fatos",
+          "texto": "Fatos\nfatos.py",
+          "linha": 4,
+          "coluna": 1
+        },
+        {
+          "id": "redator",
+          "texto": "Redator\nredige e confere",
+          "linha": 5,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "regua",
+          "texto": "Régua\ncomparar_versoes.py",
+          "linha": 5,
+          "coluna": 1
+        },
+        {
+          "id": "agente",
+          "texto": "Agente de gastos\nagente.py",
+          "linha": 5,
+          "coluna": 2
+        },
+        {
+          "id": "ollama",
+          "texto": "Ollama 0.40.4\nservidor local",
+          "linha": 6,
+          "coluna": 1,
+          "tipo": "externo"
+        }
+      ],
+      "ligacoes": [
+        {
+          "de": "voce",
+          "para": "painel"
+        },
+        {
+          "de": "painel",
+          "para": "pagina"
+        },
+        {
+          "de": "painel",
+          "para": "visao"
+        },
+        {
+          "de": "painel",
+          "para": "executar"
+        },
+        {
+          "de": "executar",
+          "para": "regras"
+        },
+        {
+          "de": "regras",
+          "para": "bench"
+        },
+        {
+          "de": "bench",
+          "para": "log",
+          "rotulo": "escreve"
+        },
+        {
+          "de": "log",
+          "para": "executar"
+        },
+        {
+          "de": "bench",
+          "para": "csv"
+        },
+        {
+          "de": "csv",
+          "para": "visao",
+          "rotulo": "lido"
+        },
+        {
+          "de": "csv",
+          "para": "fatos",
+          "rotulo": "lido"
+        },
+        {
+          "de": "pagina",
+          "para": "analisar",
+          "rotulo": "usa"
+        },
+        {
+          "de": "analisar",
+          "para": "fatos"
+        },
+        {
+          "de": "analisar",
+          "para": "redator",
+          "rotulo": "pede o texto"
+        },
+        {
+          "de": "fatos",
+          "para": "regua",
+          "rotulo": "reaproveita"
+        },
+        {
+          "de": "bench",
+          "para": "agente"
+        },
+        {
+          "de": "agente",
+          "para": "ollama",
+          "rotulo": "pergunta"
+        },
+        {
+          "de": "redator",
+          "para": "ollama",
+          "rotulo": "pede"
+        }
+      ]
+    },
+    "componentes": [
+      {
+        "nome": "Painel (app.py)",
+        "o_que_e": "o programa em Streamlit que você abre no navegador. Ele só monta o menu e entrega cada página: Visão geral, Executar e Análise.",
+        "analogia": "a recepção de um prédio, que indica a sala certa."
+      },
+      {
+        "nome": "Visão geral (dashboard.py)",
+        "o_que_e": "a página dos gráficos. Ela só lê o CSV e nunca grava nada."
+      },
+      {
+        "nome": "Página Executar",
+        "o_que_e": "a tela do botão. Mostra se o ambiente está pronto, pede a confirmação e exibe o progresso."
+      },
+      {
+        "nome": "Regras e processo (execucao.py)",
+        "o_que_e": "as decisões e o encanamento por trás do botão, sem nenhuma tela. É o que realmente lança e acompanha o benchmark."
+      },
+      {
+        "nome": "Benchmark (benchmark.py)",
+        "o_que_e": "aplica os 15 casos de teste ao agente, em 3 ordens dos exemplos, compara com o gabarito e grava o resultado no CSV e as respostas cruas em resultados/brutos_*.json."
+      },
+      {
+        "nome": "Agente (agente.py) e Ollama",
+        "o_que_e": "o aluno avaliado. O agente monta a pergunta; o Ollama é o programa que roda o modelo de linguagem no seu computador, de graça e sem internet. O mesmo Ollama 0.40.4 também atende o redator do analista. O agente de gastos não mudou neste objetivo."
+      },
+      {
+        "nome": "resultados.csv e o log",
+        "o_que_e": "dois arquivos. O CSV guarda tudo para sempre; o log é passageiro e serve só para a página saber quanto a execução já andou. O analista só lê o CSV: na análise real de 14/12/2026 ele ficou intacto."
+      },
+      {
+        "nome": "Fatos (fatos.py)",
+        "o_que_e": "o primeiro módulo do agente analista. Lê o CSV e as respostas cruas, descarta o conjunto oculto já na leitura e devolve, sem modelo nenhum, o resumo de uma execução e a comparação dela com a base, inclusive a situação de cada caso. Não mudou nesta semana. Testado por testar_fatos.py (67 verificações).",
+        "analogia": "o contador da escola: soma as notas e preenche o boletim, mas não escreve o parecer."
+      },
+      {
+        "nome": "Régua (comparar_versoes.py)",
+        "o_que_e": "já existia desde outubro: compara duas versões caso a caso e decide se a nova é aprovada. Não mudou nesta semana; serviu de fonte independente para conferir a análise real."
+      },
+      {
+        "nome": "Redator (redator.py)",
+        "o_que_e": "a metade do analista que fala com o modelo. Transforma os fatos num texto curto, envia esse texto com o prompt do analista ao qwen3:4b-instruct (temperatura 0) e confere o resultado. Em 14/12/2026 ganhou a situação dos casos no texto dos fatos, a vírgula decimal, o rebaixamento dos títulos e a conferência das afirmações sobre a régua (lições 3.1 a 3.4). O prompt não mudou. testar_redator.py: 105 de 105 (eram 34).",
+        "analogia": "o repórter que só escreve com os números que a apuração entregou, e o revisor que confere cada número e cada afirmação antes de publicar.",
+        "novo": true
+      },
+      {
+        "nome": "analisar.py",
+        "o_que_e": "a porta de saída pela linha de comando. Junta fatos, texto e verificações num Markdown e o grava em resultados/analises/. Em 14/12/2026 ganhou a seção \"Verificação das afirmações sobre a régua\" e gerou a segunda análise real. testar_analisar.py: 43 de 43 (eram 32).",
+        "novo": true
+      },
+      {
+        "nome": "Página Análise (app_pages/analise.py)",
+        "o_que_e": "a porta de saída pelo painel. Mostra os fatos sem modelo nenhum; o botão \"Gerar análise\" só fica ligado com o Ollama 0.40.4 no ar. Em 14/12/2026 passou a mostrar o resultado da conferência da régua: um aviso (st.warning) com as frases que contradizem os fatos, ou uma mensagem de sucesso (st.success) quando não há nenhuma. testar_analise.py: 43 de 43 (eram 38).",
+        "novo": true
+      },
+      {
+        "nome": "Hook testar-ao-editar (.claude/hooks/)",
+        "o_que_e": "não faz parte do programa, e sim da oficina: um script que o Claude Code roda sozinho logo depois de editar um arquivo, e que executa só os testes sem modelo ligados a esse arquivo. Não mudou nesta semana; desde 08/12/2026 ele já conhece os testes do analista.",
+        "analogia": "o inspetor da linha de montagem, que confere cada peça assim que ela sai da máquina."
+      }
+    ]
+  },
+  "licoes": [
+    {
+      "titulo": "Consertar no Python, e não no prompt",
+      "data": "14/12/2026",
+      "sessao": "Dia 22",
+      "em_uma_frase": "Os quatro consertos do analista foram feitos no código em Python, sem mudar uma palavra do prompt, porque num modelo de 4B mexer numa regra do prompt desfaz outra.",
+      "problema": "A primeira análise real (08/12/2026) deixou quatro pontos fracos, anotados em .plano/OBJETIVO.md: (1) o texto dos fatos não dizia quais casos são sensíveis, e o modelo escreveu \"15 casos estáveis\"; (2) o modelo escrevia títulos de nível dois, que competiam com os títulos do arquivo; (3) os decimais chegavam ao modelo com ponto; (4) a verificação conferia se cada número existia, mas não o que a frase afirmava com ele. O caminho que parece óbvio é acrescentar regras ao <b>prompt de sistema</b> (as instruções fixas que o modelo recebe antes dos fatos). Só que em 08/12/2026 uma segunda mudança no prompt consertou uma frase e trouxe de volta dois erros que já tinham sumido.",
+      "ideia": "<b>Separação de responsabilidades</b> (cada parte do programa faz só aquilo em que é confiável): tudo o que pode ser calculado, formatado ou conferido por regra vai para o Python, que é <b>determinístico</b> (a mesma entrada dá sempre a mesma saída) e pode ser testado sem o modelo; o modelo fica só com a redação. Isso evita o <b>efeito gangorra</b> (consertar um ponto faz outro piorar), que aparece quando várias regras disputam a atenção de um modelo pequeno. O plano de 14/12/2026 registrou a regra: o PROMPT_ANALISTA só muda se for indispensável, uma mudança por geração, medida. Analogia: em vez de dar mais instruções ao repórter, a redação passa a entregar a pauta já organizada e põe um revisor depois dele.",
+      "diagrama": {
+        "titulo": "O caminho de uma análise depois dos consertos: o Python antes e depois do modelo. Em verde, o que mudou em 14/12/2026.",
+        "colunas": 3,
+        "nos": [
+          {
+            "id": "fatos",
+            "texto": "Fatos\nfatos.py calcula tudo",
+            "linha": 0,
+            "coluna": 1
+          },
+          {
+            "id": "prepara",
+            "texto": "Python prepara\nfatos_em_texto, com vírgula",
+            "linha": 1,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "modelo",
+            "texto": "Modelo redige\nprompt sem mudança",
+            "linha": 2,
+            "coluna": 1,
+            "tipo": "externo"
+          },
+          {
+            "id": "ajusta",
+            "texto": "Python ajusta e confere\ntítulos, números e régua",
+            "linha": 3,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "arquivo",
+            "texto": "Análise gravada\nresultados/analises/",
+            "linha": 4,
+            "coluna": 1,
+            "tipo": "dados"
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "fatos",
+            "para": "prepara"
+          },
+          {
+            "de": "prepara",
+            "para": "modelo",
+            "rotulo": "texto dos fatos"
+          },
+          {
+            "de": "modelo",
+            "para": "ajusta",
+            "rotulo": "texto"
+          },
+          {
+            "de": "ajusta",
+            "para": "arquivo"
+          }
+        ]
+      },
+      "como_funciona": [
+        "Ponto 1, casos sensíveis (T01): fatos_em_texto ganhou duas linhas com a situação dos casos na versão e na base (lição 3.2).",
+        "Ponto 3, decimais (T02): a função virgula escreve 7,08 em vez de 7.08 em tudo o que tem casas decimais no texto dos fatos.",
+        "Ponto 2, títulos (T03): rebaixar_titulos desce os títulos do modelo para o nível três. Ela é aplicada dentro de redigir, a função que chama o modelo; por isso serve ao analisar.py e à página Análise sem mudar nenhum dos dois.",
+        "Ponto 4, afirmações (T04 a T06): afirmacoes_erradas_da_regua confere as frases sobre a régua depois que o texto volta (lições 3.3 e 3.4).",
+        "Na análise real de 14/12/2026 (T07), o prompt era exatamente o de 08/12/2026: toda a melhora veio do Python."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 481,
+        "linha_final": 501,
+        "explicacao": [
+          "Linha 481: redigir recebe os fatos e um parâmetro chamar com <b>valor padrão</b> None: quem não informa nada usa o modelo de verdade.",
+          "Linhas 484 e 485: uma proteção que para o programa se o prompt estiver vazio.",
+          "Linhas 486 a 489: a conversa enviada ao modelo é uma <b>lista de dicionários</b>, cada um com o papel (role) e o conteúdo. A mensagem system é o prompt, que não mudou; a mensagem user é o texto produzido por fatos_em_texto. É aqui que o Python prepara a entrada.",
+          "Linhas 490 e 491: se ninguém passou outra função, chamar passa a ser chamar_modelo. Em Python, uma <b>função é um valor</b> como outro qualquer: os testes passam uma função falsa e nunca acionam o modelo.",
+          "Linhas 492 a 494: time.perf_counter marca o relógio antes e depois da chamada, para medir quanto o modelo demorou.",
+          "Linhas 495 a 501: devolve um dicionário com o texto, os tokens, o tempo e o nome do modelo, que o analisar.py grava em \"Como foi gerada\".",
+          "Linha 496: o texto do modelo passa por strip (tira espaços nas pontas) e por rebaixar_titulos antes de sair da função. É aqui que o Python ajusta a saída."
+        ],
+        "trecho": "def redigir(fatos, chamar=None):\n    \"\"\"Pede ao modelo a análise dos fatos. `chamar` permite trocar a chamada\n    (testes). Devolve texto, tokens, tempo e modelo.\"\"\"\n    if not PROMPT_ANALISTA:\n        raise RuntimeError(\"PROMPT_ANALISTA ainda não foi escrito (tarefa T06).\")\n    mensagens = [\n        {\"role\": \"system\", \"content\": PROMPT_ANALISTA},\n        {\"role\": \"user\", \"content\": \"Fatos da execução:\\n\" + fatos_em_texto(fatos)},\n    ]\n    if chamar is None:\n        chamar = chamar_modelo  # buscado agora, para os testes poderem trocá-lo\n    inicio = time.perf_counter()\n    saida = chamar(mensagens)\n    tempo_s = time.perf_counter() - inicio\n    return {\n        \"texto\": rebaixar_titulos(saida[\"texto\"].strip()),\n        \"tokens_entrada\": saida[\"tokens_entrada\"],\n        \"tokens_saida\": saida[\"tokens_saida\"],\n        \"tempo_s\": round(tempo_s, 2),\n        \"modelo\": MODELO,\n    }"
+      },
+      "python": [
+        "<b>Parâmetro com valor padrão</b>: def redigir(fatos, chamar=None) permite chamar a função com um ou dois argumentos.",
+        "<b>Função como valor</b>: chamar = chamar_modelo guarda a função numa variável, sem executá-la (sem parênteses).",
+        "<b>Lista de dicionários</b>: o formato de conversa que o Ollama espera, uma mensagem por dicionário."
+      ],
+      "como_sabemos": "Resultado da T07: o prompt da geração de 14/12/2026 é igual ao de 08/12/2026, e o texto saiu com títulos de nível três, decimais com vírgula e a frase \"14 estáveis, 1 sensível (C08)\", sem o erro \"15 casos estáveis\" da primeira análise. Você deu nota 5."
+    },
+    {
+      "titulo": "Entregar ao modelo o fato pronto: situação dos casos, vírgula e títulos",
+      "data": "14/12/2026",
+      "sessao": "Dia 22",
+      "em_uma_frase": "Em vez de pedir ao modelo que deduza ou formate, o Python passou a entregar a situação dos casos já contada e os decimais já com vírgula, e a rebaixar os títulos que o modelo escreve.",
+      "problema": "Em 08/12/2026 o texto dos fatos dizia \"Casos que não mudaram: 15\", e o modelo leu essa <b>contagem</b> como uma <b>classificação</b>: \"15 casos estáveis\", quando o C08 é <b>sensível</b> (acerta em algumas ordens dos exemplos e erra em outras). Além disso, os decimais iam com ponto (7.08) e o prompt pedia ao modelo que os convertesse, e os títulos de nível dois do modelo ficavam no mesmo nível dos títulos do arquivo de análise.",
+      "ideia": "<b>Pré-processamento</b> (preparar a entrada antes de entregá-la ao modelo) e <b>pós-processamento</b> (ajustar a saída depois que ela volta). Tudo o que é dedução ou formatação mecânica sai da cabeça do modelo e vai para o código. Analogia: o professor que entrega ao aluno a tabela já preenchida, em vez de pedir que ele conte de cabeça, e que depois só ajusta a margem do trabalho antes de arquivá-lo.",
+      "como_funciona": [
+        "T01: situacao_dos_casos conta os casos com um <b>dicionário de contagem</b> (cada situação começa em zero): estáveis com acerto nas 3 ordens, estáveis com erro nas 3 e sensíveis.",
+        "Os sensíveis também entram numa lista, em ordem alfabética, e fatos_em_texto ganhou duas linhas com esse resumo, uma para a versão e outra para a base.",
+        "T02: virgula(valor) faz str(valor).replace(\".\", \",\") e escreve \"não disponível\" quando o valor é None. É usada nos tempos, nos tokens médios, na subida do caso-alvo e no valor e no limite de cada condição da régua.",
+        "O risco da T02 era a verificação de números ler \"44,45\" como um número só. Ele não aconteceu porque as listas continuam separadas por vírgula e espaço; o teste confere que a lista de números permitidos ficou idêntica à de antes.",
+        "T03: rebaixar_titulos (trecho abaixo) transforma os níveis 1 e 2 em 3, desce um nível os de 3 a 5 e deixa o 6 como está.",
+        "O prompt continua pedindo vírgula e títulos de nível dois, e não foi mexido: o Python garante o resultado seja qual for a escolha do modelo."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 457,
+        "linha_final": 478,
+        "explicacao": [
+          "Linhas 458 a 464: a <b>docstring</b> (texto entre três aspas logo abaixo do def, que documenta a função), com a analogia do sumário: o título do modelo fica \"dentro\" do capítulo, e não no mesmo nível dele.",
+          "Linha 465: a lista que vai receber as linhas já ajustadas.",
+          "Linha 466: em_codigo é uma <b>flag</b> (variável verdadeiro ou falso que guarda um estado): diz se estamos dentro de um bloco de código, onde um # não é título.",
+          "Linha 467: split(\"\\n\") parte o texto numa lista de linhas.",
+          "Linhas 468 e 469: cada linha que começa com três crases abre ou fecha um bloco de código; not em_codigo inverte a flag.",
+          "Linha 471: re.match procura, no começo da linha, de 1 a 6 sinais # seguidos de espaço. Os parênteses formam um <b>grupo</b>, que guarda os # encontrados.",
+          "Linha 473: o nível do título é a quantidade de # (len do grupo 1).",
+          "Linha 475: uma <b>expressão condicional</b> (x if condição else y) escolhe o nível novo: 3 para os níveis 1 e 2; senão, um nível abaixo, limitado a 6 por min.",
+          "Linha 476: \"#\" * novo repete o caractere; linha[nivel:] é um <b>fatiamento</b> que pega a linha a partir do fim dos # antigos.",
+          "Linha 478: \"\\n\".join junta as linhas de volta num texto só."
+        ],
+        "trecho": "def rebaixar_titulos(texto):\n    \"\"\"Desce os títulos Markdown do texto do modelo para o nível ### (no\n    máximo ######), para não competirem com os títulos ## do arquivo.\n\n    Analogia: é como recuar o texto de um tópico num sumário, para que ele\n    fique \"dentro\" do capítulo e não no mesmo nível dele. Linhas dentro de um\n    bloco de código (entre linhas que começam com três crases) não são tocadas.\n    \"\"\"\n    linhas = []\n    em_codigo = False  # True enquanto estivermos dentro de um bloco de código\n    for linha in texto.split(\"\\n\"):\n        if linha.startswith(\"```\"):\n            em_codigo = not em_codigo  # cada cerca abre ou fecha o bloco\n        elif not em_codigo:\n            achou = re.match(r\"^(#{1,6})\\s\", linha)\n            if achou:\n                nivel = len(achou.group(1))\n                # níveis 1 e 2 viram 3; 3 a 5 descem um; 6 fica 6\n                novo = 3 if nivel <= 2 else min(nivel + 1, 6)\n                linha = \"#\" * novo + linha[nivel:]\n        linhas.append(linha)\n    return \"\\n\".join(linhas)"
+      },
+      "python": [
+        "<b>Dicionário de contagem</b>: contagem[situacao] += 1 soma 1 na chave certa.",
+        "<b>str.replace e str.split</b>: trocar um caractere e partir um texto em lista.",
+        "<b>Multiplicação de texto</b>: \"#\" * 3 dá \"###\".",
+        "<b>Fatiamento</b>: texto[3:] é o texto a partir da posição 3."
+      ],
+      "como_sabemos": "testar_redator.py cresceu a cada tarefa: 40 de 40 na T01 (6 verificações novas), 52 de 52 na T02 (bloco virgula, 12 verificações, com a lista de números permitidos idêntica à anterior) e 58 de 58 na T03, que também acrescentou testes em testar_analisar.py (35 de 35) e testar_analise.py (40 de 40). Na análise real de 14/12/2026, a T08 não achou nenhum título de nível um ou dois nem nenhum decimal com ponto."
+    },
+    {
+      "titulo": "Conferir o que o texto afirma sobre a régua",
+      "data": "14/12/2026",
+      "sessao": "Dia 22",
+      "em_uma_frase": "afirmacoes_erradas_da_regua divide o texto do modelo em trechos, reconhece os que julgam uma condição da régua ou a decisão, compara com os fatos e lista os que os contradizem, sem impedir que a análise seja gravada.",
+      "problema": "Na análise aprovada de 08/12/2026 estava escrito: \"A condição de perdas de casos estáveis também não foi atingida (valor 0)\". Era falso: a condição foi cumprida (0 perdas, limite 0). A verificação de números não pegou, porque o 0 existe nos fatos. Faltava conferir a <b>afirmação</b>, e não só o número.",
+      "ideia": "Uma <b>heurística</b> (regra prática, baseada em palavras, que acerta na maioria dos casos mas não tem garantia): procurar no trecho palavras de julgamento (\"cumprid\", \"atingid\"...), palavras de negação (\"não\") e palavras que apontam uma condição (\"perda\", \"ganho\", \"total\"), e comparar o que a frase diz com o que os fatos dizem. Como a heurística pode errar, a conferência é uma <b>verificação informativa</b>: ela <b>informa, mas não bloqueia</b>; a análise é gravada mesmo com acusações, e quem decide é o leitor, como já acontecia com a verificação de números. Analogia: o revisor que anota na margem, sem rasgar a página. A divisão do trabalho seguiu o plano: na T04 as funções de apoio ficaram prontas e afirmacoes_erradas_da_regua virou um <b>esqueleto</b> (a função com o roteiro e um NotImplementedError, que avisa que ela ainda não foi escrita), com testes que falhavam de propósito; na T05, a seu pedido, a sessão a escreveu e explicou linha a linha; na T06 ela foi ligada ao analisar.py e à página.",
+      "diagrama": {
+        "titulo": "Como afirmacoes_erradas_da_regua examina cada trecho do texto.",
+        "colunas": 3,
+        "nos": [
+          {
+            "id": "texto",
+            "texto": "Texto do modelo\nseção Análise",
+            "linha": 0,
+            "coluna": 1
+          },
+          {
+            "id": "trechos",
+            "texto": "frases_do_texto\num trecho por afirmação",
+            "linha": 1,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "reconhece",
+            "texto": "Reconhece o assunto\ncondição ou decisão",
+            "linha": 2,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "compara",
+            "texto": "Compara com os fatos\ncondições e decisão",
+            "linha": 3,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "dec",
+            "texto": "Contradiz os fatos?",
+            "linha": 4,
+            "coluna": 1,
+            "tipo": "decisao"
+          },
+          {
+            "id": "prox",
+            "texto": "Próximo trecho",
+            "linha": 5,
+            "coluna": 0
+          },
+          {
+            "id": "lista",
+            "texto": "Entra na lista\ntrecho e fato",
+            "linha": 5,
+            "coluna": 2,
+            "tipo": "novo"
+          },
+          {
+            "id": "saida",
+            "texto": "Arquivo e página\ninformam, não bloqueiam",
+            "linha": 6,
+            "coluna": 2,
+            "tipo": "novo"
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "texto",
+            "para": "trechos"
+          },
+          {
+            "de": "trechos",
+            "para": "reconhece"
+          },
+          {
+            "de": "reconhece",
+            "para": "compara"
+          },
+          {
+            "de": "compara",
+            "para": "dec"
+          },
+          {
+            "de": "dec",
+            "para": "prox",
+            "rotulo": "não"
+          },
+          {
+            "de": "dec",
+            "para": "lista",
+            "rotulo": "sim"
+          },
+          {
+            "de": "prox",
+            "para": "trechos",
+            "lado": "esquerda"
+          },
+          {
+            "de": "lista",
+            "para": "saida"
+          }
+        ]
+      },
+      "como_funciona": [
+        "frases_do_texto divide o texto por linha, ignora os títulos, tira os marcadores de lista e corta em ponto, exclamação ou interrogação (menos entre dois algarismos, para não partir 7.08), em ponto e vírgula e em conectivos como \", mas \" e \" porque \".",
+        "Para cada trecho, em minúsculas: ele julga uma condição se tem um radical de VERBOS_JULGAMENTO e não tem \"ou não\" (frase neutra). A frase diz \"cumprida\" se não tem negação (\"não\", \"nao\" ou \"descumprid\").",
+        "Qual condição? Se o trecho fala de \"todas as condições\", o valor real é all(...) sobre as condições. Senão, condicao_citada procura as palavras de cada condição; se nenhuma ou mais de uma aparece, o trecho é pulado, porque não dá para saber de qual se trata.",
+        "Se o trecho não julgou condição nenhuma de forma errada, a função olha a decisão: \"APROVAR\" ou \"aprovad\" sem negação dizem aprovada; \"MANTER\" diz não aprovada. Isso é comparado com fatos[\"comparacao\"][\"aprovada\"].",
+        "Cada trecho errado entra uma vez só, num dicionário com o trecho e o fato correto. O analisar.py grava a seção \"Verificação das afirmações sobre a régua\" e imprime a contagem; a página mostra um aviso (st.warning) ou uma mensagem de sucesso (st.success)."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 294,
+        "linha_final": 322,
+        "explicacao": [
+          "Contexto: este trecho fica dentro do laço for que percorre os trechos. Antes dele, na linha 280, diz_cumprida já foi calculado, e a linha 282 tratou as frases com exceção (lição 3.4). A variável fato começa como None, que aqui quer dizer \"ainda não achei erro\".",
+          "Linhas 294 e 295: frase sobre \"todas as condições\". all devolve True só se todas as condições foram cumpridas.",
+          "Linhas 296 a 300: se o que a frase diz difere do real, fato recebe a frase certa.",
+          "Linhas 301 a 303: frase sobre uma condição só. condicao_citada devolve o dicionário da condição, ou None; a comparação só acontece quando a condição foi identificada.",
+          "Linhas 304 a 306: uma expressão condicional escolhe \"cumprida\" ou \"não cumprida\", e o fato sai com o nome, o valor e o limite, já com vírgula.",
+          "Linhas 310 e 311: a parte da decisão só roda se a parte das condições não achou erro, para um trecho entrar uma vez só. diz_aprovada começa em None: \"o trecho não fala da decisão\".",
+          "Linhas 312 a 315: \"APROVAR\" (em maiúsculas) ou \"aprovad\" sem negação dizem aprovada; \"MANTER\" diz não aprovada.",
+          "Linhas 316 e 317: se a frase falou da decisão e diverge dos fatos, o fato é a decisão certa, preparada no começo da função.",
+          "Linhas 320 a 322: o trecho errado entra na lista como dicionário; no fim, a lista inteira é devolvida (vazia quando nada contradiz os fatos)."
+        ],
+        "trecho": "            elif \"todas as condições\" in t:\n                real = all(c[\"cumprida\"] for c in condicoes)\n                if diz_cumprida != real:\n                    if real:\n                        fato = \"todas as condições foram cumpridas\"\n                    else:\n                        fato = \"nem todas as condições foram cumpridas\"\n            else:\n                c = condicao_citada(trecho, condicoes)\n                if c is not None and diz_cumprida != c[\"cumprida\"]:\n                    situacao = \"cumprida\" if c[\"cumprida\"] else \"não cumprida\"\n                    fato = (f\"condição '{c['nome']}': {situacao} \"\n                            f\"(valor {virgula(c['valor'])}, limite {virgula(c['limite'])})\")\n\n        # --- b. O trecho fala da decisão? ---------------------------------\n        # Só se a parte \"a\" não achou erro (um trecho entra uma vez só).\n        if fato is None:\n            diz_aprovada = None                   # None = não fala da decisão\n            if \"APROVAR\" in trecho or \"aprovad\" in t:\n                diz_aprovada = \"APROVAR\" in trecho or not tem_negacao(trecho)\n            if \"MANTER\" in trecho:\n                diz_aprovada = False\n            if diz_aprovada is not None and diz_aprovada != aprovada:\n                fato = decisao_certa\n\n        # --- c. Guarda o trecho errado, com o que os fatos dizem ---------\n        if fato is not None:\n            erradas.append({\"trecho\": trecho, \"fato\": fato})\n    return erradas"
+      },
+      "python": [
+        "<b>None como sentinela</b>: um valor que quer dizer \"ainda nada\"; is None e is not None testam isso.",
+        "<b>all() e any()</b>: all é verdadeiro se todos os itens forem; any, se pelo menos um for.",
+        "<b>in com textos</b>: \"perda\" in t diz se a palavra aparece dentro do texto.",
+        "<b>str.lower()</b>: devolve o texto em minúsculas, para comparar sem se importar com maiúsculas.",
+        "<b>Expressão condicional</b>: \"cumprida\" if c[\"cumprida\"] else \"não cumprida\" escolhe um de dois valores numa linha só."
+      ],
+      "alternativas": [
+        "Descartado: deixar as afirmações sobre a régua corretas \"por construção\" (o Python escreveria o parágrafo das condições no lugar do modelo), porque isso exigiria mudar o prompt, com risco de gangorra; a conferência não toca no prompt e pode ser testada com as análises reais de 08/12/2026 (plano aprovado por você em 14/12/2026)."
+      ],
+      "como_sabemos": "Na T04, uma implementação provisória, feita fora do repositório e depois apagada, mostrou que o roteiro funcionava: as 11 frases da tabela de exemplos deram o resultado esperado, e as quatro análises reais de 08/12/2026 deram 0, 1, 0 e 1 acusação (a 2ª e a 4ª têm a frase falsa sobre as perdas). Com a função escrita (T05), testar_redator.py passou em 94 de 94. Depois da T06, testar_analisar.py 43 de 43, testar_analise.py 43 de 43 e testar_dashboard.py 43 de 43; analisar.py --sem-modelo continuou sem a seção nova."
+    },
+    {
+      "titulo": "O alarme falso do \"exceto\"",
+      "data": "14/12/2026",
+      "sessao": "Dia 22",
+      "em_uma_frase": "Na segunda análise real, a conferência acusou uma frase correta com \"exceto\"; o conserto ensinou a função a ler frases com exceção, sem confundir \"pelo menos\" com exceção, e a frase real virou teste.",
+      "problema": "O modelo escreveu: \"A régua decidiu MANTER v15, com todas as condições cumpridas exceto a de ganhos de casos estáveis\". A frase está certa: perdas e total foram cumpridas, e ganhos não. Mas a função viu \"todas as condições\" e \"cumprid\" sem negação, entendeu \"todas foram cumpridas\" e acusou, com o fato \"nem todas as condições foram cumpridas\". Foi um <b>falso positivo</b> (alarme que dispara sem haver erro), o oposto do <b>falso negativo</b> (erro que passa sem alarme), que era o problema da verificação de números.",
+      "ideia": "Partir a frase na palavra de exceção: o julgamento é lido só na parte <b>antes</b> dela, e a condição excetuada só na parte <b>depois</b>. A frase está certa se a condição excetuada for a única com resultado oposto ao das outras. Para achar a palavra de exceção, uma <b>expressão regular</b> (um padrão de busca dentro de textos) com um <b>lookbehind negativo</b>, a construção (?&lt;!...), que só aceita a palavra se o que vem logo antes dela NÃO for um certo texto. Analogia: olhar por cima do ombro, para a palavra anterior, antes de decidir. E uma escolha conservadora: se a condição excetuada não for identificada, a função não acusa, porque prefere deixar passar a acusar sem base.",
+      "como_funciona": [
+        "A constante EXCECAO (linhas 164 e 165 de redator.py) é o padrão \\bexceto\\b|\\bsalvo\\b|\\bcom exceção\\b|\\bà exceção\\b|(?&lt;!pelo )(?&lt;!ao )\\bmenos\\b. A barra vertical quer dizer \"ou\", e \\b é uma <b>fronteira de palavra</b> (o ponto onde uma palavra começa ou termina).",
+        "As duas partes (?&lt;!pelo ) e (?&lt;!ao ) fazem \"menos\" só contar sozinho: em \"pelo menos 2 ganhos\" ou \"ao menos\", não há exceção nenhuma.",
+        "No trecho abaixo, EXCECAO.search acha a palavra de exceção, e o trecho é cortado em antes e depois dela.",
+        "certo confere, para cada condição, se ela tem o resultado da frase (as outras) ou o oposto (a excetuada).",
+        "Se a frase estiver errada, o fato vem de situacao_das_condicoes, que lista as cumpridas e as não cumpridas.",
+        "Você mandou corrigir na hora, depois de dar a nota (commit 704ccf0, 14/12/2026). O arquivo gerado às 12:40 não foi alterado: ele guarda o alarme falso como registro histórico."
+      ],
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 277,
+        "linha_final": 293,
+        "explicacao": [
+          "Linha 278: any com uma <b>expressão geradora</b> (v in t for v in ...) pergunta se algum radical de julgamento aparece no trecho.",
+          "Linha 279: só segue se o trecho julga algo e não é a frase neutra \"cumpridas ou não\".",
+          "Linha 280: diz_cumprida é o valor padrão: a frase diz \"cumprida\" se não tem negação.",
+          "Linha 281: EXCECAO.search devolve um <b>objeto de correspondência</b> (com a posição do que achou) ou None, se não achou nada.",
+          "Linha 282: o ramo novo, para frases com \"todas as condições\" e exceção. None conta como falso no if.",
+          "Linha 286: excecao.start() e excecao.end() são as posições onde a palavra de exceção começa e termina; o fatiamento corta o trecho em duas partes, guardadas de uma vez numa <b>atribuição múltipla</b>.",
+          "Linha 287: o julgamento é lido de novo, só na parte antes da exceção.",
+          "Linhas 288 e 289: x é a condição citada depois da exceção; se ela não foi identificada, nada é acusado.",
+          "Linhas 290 e 291: para cada condição c, o esperado é diz_cumprida, menos para a excetuada (c is not x), que deve ter o oposto. is compara a identidade: se c é o mesmo dicionário que x.",
+          "Linhas 292 e 293: se alguma condição não bate, o trecho é acusado, com a situação real das condições como fato."
+        ],
+        "trecho": "        # --- a. O trecho julga uma condição? ------------------------------\n        julga = any(v in t for v in VERBOS_JULGAMENTO)\n        if julga and \"ou não\" not in t:\n            diz_cumprida = not tem_negacao(trecho)\n            excecao = EXCECAO.search(t)\n            if \"todas as condições\" in t and excecao:\n                # \"Todas cumpridas, exceto X\": a frase diz que X teve o\n                # resultado oposto ao das outras. Lemos o julgamento só na\n                # parte ANTES da exceção e a condição X só na parte DEPOIS.\n                antes, depois = trecho[:excecao.start()], trecho[excecao.end():]\n                diz_cumprida = not tem_negacao(antes)\n                x = condicao_citada(depois, condicoes)\n                if x is not None:      # sem saber qual é X, não acusamos\n                    certo = all(c[\"cumprida\"] == (diz_cumprida if c is not x else not diz_cumprida)\n                                for c in condicoes)\n                    if not certo:\n                        fato = situacao_das_condicoes(condicoes)"
+      },
+      "python": [
+        "<b>re.compile e search</b>: compila o padrão uma vez e procura a primeira ocorrência no texto.",
+        "<b>Fatiamento com posições</b>: trecho[:i] é o que vem antes da posição i; trecho[j:], o que vem depois de j.",
+        "<b>Atribuição múltipla</b>: antes, depois = a, b guarda dois valores de uma vez.",
+        "<b>is e ==</b>: == compara o conteúdo; is pergunta se é o mesmo objeto."
+      ],
+      "como_sabemos": "testar_redator.py ganhou 11 verificações: sete frases com exceção (exceto, salvo, com exceção e menos a de ganhos dão 0 acusações; \"exceto a de perdas\" dá 1; \"exceto a de ganhos, que não foi atingida\" e \"exceto uma\" dão 0), o fato que lista as não cumpridas, o caso de uma versão aprovada, o \"pelo menos\" que não conta como exceção e a própria análise real de 14/12/2026, que agora dá 0 acusações. Resultados: testar_redator 105 de 105, testar_analisar 43 de 43, testar_analise 43 de 43 e testar_fatos 67 de 67."
+    },
+    {
+      "titulo": "Conferir a segunda análise real e a suíte inteira",
+      "data": "14/12/2026",
+      "sessao": "Dia 22",
+      "em_uma_frase": "A segunda análise real, com o prompt de 08/12/2026 e só os consertos em Python, recebeu nota 5; os números bateram com a régua oficial, toda a suíte sem modelo passou e o teste de mutação deu o resultado conhecido.",
+      "problema": "Os consertos foram testados sem o modelo, com textos falsos. Faltava ver o efeito deles num texto de verdade e garantir que nenhuma parte do projeto que já funcionava tinha quebrado no caminho.",
+      "ideia": "Três conferências que se completam. A <b>avaliação humana</b> (você lendo o texto e dando nota) julga se ele é útil. A conferência contra uma <b>fonte independente</b> (comparar_versoes.py, que calcula a régua por outro caminho) prova que os números são os certos. E o <b>teste de regressão</b> (rodar de novo todos os testes antigos) garante que nada quebrou. Por cima, o <b>teste de mutação</b> (pôr falhas de propósito no código e ver se os testes percebem) mede a qualidade dos próprios testes; o arquivo testar_mutacao.py usa a analogia de pôr na balança um peso conhecido.",
+      "como_funciona": [
+        "T07: a pedido seu, a sessão ligou o Ollama 0.40.4; nenhum benchmark estava rodando, e o resultados.csv continuou com a data de modificação de 27/11/2026, antes e depois da geração.",
+        "Uma geração só: 1349 tokens de entrada, 373 de saída e 37,9 s de chamada; 12 números citados e 0 sem lastro; títulos de nível três; decimais com vírgula; \"14 estáveis, 1 sensível (C08)\". Nota 5.",
+        "T08, conferência com comparar_versoes.py v15 v15-repeticao: 44/45 nas duas, ganhos 0 (mínimo 2), perdas 0 (máximo 0), régua normal, decisão MANTER v15, só o C08 sensível. Sem divergência com a seção de fatos.",
+        "As verificações recalculadas sobre o texto deram 0 números sem lastro e 0 afirmações erradas; o arquivo registra 1 afirmação, o alarme falso consertado depois da geração. Diferença esperada e explicada.",
+        "Suíte sem modelo, todas com código 0: testar_fatos 67/67, testar_redator 105/105, testar_analisar 43/43, testar_analise 43/43, testar_regua 11/11, testar_rotulo 25/25, testar_execucao 15/15, testar_processo 13/13, testar_executar 39/39, testar_dashboard 43/43, testar_comparar 44/45 execuções corretas, testar_trava_pagamento \"Tudo certo.\".",
+        "testar_mutacao: sobreviveram 1 de 13 mutantes do código de comparação e 0 de 10 mutantes da régua. O único sobrevivente é um <b>mutante equivalente</b> já conhecido (uma mudança que não altera o comportamento do programa, e que por isso nenhum teste consegue detectar), registrado em docs/historico-versoes.md.",
+        "T09: o README e o CLAUDE.md foram atualizados com os consertos, a segunda análise e os limites que permanecem."
+      ],
+      "como_sabemos": "Resultados da T07 e da T08 em .plano/tarefas/ e os commits 47aff2d, 704ccf0, 7f54aea e 7abc842, todos de 14/12/2026. git diff --stat resultados/resultados.csv saiu vazio: o analista só leu o CSV."
+    }
+  ],
+  "glossario": [
+    {
+      "termo": "Prompt de sistema",
+      "definicao": "as instruções fixas que o modelo recebe antes da pergunta (mensagem de papel system).",
+      "no_projeto": "PROMPT_ANALISTA, em redator.py, que não mudou nesta semana."
+    },
+    {
+      "termo": "Separação de responsabilidades",
+      "definicao": "princípio de dar a cada parte do programa só a tarefa em que ela é confiável.",
+      "no_projeto": "o Python calcula, formata e confere; o modelo só redige."
+    },
+    {
+      "termo": "Determinístico",
+      "definicao": "que dá sempre a mesma saída para a mesma entrada.",
+      "no_projeto": "as funções em Python do redator; por isso podem ser testadas sem o modelo."
+    },
+    {
+      "termo": "Efeito gangorra",
+      "definicao": "consertar um ponto faz outro piorar.",
+      "no_projeto": "em 08/12/2026, a mudança 2 no prompt trouxe de volta erros já resolvidos."
+    },
+    {
+      "termo": "Pré-processamento",
+      "definicao": "preparar a entrada antes de entregá-la a um programa ou modelo.",
+      "no_projeto": "fatos_em_texto com a situação dos casos e a vírgula decimal."
+    },
+    {
+      "termo": "Pós-processamento",
+      "definicao": "ajustar a saída depois que ela volta.",
+      "no_projeto": "rebaixar_titulos, aplicada dentro de redigir."
+    },
+    {
+      "termo": "Caso estável",
+      "definicao": "caso que acerta nas 3 ordens dos exemplos, ou que erra nas 3.",
+      "no_projeto": "14 dos 15 casos na v15 e na v15-repeticao."
+    },
+    {
+      "termo": "Caso sensível",
+      "definicao": "caso que acerta em algumas ordens e erra em outras.",
+      "no_projeto": "o C08, nas duas execuções."
+    },
+    {
+      "termo": "Contagem x classificação",
+      "definicao": "quantos itens há num grupo é diferente de qual é a situação de cada item.",
+      "no_projeto": "\"não mudaram: 15\" é contagem; \"14 estáveis, 1 sensível\" é classificação."
+    },
+    {
+      "termo": "Flag",
+      "definicao": "variável verdadeiro ou falso que guarda um estado enquanto o programa anda.",
+      "no_projeto": "em_codigo, em rebaixar_titulos."
+    },
+    {
+      "termo": "Docstring",
+      "definicao": "texto entre três aspas logo abaixo do def, que documenta a função.",
+      "no_projeto": "toda função do redator tem uma."
+    },
+    {
+      "termo": "Fatiamento",
+      "definicao": "pegar um pedaço de um texto ou lista pelas posições, como texto[3:].",
+      "no_projeto": "linha[nivel:] e trecho[:excecao.start()]."
+    },
+    {
+      "termo": "Heurística",
+      "definicao": "regra prática que acerta na maioria dos casos, sem garantia.",
+      "no_projeto": "a conferência da régua, baseada em palavras."
+    },
+    {
+      "termo": "Verificação informativa",
+      "definicao": "conferência que aponta o problema mas não impede o resultado de ser usado.",
+      "no_projeto": "números sem lastro e afirmações sobre a régua: a análise é gravada mesmo com acusações."
+    },
+    {
+      "termo": "Esqueleto",
+      "definicao": "a função já com nome, contrato e roteiro, mas sem o corpo; costuma levantar NotImplementedError.",
+      "no_projeto": "afirmacoes_erradas_da_regua na T04, escrita na T05."
+    },
+    {
+      "termo": "Sentinela (None)",
+      "definicao": "valor especial que quer dizer \"ainda nada\" ou \"não se aplica\".",
+      "no_projeto": "fato = None e diz_aprovada = None na conferência."
+    },
+    {
+      "termo": "Falso positivo",
+      "definicao": "alarme que dispara sem haver erro.",
+      "no_projeto": "a frase com \"exceto\" acusada na análise de 14/12/2026."
+    },
+    {
+      "termo": "Falso negativo",
+      "definicao": "erro que passa sem alarme.",
+      "no_projeto": "\"15 casos estáveis\" passou na verificação de números em 08/12/2026."
+    },
+    {
+      "termo": "Expressão regular",
+      "definicao": "um padrão de busca dentro de textos (módulo re do Python).",
+      "no_projeto": "EXCECAO, em redator.py."
+    },
+    {
+      "termo": "Fronteira de palavra",
+      "definicao": "o ponto onde uma palavra começa ou termina; nas expressões regulares, \\b.",
+      "no_projeto": "\\bmenos\\b não acha \"menos\" dentro de outra palavra."
+    },
+    {
+      "termo": "Lookbehind negativo",
+      "definicao": "construção (?&lt;!...) de uma expressão regular: só aceita o que vem a seguir se o texto anterior não for o indicado.",
+      "no_projeto": "(?&lt;!pelo ) impede que \"pelo menos\" conte como exceção."
+    },
+    {
+      "termo": "Objeto de correspondência",
+      "definicao": "o que re.search devolve quando acha o padrão: guarda o texto achado e suas posições.",
+      "no_projeto": "excecao.start() e excecao.end()."
+    },
+    {
+      "termo": "Atribuição múltipla",
+      "definicao": "guardar vários valores em várias variáveis numa linha só.",
+      "no_projeto": "antes, depois = trecho[:...], trecho[...:]."
+    },
+    {
+      "termo": "Avaliação humana",
+      "definicao": "uma pessoa lê a saída do agente e a julga, por exemplo com uma nota.",
+      "no_projeto": "nota 5 à análise de 14/12/2026."
+    },
+    {
+      "termo": "Fonte independente",
+      "definicao": "outro caminho de cálculo usado para conferir um resultado.",
+      "no_projeto": "comparar_versoes.py, contra a seção de fatos da análise."
+    },
+    {
+      "termo": "Teste de regressão",
+      "definicao": "rodar de novo os testes antigos para garantir que uma mudança não quebrou o que funcionava.",
+      "no_projeto": "a suíte sem modelo inteira, na T08."
+    },
+    {
+      "termo": "Teste de mutação",
+      "definicao": "pôr falhas de propósito no código e ver se os testes percebem; mede a qualidade dos testes.",
+      "no_projeto": "testar_mutacao.py: 1 de 13 e 0 de 10 sobreviveram."
+    },
+    {
+      "termo": "Mutante equivalente",
+      "definicao": "mudança no código que não altera o comportamento; nenhum teste pode detectá-la.",
+      "no_projeto": "o único sobrevivente de testar_mutacao.py."
+    },
+    {
+      "termo": "Expressão condicional",
+      "definicao": "x if condição else y: escolhe um de dois valores numa linha só.",
+      "no_projeto": "o nível novo em rebaixar_titulos e a situação da condição na conferência da régua."
+    },
+    {
+      "termo": "Expressão geradora",
+      "definicao": "(x for x in lista): produz os valores um a um, sem montar uma lista inteira; costuma ir dentro de any() ou all().",
+      "no_projeto": "any(v in t for v in VERBOS_JULGAMENTO)."
+    },
+    {
+      "termo": "Grupo (expressão regular)",
+      "definicao": "parte do padrão entre parênteses, que guarda o pedaço do texto encontrado.",
+      "no_projeto": "(#{1,6}) em rebaixar_titulos guarda os # do título."
+    },
+    {
+      "termo": "Valor padrão",
+      "definicao": "valor que um parâmetro recebe quando quem chama a função não informa nenhum.",
+      "no_projeto": "chamar=None em redigir."
+    },
+    {
+      "termo": "Dicionário de contagem",
+      "definicao": "dicionário em que cada chave é uma categoria e o valor é quantas vezes ela apareceu.",
+      "no_projeto": "contagem, em situacao_dos_casos."
+    }
+  ],
+  "decisoes": [
+    {
+      "data": "14/12/2026",
+      "quem": "usuário",
+      "texto": "Escolher \"consertos do analista\" como o novo objetivo e aprovar o plano T01 a T10 (commit 173277a)."
+    },
+    {
+      "data": "14/12/2026",
+      "quem": "usuário e sessão",
+      "texto": "Conferir as afirmações sobre a régua em Python, de forma informativa, em vez de torná-las corretas \"por construção\", o que exigiria mudar o prompt (desenho do plano aprovado)."
+    },
+    {
+      "data": "14/12/2026",
+      "quem": "usuário",
+      "texto": "Pedir que a sessão escrevesse afirmacoes_erradas_da_regua (\"Escreva e explique\"), explicada linha a linha (T05)."
+    },
+    {
+      "data": "14/12/2026",
+      "quem": "usuário",
+      "texto": "Nota 5 à segunda análise real, v15-repeticao contra v15 (T07)."
+    },
+    {
+      "data": "14/12/2026",
+      "quem": "usuário",
+      "texto": "Corrigir na hora o alarme falso da frase com \"exceto\" (commit 704ccf0)."
+    },
+    {
+      "data": "14/12/2026",
+      "quem": "usuário",
+      "texto": "Deixar a T10, a conferência dos critérios de conclusão, para 15/12/2026."
+    }
+  ],
+  "aprendizados": [
+    "(14/12) Com o prompt igual ao de 08/12/2026, o texto melhorou só porque o Python passou a entregar a situação dos casos: o modelo escreveu \"14 estáveis, 1 sensível (C08)\" em vez de \"15 casos estáveis\".",
+    "(14/12) Uma verificação nova pode errar para o outro lado: a conferência da régua, feita para pegar frases falsas, acusou uma frase correta. Por isso ela informa e não bloqueia.",
+    "(14/12) Quando um alarme falso aparece, a frase real vira teste: assim o mesmo erro não volta sem ser notado.",
+    "(14/12) O arquivo da análise das 12:40 foi mantido como estava, com o alarme falso, como registro histórico; a conferência recalculada hoje dá 0 acusações.",
+    "(14/12) Validar o roteiro antes de você escrever a função: na T04, uma implementação provisória, depois apagada, provou que o roteiro dava os resultados esperados.",
+    "(14/12) Na T03, um teste usava redigir({}), que exige fatos reais; passou a usar os fatos de exemplo. Um teste também pode estar errado.",
+    "(14/12) Limites que permanecem (README): a conferência é por palavras, então um trecho que cite duas condições de uma vez, ou sinônimos fora da lista, pode passar; e afirmações fora da régua, como \"N casos estáveis\", ainda não são conferidas.",
+    "(14/12) Com o projeto no OneDrive, o git falhou ao gravar em .git/logs; a saída registrada foi usar git -c windows.appendAtomically=false nos commits, pushes e fetches."
+  ],
+  "proximos": [
+    "<b>Conferir</b> os critérios de conclusão do objetivo (T10), em 15/12/2026, e arquivar o plano em .plano/historico/. Você vai aprender a fechar um objetivo com evidência, critério por critério.",
+    "<b>Preencher</b>, se quiser, o Resultado da T01, que ficou vazio, a partir do commit a5503d0. Você vai aprender a registrar evidência a partir do histórico do git.",
+    "<b>Definir</b> o próximo objetivo; uma das opções registradas em 08/12/2026 é a v16 do agente de gastos, que pede casos ocultos novos. Você vai aprender a escolher e delimitar um escopo.",
+    "<b>Decidir</b> se vale conferir também as afirmações fora da régua (como o número de casos estáveis), um dos limites registrados no README (a conferir). Você vai aprender a pesar o custo de uma verificação contra o risco que ela cobre."
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Por que os consertos foram feitos no Python, e não acrescentando regras ao prompt?",
+      "resposta": "Porque num modelo de 4B mexer numa regra do prompt desfaz outra (efeito gangorra, visto em 08/12/2026). O Python é determinístico e testável sem o modelo, e o prompt ficou igual."
+    },
+    {
+      "pergunta": "Por que rebaixar_titulos é aplicada dentro de redigir, e não no analisar.py?",
+      "resposta": "Porque redigir é usada tanto pelo analisar.py quanto pela página Análise. Num lugar só, o ajuste serve aos dois sem mudar nenhum deles."
+    },
+    {
+      "pergunta": "Qual a diferença entre \"Casos que não mudaram: 15\" e \"14 estáveis, 1 sensível\"?",
+      "resposta": "A primeira é uma contagem (quantos casos não mudaram de situação); a segunda é uma classificação (qual é a situação de cada um). O C08 não mudou, mas é sensível. Entregar a classificação pronta evitou que o modelo a deduzisse errado."
+    },
+    {
+      "pergunta": "Por que a conferência da régua informa e não bloqueia?",
+      "resposta": "Porque é uma heurística por palavras e pode errar, como no alarme do \"exceto\". Bloquear jogaria fora uma análise correta; informar deixa o julgamento final com o leitor."
+    },
+    {
+      "pergunta": "O que foi o alarme falso da T07: falso positivo ou falso negativo?",
+      "resposta": "Falso positivo: a função acusou uma frase correta, \"todas as condições cumpridas exceto a de ganhos\", porque não sabia ler a exceção."
+    },
+    {
+      "pergunta": "Para que serve o (?<!pelo ) na expressão EXCECAO?",
+      "resposta": "Para \"menos\" só contar como exceção quando estiver sozinho. Em \"pelo menos 2 ganhos\" não há exceção nenhuma, e sem o lookbehind a frase seria lida errado."
+    },
+    {
+      "pergunta": "Por que a função não acusa a frase quando não identifica a condição excetuada?",
+      "resposta": "Porque, sem saber qual condição foi excetuada, ela não tem base para dizer que a frase está errada. É uma escolha conservadora: prefere deixar passar a acusar sem base."
+    },
+    {
+      "pergunta": "Se a conferência hoje dá 0 acusações, por que o arquivo das 12:40 mostra 1?",
+      "resposta": "Porque ele foi gerado antes do conserto (commit 704ccf0) e foi mantido como estava, como registro histórico do alarme falso."
+    }
+  ]
+}
