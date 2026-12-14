@@ -108,10 +108,13 @@ if gerar:
         with st.spinner("Pedindo a análise ao modelo local..."):
             redacao = redator.redigir(dados)
             sem_lastro = redator.numeros_sem_lastro(redacao["texto"], dados)
-            markdown = analisar.montar_markdown(dados, redacao, sem_lastro, versao_servidor)
+            regua_errada = redator.afirmacoes_erradas_da_regua(redacao["texto"], dados)
+            markdown = analisar.montar_markdown(dados, redacao, sem_lastro, versao_servidor,
+                                                regua_errada)
             caminho = analisar.gravar_analise(markdown, versao, base)
         st.session_state["analise_gerada"] = {
-            "chave": chave, "redacao": redacao, "sem_lastro": sem_lastro, "caminho": caminho}
+            "chave": chave, "redacao": redacao, "sem_lastro": sem_lastro, "regua_errada": regua_errada,
+            "caminho": caminho}
     except Exception as erro:  # qualquer falha do modelo ou da gravação
         st.session_state.pop("analise_gerada", None)
         st.error(f"Não foi possível gerar a análise: {erro}")
@@ -126,6 +129,11 @@ if guardada and guardada["chave"] == chave:
     else:
         n = len(redator.numeros_do_texto(redacao["texto"]))
         st.success(f"Todos os {n} números citados existem nos fatos.")
+    if guardada["regua_errada"]:
+        itens = "\n".join(f'- "{i["trecho"]}" — fato: {i["fato"]}' for i in guardada["regua_errada"])
+        st.warning("Afirmações sobre a régua que contradizem os fatos:\n\n" + itens)
+    else:
+        st.success("Nenhuma afirmação sobre a régua contradiz os fatos.")
     st.caption(f"Gravada em {guardada['caminho']}")
     st.caption(f"{redacao['tokens_entrada']} tokens de entrada, {redacao['tokens_saida']} de saída, "
                f"{redacao['tempo_s']} s.")

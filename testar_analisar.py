@@ -155,6 +155,50 @@ try:
             conferir("sem lastro vazio: frase de sucesso", "Todos os 2 números citados existem nos fatos." in md)
         bloco("sem lastro vazio", t_sem_lastro_vazio)
 
+        def t_regua():
+            ambiente.conferir_ollama = lambda: None
+            ambiente.versao_ollama = lambda: "0.40.4"
+            casos = [("A condição de perdas não foi atingida. A régua decidiu MANTER v15.", True),
+                     ("A régua decidiu MANTER v15.", False)]
+            for frase, errada in casos:
+                time.sleep(1.1)  # o nome do arquivo usa segundos
+                redator.chamar_modelo = lambda mensagens, f=frase: {
+                    "texto": f, "tokens_entrada": 10, "tokens_saida": 5}
+                antes = set(os.listdir(pasta_temp))
+                with contextlib.redirect_stdout(io.StringIO()) as saida:
+                    analisar.main(["--versao", "v15-repeticao", "--base", "v15"])
+                novos = set(os.listdir(pasta_temp)) - antes
+                texto = ler(os.path.join(pasta_temp, novos.pop()))
+                titulo = "## Verificação das afirmações sobre a régua"
+                conferir("régua: seção presente", titulo in texto)
+                secao = texto.split(titulo)[1].split("## Como foi gerada")[0] if titulo in texto else ""
+                if errada:
+                    conferir("régua: lista 1 item com 'perdas' e 'cumprida'",
+                             secao.count("\n- ") == 1 and "perdas" in secao and "cumprida" in secao, secao)
+                    conferir("régua: main imprime 'contradizem os fatos: 1'",
+                             "contradizem os fatos: 1" in saida.getvalue(), saida.getvalue())
+                else:
+                    conferir("régua: diz que nenhuma contradiz",
+                             "Nenhuma afirmação sobre a régua contradiz os fatos." in secao, secao)
+                    conferir("régua: main imprime 'nenhuma contradiz'",
+                             "nenhuma contradiz os fatos" in saida.getvalue(), saida.getvalue())
+            # --sem-modelo: sem a seção
+            time.sleep(1.1)
+            antes = set(os.listdir(pasta_temp))
+            with contextlib.redirect_stdout(io.StringIO()):
+                analisar.main(["--versao", "v15-repeticao", "--base", "v15", "--sem-modelo"])
+            novos = set(os.listdir(pasta_temp)) - antes
+            conferir("régua: --sem-modelo sem a seção nova",
+                     "Verificação das afirmações sobre a régua" not in ler(os.path.join(pasta_temp, novos.pop())))
+            # chamada antiga com 4 argumentos posicionais
+            md = analisar.montar_markdown(
+                fatos, {"texto": "Acertou 44/45.", "tokens_entrada": 1, "tokens_saida": 2,
+                        "tempo_s": 1.5, "modelo": "m"}, [], "0.40.4")
+            conferir("régua: 4 argumentos posicionais sem a seção nova",
+                     "Verificação das afirmações sobre a régua" not in md
+                     and "## Verificação dos números" in md)
+        bloco("regua", t_regua)
+
         def t_determinismo():
             a, b = analisar.fatos_em_markdown(fatos), analisar.fatos_em_markdown(fatos)
             conferir("fatos_em_markdown determinístico", a == b)

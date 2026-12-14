@@ -181,6 +181,8 @@ try:
             conferir("simulado: lista o número inventado", "987" in avisos(pagina), avisos(pagina))
             conferir("simulado: 44/45 não é listado como sem lastro",
                      "44" not in avisos(pagina).replace("987", ""), avisos(pagina))
+            conferir("simulado: sem acusação sobre a régua",
+                     "Nenhuma afirmação sobre a régua" in "\n".join(x.value for x in pagina.success))
             conferir("simulado: grava 1 arquivo na pasta temporária", len(os.listdir(pasta_tmp)) == 1)
             conferir("simulado: mostra o caminho gravado",
                      any("Gravada em" in c.value for c in pagina.caption))
@@ -201,6 +203,17 @@ try:
             linhas_md = [l for m in pagina.markdown for l in m.value.split("\n")]
             conferir("títulos: página mostra ### Resumo", "### Resumo" in linhas_md)
             conferir("títulos: página não tem linha ## Resumo", "## Resumo" not in linhas_md)
+
+            # --- Frase falsa sobre a régua ---
+            redator.chamar_modelo = lambda mensagens: {
+                "texto": "A condição de perdas não foi atingida. A régua decidiu MANTER v15.",
+                "tokens_entrada": 10, "tokens_saida": 5}
+            pagina = AppTest.from_file(PAGINA, default_timeout=60)
+            pagina.run()
+            botao(pagina, "Gerar análise").click().run()
+            conferir("régua falsa: sem exceção", not pagina.exception, str(pagina.exception))
+            conferir("régua falsa: aviso cita régua e perdas",
+                     "régua" in avisos(pagina) and "perdas" in avisos(pagina), avisos(pagina))
 
             # --- Redator que levanta exceção ---
             for arquivo in os.listdir(pasta_tmp):

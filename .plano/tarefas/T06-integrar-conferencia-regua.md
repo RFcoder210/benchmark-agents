@@ -57,4 +57,7 @@
 - Não abrir o conjunto oculto; não gravar no CSV.
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+Feito: `montar_markdown(..., regua_errada=None)` com a seção "## Verificação das afirmações sobre a régua" (só com redação e regua_errada não None); `main()` calcula, passa e imprime; página Análise calcula, guarda em `analise_gerada["regua_errada"]` e mostra `st.warning`/`st.success`. Testes novos: bloco `regua` em testar_analisar (+8) e 2 verificações em testar_analise (+3 no total, 1 sucesso e 1 par régua falsa + exceção).
+Resultados: testar_analisar 43/43 (antes 35), testar_analise 43/43 (antes 40), testar_redator 94/94, testar_dashboard 43/43, todos código 0. Nenhuma contagem existente de warning/success precisou de ajuste.
+`analisar.py --versao v15-repeticao --base v15 --sem-modelo` rodou sem erro; arquivo sem a seção nova (grep = 0), apagado em seguida; `git status --short resultados/` vazio.
+Arquivos: analisar.py, app_pages/analise.py, testar_analisar.py, testar_analise.py.
