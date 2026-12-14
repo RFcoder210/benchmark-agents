@@ -38,4 +38,4 @@ Esta é a parte central do conserto 4: a função que lê o texto do modelo e ap
 - Comentários em português explicando cada bloco.
 
 ## Resultado
-(preenchido ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+CONCLUIDA em 14/12/2026. A função `afirmacoes_erradas_da_regua()` foi escrita pela sessão a pedido do usuário ("Escreva e explique") e explicada linha a linha na conversa. Conceitos: laço for, `in` com textos, lower(), any()/all(), dicionário, lista de dicionários, None como "ainda não achei". Partes prontas da T04 inalteradas. Arquivo alterado: redator.py. Verificação: testar_redator 94/94 (inclusive as 4 análises reais de 08/12: 0, 1, 0, 1), testar_analisar 35/35, testar_analise 40/40; `grep NotImplementedError redator.py` sem resultado.

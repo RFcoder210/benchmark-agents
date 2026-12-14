@@ -239,7 +239,59 @@ def afirmacoes_erradas_da_regua(texto, fatos):
     Conceitos: laço for, `in` com textos, any()/all(), dicionário, lista de
     dicionários.
     """
-    raise NotImplementedError("Tarefa T05: escreva esta função")
+    # Escrita pela sessão a pedido do usuário (14/12/2026, T05).
+
+    # --- Preparação: o que os fatos dizem ---------------------------------
+    # Sem comparação (ex.: fatos incompletos), não há régua para conferir.
+    comparacao = fatos.get("comparacao")
+    if not comparacao:
+        return []
+    condicoes = comparacao["condicoes"]          # lista de dicionários
+    aprovada = comparacao["aprovada"]             # True ou False
+    # A frase certa sobre a decisão, pronta para ir no "fato" do erro.
+    if aprovada:
+        decisao_certa = f"decisão da régua: APROVAR {fatos['versao']['rotulo']}"
+    else:
+        decisao_certa = f"decisão da régua: MANTER {fatos['base']['rotulo']}"
+
+    erradas = []
+    for trecho in frases_do_texto(texto):
+        t = trecho.lower()
+        fato = None          # fica None enquanto o trecho não contradiz nada
+
+        # --- a. O trecho julga uma condição? ------------------------------
+        julga = any(v in t for v in VERBOS_JULGAMENTO)
+        if julga and "ou não" not in t:
+            diz_cumprida = not tem_negacao(trecho)
+            if "todas as condições" in t:
+                real = all(c["cumprida"] for c in condicoes)
+                if diz_cumprida != real:
+                    if real:
+                        fato = "todas as condições foram cumpridas"
+                    else:
+                        fato = "nem todas as condições foram cumpridas"
+            else:
+                c = condicao_citada(trecho, condicoes)
+                if c is not None and diz_cumprida != c["cumprida"]:
+                    situacao = "cumprida" if c["cumprida"] else "não cumprida"
+                    fato = (f"condição '{c['nome']}': {situacao} "
+                            f"(valor {virgula(c['valor'])}, limite {virgula(c['limite'])})")
+
+        # --- b. O trecho fala da decisão? ---------------------------------
+        # Só se a parte "a" não achou erro (um trecho entra uma vez só).
+        if fato is None:
+            diz_aprovada = None                   # None = não fala da decisão
+            if "APROVAR" in trecho or "aprovad" in t:
+                diz_aprovada = "APROVAR" in trecho or not tem_negacao(trecho)
+            if "MANTER" in trecho:
+                diz_aprovada = False
+            if diz_aprovada is not None and diz_aprovada != aprovada:
+                fato = decisao_certa
+
+        # --- c. Guarda o trecho errado, com o que os fatos dizem ---------
+        if fato is not None:
+            erradas.append({"trecho": trecho, "fato": fato})
+    return erradas
 
 
 # ---------------------------------------------------------------------------
