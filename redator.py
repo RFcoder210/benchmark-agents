@@ -136,6 +136,113 @@ def numeros_sem_lastro(texto, fatos):
 
 
 # ---------------------------------------------------------------------------
+# VERIFICAÇÃO DAS AFIRMAÇÕES SOBRE A RÉGUA  >>> PARTE PARA VOCÊ ESCREVER (T05) <<<
+#
+# Ideia: conferir os números não basta. O modelo pode citar um número que
+# existe e, ainda assim, afirmar algo errado com ele (ex.: "a condição de
+# perdas não foi atingida (valor 0)", quando estava cumprida). Aqui o Python
+# compara o que o texto AFIRMA sobre as condições da régua e sobre a decisão
+# (APROVAR/MANTER) com o que os fatos dizem.
+# ---------------------------------------------------------------------------
+
+# Radicais de palavras que indicam que o trecho está julgando uma condição
+# ("cumprida", "atingida", "satisfeita"...).
+VERBOS_JULGAMENTO = ("cumprid", "atingid", "satisfeit", "atendid", "respeitad")
+
+# Palavras que ligam um trecho a uma condição da régua. A chave é a primeira
+# palavra do nome da condição ("perdas de casos estáveis ✓" -> "perdas").
+PALAVRAS_CONDICAO = {
+    "perdas": ("perda",),
+    "ganhos": ("ganho",),
+    "total": ("total",),
+    "subida": ("alvo", "subida"),
+}
+
+
+def frases_do_texto(texto):
+    """Divide o texto em trechos curtos (uma afirmação por trecho).
+
+    Divide por linha; ignora títulos (linhas que começam com #); tira
+    marcadores de lista; e, dentro da linha, corta em ".", "!" ou "?" (menos
+    entre dois algarismos, para não partir "7.08"), em ";" e nos conectivos
+    ", mas ", ", pois ", " porque " e ", enquanto ". Devolve strings sem
+    espaços nas pontas e sem vazios.
+    """
+    trechos = []
+    for linha in texto.splitlines():
+        linha = linha.strip()
+        if linha.startswith("#"):          # título: não é afirmação
+            continue
+        # Tira o marcador de lista ("- " ou "* ") do começo.
+        linha = re.sub(r"^[-*]\s+", "", linha)
+        # Troca cada separador por um marcador único e depois corta nele.
+        # (?<!\d)[.!?]|[.!?](?!\d): ponto que NÃO está entre dois algarismos.
+        linha = re.sub(r"(?<!\d)[.!?]|[.!?](?!\d)", "|", linha)
+        linha = linha.replace(";", "|")
+        for conectivo in (", mas ", ", pois ", " porque ", ", enquanto "):
+            linha = linha.replace(conectivo, "|")
+        for parte in linha.split("|"):
+            parte = parte.strip()
+            if parte:
+                trechos.append(parte)
+    return trechos
+
+
+def condicao_citada(trecho, condicoes):
+    """Devolve a condição (dicionário) que o trecho cita, ou None se nenhuma
+    ou mais de uma condição aparecer (nesse caso não dá para saber qual)."""
+    t = trecho.lower()
+    citadas = []
+    for c in condicoes:
+        chave = c["nome"].split()[0]                    # "perdas", "ganhos"...
+        palavras = PALAVRAS_CONDICAO.get(chave, ())
+        if any(p in t for p in palavras):
+            citadas.append(c)
+    return citadas[0] if len(citadas) == 1 else None
+
+
+def tem_negacao(trecho):
+    """True se o trecho nega algo: palavra inteira "não"/"nao" ou "descumprid"."""
+    t = trecho.lower()
+    return re.search(r"\b(não|nao)\b", t) is not None or "descumprid" in t
+
+
+def afirmacoes_erradas_da_regua(texto, fatos):
+    """Devolve as afirmações do texto que contradizem os fatos sobre a régua.
+
+    Contrato: lista de dicionários {"trecho": <trecho como está no texto>,
+    "fato": <o que os fatos dizem>}, na ordem do texto; lista vazia se nada
+    contradiz os fatos. Um mesmo trecho entra no máximo uma vez.
+
+    Roteiro: para cada trecho de frases_do_texto(texto), com t = trecho.lower():
+      a. CONDIÇÃO. Se algum verbo de VERBOS_JULGAMENTO está em t e "ou não"
+         NÃO está em t (frase neutra), então diz_cumprida = not tem_negacao(trecho).
+         - Se "todas as condições" está em t, o valor real é
+           all(c["cumprida"] for c in condicoes).
+         - Senão, c = condicao_citada(trecho, condicoes); se c é None, pule;
+           o valor real é c["cumprida"].
+         Se diz_cumprida difere do real, acrescente o trecho com fato =
+           "condição '<nome>': cumprida (valor V, limite L)" ou
+           "condição '<nome>': não cumprida (valor V, limite L)"
+         (para "todas as condições": "nem todas as condições foram cumpridas"
+         ou "todas as condições foram cumpridas").
+      b. DECISÃO. Se "APROVAR" está no trecho (maiúsculas) ou "aprovad" está
+         em t, a frase diz "aprovada" quando não há negação (ou quando é
+         "APROVAR"); se "MANTER" está no trecho (maiúsculas), a frase diz
+         "não aprovada". Se o que a frase diz difere de
+         fatos["comparacao"]["aprovada"], acrescente o trecho com fato =
+           "decisão da régua: APROVAR <versão>" ou
+           "decisão da régua: MANTER <base>".
+      c. Um mesmo trecho entra no máximo uma vez.
+    As condições estão em fatos["comparacao"]["condicoes"] (lista de
+    {"nome", "valor", "limite", "cumprida"}).
+    Conceitos: laço for, `in` com textos, any()/all(), dicionário, lista de
+    dicionários.
+    """
+    raise NotImplementedError("Tarefa T05: escreva esta função")
+
+
+# ---------------------------------------------------------------------------
 # Partes prontas (executor)
 # ---------------------------------------------------------------------------
 def _pct(acertos, total):

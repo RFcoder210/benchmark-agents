@@ -2,6 +2,8 @@
 # Execução:  .venv\Scripts\python testar_redator.py
 # Até a T06 (partes do usuário), as verificações de numeros_do_texto,
 # numeros_sem_lastro e PROMPT_ANALISTA devem FALHAR de propósito.
+# Até a T05 (parte do usuário), as verificações de afirmacoes_erradas_da_regua
+# devem FALHAR de propósito (a função ainda levanta NotImplementedError).
 
 import os
 import sys
@@ -199,6 +201,95 @@ bloco("titulos", t_titulos)
 
 conferir("PROMPT_ANALISTA tem pelo menos 200 caracteres",
          isinstance(redator.PROMPT_ANALISTA, str) and len(redator.PROMPT_ANALISTA) >= 200)
+
+
+# --- T04: afirmações sobre a régua ---
+def t_regua():
+    import copy
+    import glob
+    f = redator.frases_do_texto
+    conferir("frases_do_texto: 7.08 não é dividido", f("Tempo de 7.08 s. Fim.") == ["Tempo de 7.08 s", "Fim"])
+    conferir("frases_do_texto: títulos ignorados", f("## Título\n### Sub\nTexto.") == ["Texto"])
+    conferir("frases_do_texto: marcadores de lista", f("- Um item.\n* Outro item") == ["Um item", "Outro item"])
+    conferir("frases_do_texto: ', mas ' divide",
+             f("A condição de ganhos não foi cumprida, mas a de perdas foi cumprida.")
+             == ["A condição de ganhos não foi cumprida", "a de perdas foi cumprida"])
+    conferir("frases_do_texto: vazio", f("") == [])
+
+    condicoes = fatos["comparacao"]["condicoes"]
+    cc = redator.condicao_citada
+    conferir("condicao_citada: perdas", cc("a condição de perdas", condicoes)["nome"].startswith("perdas"))
+    conferir("condicao_citada: ganhos", cc("o ganho de casos", condicoes)["nome"].startswith("ganhos"))
+    conferir("condicao_citada: total", cc("o total de acertos", condicoes)["nome"].startswith("total"))
+    dirigida = copy.deepcopy(fatos)
+    dirigida["comparacao"]["condicoes"].append(
+        {"nome": "subida do caso-alvo C08 (ordens)", "valor": 0, "limite": 2, "cumprida": False})
+    conferir("condicao_citada: alvo", cc("a condição do caso-alvo", dirigida["comparacao"]["condicoes"])["nome"].startswith("subida"))
+    conferir("condicao_citada: duas condições -> None", cc("perdas e ganhos", condicoes) is None)
+    conferir("condicao_citada: nenhuma -> None", cc("nada a ver", condicoes) is None)
+    conferir("tem_negacao: 'também não foi atingida'", redator.tem_negacao("também não foi atingida") is True)
+    conferir("tem_negacao: 'anotação'", redator.tem_negacao("anotação") is False)
+    conferir("tem_negacao: 'descumprida'", redator.tem_negacao("foi descumprida") is True)
+bloco("partes prontas da régua", t_regua)
+
+
+def t_afirmacoes():
+    import copy
+    import glob
+    a = redator.afirmacoes_erradas_da_regua
+    tabela = [
+        ("A condição de perdas não foi atingida.", 1),
+        ("A condição de perdas foi cumprida.", 0),
+        ("A condição de ganhos foi cumprida.", 1),
+        ("A condição de ganhos não foi cumprida.", 0),
+        ("Todas as condições foram cumpridas.", 1),
+        ("A régua decidiu MANTER v15, com todas as condições cumpridas ou não conforme definido.", 0),
+        ("Não houve ganho de casos estáveis (valor 0).", 0),
+        ("A condição de ganhos não foi cumprida, mas a de perdas foi cumprida.", 0),
+        ("A versão foi aprovada pela régua.", 1),
+        ("A régua decidiu MANTER v15.", 0),
+        ("Por ser calibração, não se fala em aprovação.", 0),
+    ]
+    for texto, esperado in tabela:
+        r = a(texto, fatos)
+        conferir(f"afirmações: {texto[:50]!r} -> {esperado}", len(r) == esperado, r)
+    r = a("A condição de perdas não foi atingida.", fatos)
+    conferir("afirmações: trecho com 'perdas' e fato com 'cumprida (valor 0'",
+             len(r) == 1 and "perdas" in r[0]["trecho"] and "cumprida (valor 0" in r[0]["fato"], r)
+    r = a("A versão foi aprovada pela régua.", fatos)
+    conferir("afirmações: fato com 'MANTER v15'", len(r) == 1 and "MANTER v15" in r[0]["fato"], r)
+
+    aprovada = copy.deepcopy(fatos)
+    aprovada["comparacao"]["aprovada"] = True
+    for c in aprovada["comparacao"]["condicoes"]:
+        c["cumprida"] = True
+    conferir("afirmações (aprovada): MANTER -> 1", len(a("A régua decidiu MANTER v15.", aprovada)) == 1)
+    conferir("afirmações (aprovada): aprovada -> 0", len(a("A versão foi aprovada.", aprovada)) == 0)
+    conferir("afirmações (aprovada): não aprovada -> 1", len(a("A versão não foi aprovada.", aprovada)) == 1)
+
+    neutra = copy.deepcopy(fatos)
+    neutra["comparacao"]["condicoes"] = [c for c in neutra["comparacao"]["condicoes"]
+                                         if not c["nome"].startswith("ganhos")]
+    conferir("afirmações (neutra): ganhos inexistente -> 0",
+             len(a("A condição de ganhos foi cumprida.", neutra)) == 0)
+
+    dirigida = copy.deepcopy(fatos)
+    dirigida["comparacao"]["condicoes"].append(
+        {"nome": "subida do caso-alvo C08 (ordens)", "valor": 0, "limite": 2, "cumprida": False})
+    conferir("afirmações (dirigida): alvo cumprido -> 1",
+             len(a("A condição do caso-alvo foi cumprida.", dirigida)) == 1)
+
+    # Análises reais de 08/12/2026 (só o trecho do modelo)
+    esperado_real = {"174959": 0, "180114": 1, "182005": 0, "183716": 1}
+    for hora, esperado in esperado_real.items():
+        caminho = glob.glob(f"resultados/analises/analise_v15-repeticao_vs_v15_2026-12-08_{hora}.md")[0]
+        with open(caminho, encoding="utf-8") as arq:
+            md = arq.read()
+        trecho = md.split("## Análise (redigida pelo modelo)")[1].split("## Verificação dos números")[0]
+        r = a(trecho, fatos)
+        ok = len(r) == esperado and all("perdas" in x["trecho"] for x in r)
+        conferir(f"afirmações: análise real {hora} -> {esperado}", ok, r)
+bloco("afirmacoes_erradas_da_regua", t_afirmacoes)
 
 # --- Lacre ---
 with open("redator.py", encoding="utf-8") as arq:

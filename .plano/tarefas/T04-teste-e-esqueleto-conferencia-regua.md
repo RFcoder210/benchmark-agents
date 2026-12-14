@@ -77,4 +77,8 @@ A verificação atual do analista (`numeros_sem_lastro()`) confere se cada núme
 - Comparação de textos em minúsculas para palavras comuns; "APROVAR" e "MANTER" em maiúsculas (são as palavras que os fatos usam na decisão).
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+Feito: em `redator.py`, seção "VERIFICAÇÃO DAS AFIRMAÇÕES SOBRE A RÉGUA" com `VERBOS_JULGAMENTO`, `PALAVRAS_CONDICAO`, `frases_do_texto`, `condicao_citada`, `tem_negacao` (prontas) e o esqueleto `afirmacoes_erradas_da_regua` (NotImplementedError, linha 242, com contrato e roteiro). Em `testar_redator.py`: comentário do topo e dois blocos novos (partes prontas; função do usuário).
+
+Validação do roteiro (implementação provisória fora do repositório, já apagada): as 11 linhas da tabela bateram (1,0,1,0,1,0,0,0,1,0,0); cópia aprovada: MANTER->1, "aprovada"->0, "não aprovada"->1; neutra: 0; dirigida: 1. Análises reais: 174959 -> 0; 180114 -> 1 ("A condição de perdas de casos estáveis também não foi atingida (valor 0)", fato "cumprida (valor 0, limite 0)"); 182005 -> 0; 183716 -> 1 (mesmo trecho). Nenhum ajuste foi necessário.
+
+Verificação: testar_redator.py 72/73 passaram; a única falha é `afirmacoes_erradas_da_regua (exceção) -> NotImplementedError('Tarefa T05: escreva esta função')` (o bloco inteiro cai numa falha só, pois a exceção interrompe o bloco). testar_analisar 35/35; testar_analise 40/40. git status: só redator.py e testar_redator.py (além de .plano/).
