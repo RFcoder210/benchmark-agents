@@ -51,3 +51,7 @@ O texto dos fatos que `redator.fatos_em_texto()` envia ao modelo local escreve d
 
 ## Resultado
 (preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+
+Feito: `virgula()` criada em redator.py; usada em tempo médio, sem a 1ª resposta, máximo, tokens médios, subida_alvo e valor/limite das condições. Acrescentado o bloco `virgula` (12 verificações) em testar_redator.py; nenhuma verificação existente alterada.
+Lista de `numeros_permitidos` antes e depois (idêntica): [0.0, 1.0, 2.0, 3.0, 4.0, 4.8, 5.41, 6.0, 6.52, 7.08, 10.0, 11.0, 14.0, 15.0, 16.0, 18.0, 19.0, 23.0, 24.0, 27.0, 31.41, 32.64, 33.0, 44.0, 45.0, 98.0, 1824.0, 1920.0, 2026.0, 2808.0] (conferida por verificação no teste).
+Evidência: testar_redator 52/52, testar_analisar 32/32, testar_analise 38/38, todos rc=0. git status: só redator.py e testar_redator.py (além de .plano/).

@@ -163,6 +163,28 @@ def t_sem_lastro():
              redator.numeros_sem_lastro("37 ganhos e 37 perdas", fatos) == ["37"])
 bloco("numeros_sem_lastro", t_sem_lastro)
 
+# --- T02: decimais com vírgula ---
+def t_virgula():
+    import re
+    texto = redator.fatos_em_texto(fatos)
+    conferir("virgula: texto dos fatos reais tem 7,08", "7,08" in texto)
+    conferir("virgula: texto dos fatos reais não tem 7.08", "7.08" not in texto)
+    conferir("virgula: nenhum decimal com ponto sobra no texto", re.search(r"\d\.\d", texto) is None)
+    tp = redator.fatos_em_texto(pequeno)
+    conferir("virgula: pequeno tem 2,5 s", "2,5 s" in tp)
+    conferir("virgula: pequeno tem 9,0 s", "9,0 s" in tp)
+    referencia = [0.0, 1.0, 2.0, 3.0, 4.0, 4.8, 5.41, 6.0, 6.52, 7.08, 10.0, 11.0, 14.0, 15.0, 16.0,
+                  18.0, 19.0, 23.0, 24.0, 27.0, 31.41, 32.64, 33.0, 44.0, 45.0, 98.0, 1824.0,
+                  1920.0, 2026.0, 2808.0]
+    conferir("virgula: numeros_permitidos igual à referência", redator.numeros_permitidos(fatos) == referencia)
+    conferir("virgula: 7,08 e 7,1 aceitos", redator.numeros_sem_lastro("Tempo de 7,08 s e 7,1 s.", fatos) == [])
+    conferir("virgula: 7.08 com ponto ainda aceito", redator.numeros_sem_lastro("Tempo de 7.08 s.", fatos) == [])
+    conferir("virgula: 9,99 inventado apontado", redator.numeros_sem_lastro("Tempo de 9,99 s.", fatos) == ["9,99"])
+    conferir("virgula(None)", redator.virgula(None) == "não disponível")
+    conferir("virgula(7.08)", redator.virgula(7.08) == "7,08")
+    conferir("virgula(44)", redator.virgula(44) == "44")
+bloco("virgula", t_virgula)
+
 conferir("PROMPT_ANALISTA tem pelo menos 200 caracteres",
          isinstance(redator.PROMPT_ANALISTA, str) and len(redator.PROMPT_ANALISTA) >= 200)
 

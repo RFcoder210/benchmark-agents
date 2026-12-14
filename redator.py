@@ -143,6 +143,14 @@ def _pct(acertos, total):
     return f"{round(100 * acertos / total)}%" if total else "0%"
 
 
+def virgula(valor):
+    """Formata um número com vírgula decimal (padrão do projeto), para o texto
+    enviado ao modelo já sair como 7,08 em vez de 7.08. None vira 'não disponível'."""
+    if valor is None:
+        return "não disponível"
+    return str(valor).replace(".", ",")
+
+
 def _linhas_resumo(titulo, resumo):
     """Linhas de texto de uma execução (versão ou base)."""
     linhas = [
@@ -162,9 +170,9 @@ def _linhas_resumo(titulo, resumo):
     else:
         linhas.append("  erros: nenhum")
     linhas.append(
-        f"  tempo médio: {resumo['tempo_medio_s']} s; sem a 1ª resposta: "
-        f"{resumo['tempo_medio_sem_primeira_s']} s; máximo: {resumo['tempo_max_s']} s; "
-        f"tokens médios por mensagem: {resumo['tokens_medios']}")
+        f"  tempo médio: {virgula(resumo['tempo_medio_s'])} s; sem a 1ª resposta: "
+        f"{virgula(resumo['tempo_medio_sem_primeira_s'])} s; máximo: {virgula(resumo['tempo_max_s'])} s; "
+        f"tokens médios por mensagem: {virgula(resumo['tokens_medios'])}")
     return linhas
 
 
@@ -202,10 +210,10 @@ def fatos_em_texto(fatos):
 
     linhas.append(f"Régua usada: {comp['regua']}")
     if comp["alvo"] is not None:
-        linhas.append(f"  caso-alvo: {comp['alvo']}; subida do alvo: {comp['subida_alvo']} ordens")
+        linhas.append(f"  caso-alvo: {comp['alvo']}; subida do alvo: {virgula(comp['subida_alvo'])} ordens")
     for c in comp["condicoes"]:
         situacao = "cumprida" if c["cumprida"] else "não cumprida"
-        linhas.append(f"  condição '{c['nome']}': valor {c['valor']}, limite {c['limite']}, {situacao}")
+        linhas.append(f"  condição '{c['nome']}': valor {virgula(c['valor'])}, limite {virgula(c['limite'])}, {situacao}")
     if comp["aprovada"]:
         linhas.append(f"Decisão da régua: APROVAR {versao['rotulo']}")
     else:
