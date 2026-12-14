@@ -47,4 +47,13 @@ Os quatro consertos estão prontos e testados sem modelo (T01 a T06). Falta ver 
 - Nada é assumido pelo usuário: ligar o Ollama, a nota e qualquer mudança de prompt são decisões dele.
 
 ## Resultado
-(preenchido ao terminar: o que foi feito, arquivos gerados, tabela das gerações, nota do usuário)
+Concluída em 14/12/2026 (Dia 22). O Ollama 0.40.4 foi ligado pela sessão, a pedido do usuário, na aba de terminal "Ollama 0.40.4" (`curl` → `{"version":"0.40.4"}`). Nenhum benchmark estava rodando. `resultados/resultados.csv` foi modificado pela última vez em 27/11/2026 18:24, antes e depois da geração, e `git diff --stat` saiu vazio.
+
+| Geração | Arquivo | Prompt | Números (citados / sem lastro) | Régua acusada | Avaliação | Nota |
+|---|---|---|---|---|---|---|
+| 1 | `analise_v15-repeticao_vs_v15_2026-12-14_124034.md` | igual ao de 08/12/2026 (só consertos em Python) | 12 / 0 | 1 (alarme falso) | texto correto; títulos em `###`; decimais com vírgula; "14 estáveis, 1 sensível (C08)" | **5** |
+
+- **Dados da geração:** 1349 tokens de entrada, 373 de saída e 37,9 s de chamada.
+- **Conferência com `comparar_versoes.py v15 v15-repeticao`:** 44/45 nas duas, 0 ganhos e 0 perdas, decisão MANTER v15, C08 sensível. Os números batem com a seção de fatos.
+- **Alarme falso da régua:** a frase "A régua decidiu MANTER v15, com todas as condições cumpridas exceto a de ganhos de casos estáveis" está correta. `afirmacoes_erradas_da_regua()` viu "todas as condições" e "cumprid" sem negação e não tratou o "exceto". Por isso a acusou com o fato "nem todas as condições foram cumpridas". O conserto proposto é em Python: com "exceto", "menos", "salvo" ou "com exceção", conferir se a condição citada depois é a única não cumprida, com um teste que use esta frase real. Fica aguardando a decisão do usuário (registrado em PENDENCIAS.md).
+- **Passo 7 (mudança no prompt):** não houve; o prompt não mudou.
