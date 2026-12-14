@@ -158,6 +158,12 @@ PALAVRAS_CONDICAO = {
     "subida": ("alvo", "subida"),
 }
 
+# Palavras de exceção, como em "todas as condições cumpridas EXCETO a de
+# ganhos" (14/12/2026, conserto do alarme falso da T07). "menos" só vale
+# sozinho: "pelo menos" e "ao menos" não são exceção.
+EXCECAO = re.compile(
+    r"\bexceto\b|\bsalvo\b|\bcom exceção\b|\bà exceção\b|(?<!pelo )(?<!ao )\bmenos\b")
+
 
 def frases_do_texto(texto):
     """Divide o texto em trechos curtos (uma afirmação por trecho).
@@ -199,6 +205,15 @@ def condicao_citada(trecho, condicoes):
         if any(p in t for p in palavras):
             citadas.append(c)
     return citadas[0] if len(citadas) == 1 else None
+
+
+def situacao_das_condicoes(condicoes):
+    """Texto curto com as condições cumpridas e as não cumpridas, usado como
+    "fato" quando uma frase com exceção erra ("cumpridas: ...; não cumpridas: ...")."""
+    sim = [c["nome"] for c in condicoes if c["cumprida"]]
+    nao = [c["nome"] for c in condicoes if not c["cumprida"]]
+    return (f"cumpridas: {', '.join(sim) or 'nenhuma'}; "
+            f"não cumpridas: {', '.join(nao) or 'nenhuma'}")
 
 
 def tem_negacao(trecho):
@@ -263,7 +278,20 @@ def afirmacoes_erradas_da_regua(texto, fatos):
         julga = any(v in t for v in VERBOS_JULGAMENTO)
         if julga and "ou não" not in t:
             diz_cumprida = not tem_negacao(trecho)
-            if "todas as condições" in t:
+            excecao = EXCECAO.search(t)
+            if "todas as condições" in t and excecao:
+                # "Todas cumpridas, exceto X": a frase diz que X teve o
+                # resultado oposto ao das outras. Lemos o julgamento só na
+                # parte ANTES da exceção e a condição X só na parte DEPOIS.
+                antes, depois = trecho[:excecao.start()], trecho[excecao.end():]
+                diz_cumprida = not tem_negacao(antes)
+                x = condicao_citada(depois, condicoes)
+                if x is not None:      # sem saber qual é X, não acusamos
+                    certo = all(c["cumprida"] == (diz_cumprida if c is not x else not diz_cumprida)
+                                for c in condicoes)
+                    if not certo:
+                        fato = situacao_das_condicoes(condicoes)
+            elif "todas as condições" in t:
                 real = all(c["cumprida"] for c in condicoes)
                 if diz_cumprida != real:
                     if real:

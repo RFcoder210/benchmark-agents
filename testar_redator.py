@@ -279,7 +279,29 @@ def t_afirmacoes():
     conferir("afirmações (dirigida): alvo cumprido -> 1",
              len(a("A condição do caso-alvo foi cumprida.", dirigida)) == 1)
 
-    # Análises reais de 08/12/2026 (só o trecho do modelo)
+    # Frases com exceção (14/12/2026: alarme falso da T07). Na régua dos fatos,
+    # perdas e total foram cumpridas; só ganhos não foi.
+    excecoes = [
+        ("A régua decidiu MANTER v15, com todas as condições cumpridas exceto a de ganhos de casos estáveis.", 0),
+        ("Todas as condições foram cumpridas, salvo a de ganhos.", 0),
+        ("Todas as condições foram cumpridas, com exceção da de ganhos.", 0),
+        ("Todas as condições foram cumpridas, menos a de ganhos.", 0),
+        ("Todas as condições foram cumpridas, exceto a de perdas.", 1),
+        ("Todas as condições foram cumpridas, exceto a de ganhos, que não foi atingida.", 0),
+        ("Todas as condições foram cumpridas, exceto uma.", 0),
+    ]
+    for texto, esperado in excecoes:
+        r = a(texto, fatos)
+        conferir(f"exceção: {texto[:55]!r} -> {esperado}", len(r) == esperado, r)
+    r = a("Todas as condições foram cumpridas, exceto a de perdas.", fatos)
+    conferir("exceção: fato lista as não cumpridas",
+             len(r) == 1 and "não cumpridas: ganhos" in r[0]["fato"], r)
+    conferir("exceção (aprovada): 'exceto a de ganhos' -> 1",
+             len(a("Todas as condições foram cumpridas, exceto a de ganhos.", aprovada)) == 1)
+    conferir("'pelo menos' não é exceção: 'todas cumpridas' segue acusada",
+             len(a("Todas as condições foram cumpridas, com pelo menos 2 ganhos.", fatos)) == 1)
+
+    # Análises reais de 08/12/2026 e 14/12/2026 (só o trecho do modelo)
     esperado_real = {"174959": 0, "180114": 1, "182005": 0, "183716": 1}
     for hora, esperado in esperado_real.items():
         caminho = glob.glob(f"resultados/analises/analise_v15-repeticao_vs_v15_2026-12-08_{hora}.md")[0]
@@ -289,6 +311,12 @@ def t_afirmacoes():
         r = a(trecho, fatos)
         ok = len(r) == esperado and all("perdas" in x["trecho"] for x in r)
         conferir(f"afirmações: análise real {hora} -> {esperado}", ok, r)
+    caminho = "resultados/analises/analise_v15-repeticao_vs_v15_2026-12-14_124034.md"
+    with open(caminho, encoding="utf-8") as arq:
+        md = arq.read()
+    trecho = md.split("## Análise (redigida pelo modelo)")[1].split("## Verificação dos números")[0]
+    r = a(trecho, fatos)
+    conferir("afirmações: análise real de 14/12 (frase com 'exceto') -> 0", r == [], r)
 bloco("afirmacoes_erradas_da_regua", t_afirmacoes)
 
 # --- Lacre ---
