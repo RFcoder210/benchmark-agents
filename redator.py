@@ -168,6 +168,25 @@ def _linhas_resumo(titulo, resumo):
     return linhas
 
 
+def situacao_dos_casos(casos, chave):
+    """Resume quantos casos estão em cada situação (estável ✓, estável ✗,
+    sensível) e lista os sensíveis. 'chave' é "situacao_nova" ou "situacao_base"."""
+    # Dicionário de contagem: cada situação começa em zero, para aparecer sempre.
+    contagem = {"estável ✓": 0, "estável ✗": 0, "sensível": 0}
+    sensiveis = []
+    for c in casos:
+        situacao = c[chave]
+        contagem[situacao] += 1  # soma 1 na situação deste caso
+        if situacao == "sensível":
+            sensiveis.append(c["caso"])
+    texto = (f"estável ✓ {contagem['estável ✓']}, estável ✗ {contagem['estável ✗']}, "
+             f"sensível {contagem['sensível']}")
+    if sensiveis:
+        # sorted() devolve a lista em ordem alfabética, sem alterar a original
+        texto += f" ({', '.join(sorted(sensiveis))})"
+    return texto
+
+
 def fatos_em_texto(fatos):
     """Transforma o dicionário de fatos num texto em português, compacto e
     determinístico (mesma entrada, mesmo texto). Nunca devolve o JSON inteiro:
@@ -204,6 +223,8 @@ def fatos_em_texto(fatos):
     else:
         linhas.append("Casos que mudaram (base -> versão): nenhum")
     linhas.append(f"Casos que não mudaram: {len(comp['casos']) - len(mudaram)}")
+    linhas.append(f"Situação dos casos na versão: {situacao_dos_casos(comp['casos'], 'situacao_nova')}")
+    linhas.append(f"Situação dos casos na base: {situacao_dos_casos(comp['casos'], 'situacao_base')}")
 
     linhas.append("Travas em Python acionadas:")
     for nome in ("versao", "base"):

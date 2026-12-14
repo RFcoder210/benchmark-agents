@@ -78,6 +78,27 @@ try:
         conferir("fatos_em_texto: ganhos do pequeno", "C01" in tp and "sensível" in tp)
     bloco("fatos_em_texto", t_fatos_em_texto)
 
+    def t_situacao_dos_casos():
+        t = redator.fatos_em_texto(fatos)
+        frase = "estável ✓ 14, estável ✗ 0, sensível 1 (C08)"
+        conferir("situação: versão real", f"Situação dos casos na versão: {frase}" in t)
+        conferir("situação: base real", f"Situação dos casos na base: {frase}" in t)
+        tp = redator.fatos_em_texto(pequeno)
+        conferir("situação: pequeno, versão",
+                 "Situação dos casos na versão: estável ✓ 1, estável ✗ 0, sensível 0\n" in tp)
+        conferir("situação: pequeno, base",
+                 "Situação dos casos na base: estável ✓ 0, estável ✗ 0, sensível 1 (C01)" in tp)
+        sintetica = [{"caso": "C09", "situacao_nova": "sensível"},
+                     {"caso": "C02", "situacao_nova": "estável ✗"},
+                     {"caso": "C05", "situacao_nova": "sensível"},
+                     {"caso": "C03", "situacao_nova": "estável ✓"}]
+        conferir("situação: sensíveis em ordem alfabética",
+                 redator.situacao_dos_casos(sintetica, "situacao_nova")
+                 == "estável ✓ 1, estável ✗ 1, sensível 2 (C05, C09)")
+        conferir("situação: números novos têm lastro",
+                 redator.numeros_sem_lastro("Há 14 casos estáveis ✓ e 1 sensível.", fatos) == [])
+    bloco("situação dos casos", t_situacao_dos_casos)
+
     def t_permitidos():
         p = redator.numeros_permitidos(fatos)
         conferir("numeros_permitidos: 44 e 45", 44 in p and 45 in p)
