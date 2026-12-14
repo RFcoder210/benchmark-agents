@@ -2,86 +2,95 @@
 
 > Preencha os campos marcados com **(obrigatório)** antes de executar `/orquestrar`.
 > Escreva como se estivesse explicando a um colega que nunca viu o projeto.
-> Preenchido em 05/12/2026 com as respostas do usuário (objetivo, arquitetura,
-> modelo, saída e prazo). O objetivo anterior (app pessoal, T01–T13) foi concluído
-> em 27/11/2026 e está arquivado em `.plano/historico/2026-11-app-pessoal/`.
+> Preenchido em 14/12/2026: o usuário escolheu os "consertos do analista" como
+> próximo objetivo. Prazo e disponibilidade repetem os do objetivo anterior
+> (a confirmar pelo usuário junto com o plano). O objetivo anterior (agente
+> analista do eval, T01–T14) foi concluído em 08/12/2026 e está arquivado em
+> `.plano/historico/2026-12-analista/`.
 
 ## Objetivo final (obrigatório)
-Criar o **agente analista do eval**: um programa que lê os dados produzidos pelo
-benchmark (`resultados/resultados.csv` e `resultados/brutos_*.json`) e escreve,
-em português, a análise crítica de uma execução comparada a uma versão de base
-(por exemplo, `v15-repeticao` contra `v15`), no lugar da análise que hoje é feita
-item a item na sessão do Claude.
+Corrigir os quatro pontos fracos do **agente analista do eval** que a primeira
+análise real (T10/T14, 08/12/2026) revelou, mantendo o princípio **"Python
+calcula, o modelo redige"**. Lição de 08/12: num modelo de 4B, mexer numa regra
+do prompt desfaz outra; por isso, o conserto robusto é em Python, e mudanças no
+`PROMPT_ANALISTA` só entram se forem indispensáveis, uma por geração e medidas.
 
-Arquitetura decidida pelo usuário em 05/12/2026: **Python calcula, o modelo
-redige**. Todos os números (acertos por ação, ganhos e perdas por caso, decisão
-da régua, tipos de erro, tempo e tokens) saem de código determinístico e
-testável, reaproveitando `comparar_versoes.py`; o modelo de linguagem só
-transforma esses fatos em texto. Modelo: `qwen3:4b-instruct` no Ollama local
-(gratuito), de preferência o 0.40.4 fixado na porta 11500, que o lançador já liga.
-Saída: um script que grava a análise em Markdown e uma página "Análise" no painel.
+Os quatro pontos, anotados em 08/12/2026:
+1. **Casos sensíveis:** `fatos_em_texto()` (em `redator.py`) não lista os casos
+   sensíveis (os que mudam conforme a ordem dos exemplos), e o modelo fica sem
+   esse fato para redigir.
+2. **Títulos:** o modelo escreve títulos `##`, que competem com os títulos do
+   arquivo de análise; `analisar.py` deve rebaixá-los para `###`.
+3. **Decimais:** os números com casas decimais chegam ao modelo com ponto; o
+   Python deve enviá-los já com vírgula (padrão brasileiro do projeto), sem
+   quebrar `numeros_sem_lastro()`.
+4. **Afirmações, não só números:** a verificação confere se o número citado
+   existe nos fatos, mas não o que se afirma com ele. No texto aprovado, uma
+   frase disse "condição de perdas não atingida" quando estava cumprida, e uma
+   geração disse "15 casos estáveis" e passou. Pelo menos as afirmações sobre a
+   régua (cada condição cumprida ou não e a decisão final) devem ficar corretas
+   por construção ou ser conferidas em Python.
 
 ## Critérios de conclusão (obrigatório)
-- Um módulo de **fatos** calcula, sem modelo, a partir do CSV e dos brutos: o
-  resumo de uma execução, a comparação com a base pela régua de
-  `comparar_versoes.py` (casos ganhos, perdidos e estáveis), os erros por tipo
-  (formato, ação, campos) e o tempo e os tokens; com testes sem modelo.
-- O analista **nunca** lê o conjunto oculto: ignora rótulos com final `-oculto`,
-  os brutos dessas execuções e `casos/casos_ocultos.json`; isso é testado.
-- Um **redator** envia os fatos ao modelo local com um prompt próprio e recebe o
-  texto da análise. Uma verificação em Python confere que todo número citado no
-  texto existe nos fatos (o próprio analista é avaliado, não só confiado).
-- Um script (por exemplo, `analisar.py --versao v15-repeticao --base v15`) grava
-  a análise em Markdown (fatos + texto) numa pasta de análises; sem `--base`,
-  usa a base oficial (v15).
-- Uma página "Análise" no painel escolhe a execução e a base, gera a análise e a
-  mostra; testada com AppTest **sem o modelo** (redator trocado por um falso).
-- Uma análise real de `v15-repeticao` contra `v15` foi gerada com o modelo e
-  avaliada pelo usuário (os números conferem com `comparar_versoes.py`).
-- `testar_dashboard.py`, `testar_executar.py` e os demais testes sem modelo
-  continuam passando.
-- README e CLAUDE.md atualizados com o uso do analista.
+- `fatos_em_texto()` lista os casos sensíveis da execução; testado sem modelo.
+- `analisar.py` (e a página "Análise", se ela mostra o mesmo texto) rebaixa os
+  títulos `##` do modelo para `###`; testado sem modelo.
+- Os decimais chegam ao modelo com vírgula; `numeros_sem_lastro()` continua
+  aceitando o número citado com vírgula e apontando número inventado; testado.
+- As afirmações sobre as condições da régua e a decisão (MANTER/APROVAR) no
+  arquivo de análise saem corretas por construção ou são conferidas em Python;
+  um texto falso como "condição de perdas não atingida" com 0 perdas é
+  detectado ou não pode ocorrer; testado sem modelo.
+- Uma nova análise real de `v15-repeticao` contra `v15` foi gerada com o modelo
+  (Ollama 0.40.4) e avaliada pelo usuário, com os números conferidos contra
+  `comparar_versoes.py`.
+- Todos os testes sem modelo continuam passando (`testar_fatos.py`,
+  `testar_redator.py`, `testar_analisar.py`, `testar_analise.py`,
+  `testar_dashboard.py`, `testar_executar.py` e os demais).
+- README e CLAUDE.md atualizados, se o uso ou os limites do analista mudarem.
 
 ## Prazo final (obrigatório)
 - Prazo final: sem prazo fixo.
-- Entregas intermediárias (sem datas): 1. módulo de fatos com testes;
-  2. redator com a verificação de números; 3. script que grava a análise;
-  4. página "Análise" no painel; 5. análise real avaliada e documentação.
+- Entregas intermediárias (sem datas): 1. consertos 1 a 3 (casos sensíveis,
+  títulos, decimais); 2. conserto 4 (afirmações sobre a régua); 3. análise real
+  avaliada e documentação.
 
 ## Disponibilidade (obrigatório)
 - Dias da semana em que vou trabalhar no projeto: sem dias fixos (sessões soltas,
   uma por dia de trabalho, conforme a rotina do CLAUDE.md).
 - Horas por dia, em média: 2
 - Commits: aprovação permanente do usuário (20/11): "sempre commite tudo quando
-  for coerente" (tarefa, fase, planejamento em `.plano/`), para aproveitar o
-  aprendizado como portfólio. Trabalho direto na `main`; todo commit é seguido de
-  `git push` (CLAUDE.md, seção 3). Nunca `push --force` sem pedido explícito.
+  for coerente" (tarefa, fase, planejamento em `.plano/`). Trabalho direto na
+  `main`; todo commit é seguido de `git push` (CLAUDE.md, seção 3). Nunca
+  `push --force` sem pedido explícito.
 - Plano do Claude: Pro
 
 ## Situação atual
-Benchmark v1 concluído: base v15 com 44/45 nos casos de ajuste e 15/15 no
-conjunto oculto (28/10). App pessoal concluído em 27/11: `app.py` com as páginas
-"Visão geral" (`dashboard.py`) e "Executar" (`app_pages/executar.py`, regras e
-processo em `execucao.py`), lançador `abrir_benchmark.bat`, opção `--rotulo` no
-`benchmark.py`. Primeira execução real pelo botão: `v15-repeticao`, 44/45,
-idêntica à v15. `comparar_versoes.py` já compara duas versões caso a caso (0 a 3
-ordens) e aplica as réguas (padrão, `--neutra`, `--alvo`). Hoje a análise crítica
-dos resultados é feita pelo Claude na sessão; não existe código que a escreva.
+Agente analista do eval concluído em 08/12/2026: `fatos.py` (fatos sem modelo),
+`redator.py` (`fatos_em_texto()`, `PROMPT_ANALISTA` sem algarismos,
+`numeros_sem_lastro()`), `analisar.py` (grava Markdown em `resultados/analises/`)
+e a página "Análise" do painel. Testes sem modelo: `testar_fatos.py` (67),
+`testar_redator.py` (34), `testar_analisar.py` (32), `testar_analise.py` (38).
+Primeira análise real (`v15-repeticao` × `v15`) com nota 5 do usuário, mas com
+os quatro pontos fracos descritos acima. Temperatura 0 no redator torna o texto
+reprodutível. Base oficial do agente de gastos: v15 (44/45).
 
 ## Restrições
 - Somente ferramentas gratuitas; tudo feito em casa, sozinho.
 - Nenhuma chamada de API paga sem estimativa de custo e confirmação.
 - O benchmark nunca grava no Notion nem envia mensagens pelo Telegram.
-- O conjunto oculto não é aberto, lido nem exposto pelo analista ou pelo app.
+- O conjunto oculto não é aberto, lido nem exposto pelo analista ou pelo app;
+  o lacre atual (rótulos `-oculto` descartados, `montar_fatos` recusando-os) e os
+  testes dele não podem ser enfraquecidos.
 - O analista **só lê** o CSV e os brutos: nunca grava em `resultados/resultados.csv`.
-- O agente de gastos (`agente.py`) não muda neste objetivo (a v15 segue como base).
-- O modelo roda no Ollama local; chamadas ao modelo nos testes só com o redator
-  trocado por um falso (como em `testar_executar.py`).
+- O agente de gastos (`agente.py`) não muda neste objetivo.
+- O modelo roda no Ollama local 0.40.4; nos testes, o redator é sempre falso.
+- Não gerar análises com uma execução do benchmark em andamento.
 - Painel sem CSS próprio: só as opções do tema "Grafite".
-- Etapas pequenas; as partes centrais (por exemplo, as funções de fatos e o
-  prompt do redator) ficam para o usuário escrever, com orientação.
-- Passos que dependem do usuário (ligar o Ollama, gerar a análise real, avaliá-la,
-  aprovar commit) constam como AGUARDA USUÁRIO, nunca são assumidos.
+- Etapas pequenas; as partes centrais ficam para o usuário escrever ou, se ele
+  pedir, são escritas pela sessão e explicadas linha a linha.
+- Passos que dependem do usuário (ligar o Ollama, gerar e avaliar a análise
+  real, aprovar commit) constam como AGUARDA USUÁRIO, nunca são assumidos.
 
 ## Recursos disponíveis
 Windows 11; Python 3.14 (`py`) e ambiente virtual `.venv` (Streamlit, Altair,

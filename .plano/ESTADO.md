@@ -1,53 +1,40 @@
-# Estado do projeto — 2026-12-05
+# Estado — Consertos do agente analista do eval
 
-Diagnóstico feito pelo `analise-projeto` a partir de `.plano/OBJETIVO.md` (objetivo novo: **agente analista do eval**). O plano anterior (app pessoal, T01–T13, concluído em 27/11) está arquivado em `.plano/historico/2026-11-app-pessoal/`; a numeração recomeça em T01.
+Diagnóstico feito em 14/12/2026, a partir de `.plano/OBJETIVO.md`, do código atual e do plano anterior (arquivado em `.plano/historico/2026-12-analista/`; os Resultados da T10 e da T14 de lá descrevem os quatro pontos fracos).
 
 ## O que já existe e funciona
-- **Dados do benchmark** (só leitura para o analista):
-  - `resultados/resultados.csv`: `;`, vírgula decimal, BOM (`utf-8-sig`). Colunas: `data` (início da execução, `AAAA-MM-DD HH:MM`), `versao_agente` (rótulo), `id_caso`, `categoria` (ação esperada: registrar/perguntar/ignorar), `dificuldade`, `execucao_n`, `ordem`, `acertou` (0/1), `campos_errados`, `tipo_erro` (formato/acao/campos ou vazio), `tempo_s`, `tokens`, `custo`, `n_passos`, `observacao`.
-  - Execuções no protocolo de 3 linhas por caso: v1 a v15 (v1–v3 de 14/10 em 3× ordem "original"; v4 tem duas execuções em 16/10), `v15-repeticao` (27/11, 44/45, idêntica à v15), lotes de calibração com hífen (`v2-loteA`, `v3-candidato`...). Fora do protocolo: `v2-t0.7` (150 linhas, 10 por caso) e as ordens `ordemB/C/D`.
-  - **Linhas ocultas no CSV**: `v15-oculto` (15 linhas, 28/10). O CSV em si pode ser lido; essas linhas não.
-  - `resultados/brutos_<rótulo>_<AAAA-MM-DD_HHMM>.json`: lista de registros `{id_caso, dificuldade, execucao_n, ordem, esperado, resposta}`; `resposta` traz `acao`, `argumentos`, `tempo_s`, `tokens_entrada`, `tokens_saida` e os sinais das travas (`chamada_recuperada`, `valor_travado`, `pagamento_retirado`, `pagamento_travado`, `categoria_travada`, `categoria_divergente`, `dica_categoria`; brutos antigos não têm todos). O carimbo do arquivo é o **fim** da execução, a `data` do CSV é o **início** (v15: CSV 19:16, brutos 19:20; `v15-repeticao`: 18:19 e 18:24). Existe `brutos_v15-oculto_*.json`, que nunca pode ser aberto.
-- **`comparar_versoes.py`**: `acertos_por_caso(versao)` (lê o CSV, filtra `ordem in NOMES_ORDENS`, fica com a maior `data`; **chama `sys.exit` se não achar** e **não filtra `-oculto`**), `situacao()`, `contar_mudancas()`, `versao_aprovada(acertos_base, acertos_nova, neutra, alvo)` e as constantes `MINIMO_GANHOS`, `MAXIMO_PERDAS`, `MINIMO_SUBIDA_ALVO`. Saída conferida hoje: `v15 v15-repeticao` → 44/45 e 44/45, 0 ganhos, 0 perdas, "MANTER v15".
-- **Peças a imitar**: `execucao.py` (módulo sem tela, testável), `app.py` (`st.navigation` com "Visão geral" e "Executar"), `app_pages/executar.py` (conferência do Ollama por `ambiente.versao_ollama()`, `st.cache_resource`, `st.fragment`), `testar_executar.py` (AppTest com funções trocadas temporariamente: `ambiente.versao_ollama` e `execucao.montar_comando`).
-- **Modelo**: `agente.MODELO = "qwen3:4b-instruct"`; `agente.py` chama `ollama.chat(model=..., messages=..., options={"temperature": ...})` e lê `resposta.message.content`. `ambiente.py` precisa ser importado **antes** de `import ollama` (fixa `OLLAMA_HOST=127.0.0.1:11500`).
-- **Testes sem modelo** (rodados em 2026-12-05, todos passando): `testar_comparar.py` (14/14 e 6/6), `testar_regua.py` (11/11), `testar_trava_pagamento.py` ("Tudo certo."), `testar_rotulo.py` (25/25), `testar_execucao.py` (15/15), `testar_processo.py` (13/13), `testar_executar.py` (36/36 com o Ollama desligado; 39/39 ligado), `testar_dashboard.py` (43/43). `testar_mutacao.py` não foi rodado hoje (referência: "Sobreviveram aos testes: 1/13" e "Sobreviveram: 0/10").
-- **Ambiente**: `.venv` com streamlit 1.66.0, altair 6.3.0, pandas 3.0.6 e o cliente `ollama`; nenhuma biblioteca nova é necessária. Ollama 0.40.4 portátil desligado no momento do diagnóstico.
-- **Hooks**: `proteger-oculto.py` bloqueia ferramentas que abram `casos_ocultos*` ou `brutos_*-oculto*.json`; `testar-ao-editar.py` mapeia arquivo editado → testes (ainda não conhece os módulos do analista; um teste inexistente no mapa seria reportado como falha).
-- **Git**: `main`, com o arquivamento do plano anterior em stage e `.plano/DIARIO.md` alterado (ainda sem commit).
+- **Analista completo desde 08/12/2026**: `fatos.py` (fatos sem modelo, lacre do oculto), `redator.py` (`fatos_em_texto()`, `PROMPT_ANALISTA`, `numeros_do_texto()`, `numeros_sem_lastro()`, `numeros_permitidos()`, `chamar_modelo()`, `redigir()`), `analisar.py` (linha de comando; `montar_markdown()` e `gravar_analise()`) e a página `app_pages/analise.py` (gera com o modelo, verifica os números, grava).
+- **Testes sem modelo passando hoje (14/12/2026, conferido)**: `testar_fatos.py` 67/67, `testar_redator.py` 34/34, `testar_analisar.py` 32/32, `testar_analise.py` 38/38. O hook `testar-ao-editar.py` já liga `redator.py` -> `testar_redator/analisar/analise` e `analisar.py` -> `testar_analisar/analise`; como nenhum arquivo de teste novo será criado, o hook não precisa mudar.
+- **Quatro análises reais de 08/12/2026** em `resultados/analises/` (`..._174959`, `..._180114`, `..._182005`, `..._183716`), com o texto do modelo. Servem de dados de teste reais para a conferência da régua: a 2ª e a 4ª (idênticas) contêm a frase falsa "A condição de perdas de casos estáveis também não foi atingida (valor 0)".
+- Ambiente pronto (Python 3.14, `.venv`, Ollama 0.40.4 portátil com `qwen3:4b-instruct`). Nada a instalar.
 
-## O que falta (o objetivo)
-1. Módulo de **fatos** (`fatos.py`), sem modelo, com testes, que nunca lê dados ocultos.
-2. **Redator** (`redator.py`) com prompt próprio e verificação de números em Python.
-3. Script `analisar.py` que grava a análise em Markdown (`resultados/analises/`).
-4. Página "Análise" no painel, testada com AppTest e redator falso.
-5. Análise real `v15-repeticao` × `v15` avaliada pelo usuário; README, CLAUDE.md e hook atualizados.
+## O que falta (os quatro pontos do objetivo)
+1. **Casos sensíveis**: `fatos_em_texto()` só diz "Casos que não mudaram: 15"; não diz quais casos são estáveis ✓, estáveis ✗ ou sensíveis. Os dados já estão em `fatos["comparacao"]["casos"]` (`situacao_base`, `situacao_nova`); a mudança é só em `redator.py`.
+2. **Títulos**: o modelo devolve `## Resumo` etc., que ficam no mesmo nível de `## Análise (redigida pelo modelo)` no arquivo, e a página mostra o texto cru com `st.markdown`. Decisão de desenho: rebaixar dentro de `redator.redigir()`, que é usado tanto por `analisar.py` quanto pela página; assim as duas saídas ficam corretas com uma só mudança.
+3. **Decimais**: `_linhas_resumo()` em `redator.py` escreve `tempo_medio_s` etc. com ponto (e `None` vira "None"). `numeros_permitidos()` já aceita vírgula (troca por ponto), então a verificação continua valendo; falta formatar e provar por teste.
+4. **Afirmações sobre a régua**: `numeros_sem_lastro()` só confere números. Decisão de desenho (justificada no PLANO.md): **conferência em Python**, sem mexer no prompt — uma função nova em `redator.py` divide o texto em trechos, reconhece os que julgam uma condição ("cumprida", "atingida"...) ou a decisão ("APROVAR", "MANTER", "aprovada") e compara com `fatos["comparacao"]`. O resultado aparece numa seção nova do arquivo e na página, informando (não bloqueando), como a verificação dos números.
+5. Nova análise real com o modelo, avaliada pelo usuário; documentação.
 
-## Riscos identificados
-- **Vazamento do oculto**: o CSV contém linhas `v15-oculto` e há um brutos oculto. O filtro tem de agir **na leitura** (linhas `-oculto` descartadas antes de qualquer cálculo) e na busca de brutos; testes com arquivos falsos e com um "espião" de `open()` provam isso. Nenhum teste ou comando pode citar um nome de arquivo oculto real (o hook bloqueia).
-- **`comparar_versoes.acertos_por_caso()` não serve dentro do painel** (`sys.exit`) nem filtra o oculto: o módulo de fatos recalcula os acertos a partir das linhas já filtradas e o teste confere que o resultado é igual ao de `comparar_versoes` nas versões comuns. As regras (`contar_mudancas`, `versao_aprovada`, `situacao`) são reaproveitadas, nunca reescritas.
-- **Modelo de 4B inventando números ou escrevendo mal**: mitigado pela verificação em Python (informa, não bloqueia) e pela avaliação do usuário (T10). Ajustes no prompt seguem "uma mudança por vez".
-- **Contexto do modelo**: os fatos enviados precisam ser compactos (texto, não o JSON inteiro); os tokens de entrada ficam registrados em cada análise para detectar corte.
-- **Testes chamando o modelo por engano**: todo teste troca `ollama.chat` por uma função que falha e usa redator falso.
-- **Gerar análise durante uma execução do benchmark** distorce o `tempo_s` medido (o mesmo modelo e a mesma GPU): a página avisa; o usuário não gera análises com uma execução em andamento.
-- **Valores-padrão de parâmetros fixados na definição** (`pasta=PASTA_ANALISES`) impedem os testes de trocar a pasta: usar `pasta=None` e resolver dentro da função.
-- **Ritmo de aprendizado**: as partes centrais (resumo e comparação nos fatos; prompt e verificação de números no redator) ficam para o usuário, com testes prontos antes.
+## Riscos
+- **Gangorra no prompt** (lição de 08/12/2026): nenhuma tarefa de código altera o `PROMPT_ANALISTA`. Mudanças no prompt só na T07, uma por geração, medidas e decididas pelo usuário.
+- **Vírgula decimal confundindo a extração de números**: um número seguido de vírgula sem espaço ("44,45") seria lido como decimal. `fatos_em_texto()` sempre separa listas com ", " (vírgula e espaço); a T02 testa que o conjunto de números permitidos não muda.
+- **Conferência da régua por palavras é heurística**: pode deixar passar frases ambíguas (duas condições no mesmo trecho, ironias, sinônimos fora da lista). O critério pede só que a frase falsa conhecida seja detectada e que as frases corretas das análises reais não sejam acusadas; os limites ficam documentados (T09).
+- **Testes que falham de propósito** entre a T04 e a T05 (esqueleto antes da parte do usuário): o hook mostrará FALHA nessas verificações; é esperado e está escrito nas tarefas.
+- **Testes do painel contando avisos**: a T06 acrescenta `st.success`/`st.warning` na página; verificações existentes não podem ser enfraquecidas.
+- **Análise real com o benchmark rodando** distorce o tempo medido: a T07 confere que nenhuma execução está em andamento.
+- **Conjunto oculto**: nenhuma tarefa lê `casos/casos_ocultos.json` nem rótulos `-oculto`; o lacre de `fatos.py` não muda.
 
 ## Tarefas
 
 | ID | Título | Porte | Executor | Revisão | Status | Depende de |
 |---|---|---|---|---|---|---|
-| T01 | Leitura dos dados e lacre do oculto (fatos.py, parte 1) | M | executor-tarefa | nenhuma | CONCLUIDA | nenhuma |
-| T02 | Teste e esqueleto do resumo e da comparação; montar_fatos() | P | executor-tarefa | nenhuma | CONCLUIDA | T01 |
-| T03 | (U) AGUARDA USUÁRIO: escrever resumo_execucao() e comparar_com_base() | P | usuário | nenhuma | CONCLUIDA | T02 |
-| T04 | Conferir os fatos contra comparar_versoes.py | P | executor-tarefa | nenhuma | CONCLUIDA | T03 |
-| T05 | Redator: chamada ao modelo, fatos em texto, teste e esqueletos | M | executor-tarefa | nenhuma | CONCLUIDA | T04 |
-| T06 | (U) AGUARDA USUÁRIO: escrever o PROMPT_ANALISTA e a verificação de números | P | usuário | nenhuma | CONCLUIDA | T05 |
-| T07 | Script analisar.py que grava a análise em Markdown | M | executor-tarefa | nenhuma | CONCLUIDA | T06 |
-| T08 | Página Análise: escolha da execução e fatos na tela | M | executor-tarefa | nenhuma | CONCLUIDA | T07 |
-| T09 | Página Análise: gerar com o modelo, verificar e gravar | M | executor-tarefa | nenhuma | CONCLUIDA | T08 |
-| T10 | (U) AGUARDA USUÁRIO: análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | CONCLUIDA | T09 |
-| T11 | Conferir a análise real e a suíte de testes | P | executor-tarefa | nenhuma | CONCLUIDA | T10 |
-| T12 | Ligar os testes do analista ao hook testar-ao-editar | P | executor-tarefa | nenhuma | CONCLUIDA | T11 |
-| T13 | Documentar o analista no README e no CLAUDE.md | P | executor-tarefa | nenhuma | CONCLUIDA | T12 |
-| T14 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | CONCLUIDA | T13 |
+| T01 | Casos sensíveis e estáveis em fatos_em_texto() | P | executor-tarefa | nenhuma | PENDENTE | nenhuma |
+| T02 | Decimais com vírgula nos fatos enviados ao modelo | P | executor-tarefa | nenhuma | PENDENTE | T01 |
+| T03 | Rebaixar os títulos do modelo para ### | M | executor-tarefa | nenhuma | PENDENTE | T02 |
+| T04 | Teste e esqueleto da conferência das afirmações sobre a régua | M | executor-tarefa | nenhuma | PENDENTE | T03 |
+| T05 | (U) AGUARDA USUÁRIO: escrever afirmacoes_erradas_da_regua() | P | usuário | nenhuma | PENDENTE | T04 |
+| T06 | Conferência da régua no analisar.py e na página Análise | M | executor-tarefa | nenhuma | PENDENTE | T05 |
+| T07 | (U) AGUARDA USUÁRIO: nova análise real v15-repeticao × v15 e avaliação | P | usuário | nenhuma | PENDENTE | T06 |
+| T08 | Conferir a análise real e a suíte de testes sem modelo | P | executor-tarefa | nenhuma | PENDENTE | T07 |
+| T09 | Documentar os consertos no README e no CLAUDE.md | P | executor-tarefa | nenhuma | PENDENTE | T08 |
+| T10 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | PENDENTE | T09 |
