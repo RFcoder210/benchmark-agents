@@ -54,4 +54,13 @@ O agente analista do eval (`fatos.py` calcula, `redator.py` envia os fatos em te
 - Arquivos em UTF-8.
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+**CONCLUIDA em 14/12/2026 (commit a5503d0).** Preenchido em 16/12/2026, a pedido do usuário, a partir do commit; as verificações foram refeitas nessa data sobre o código exato de a5503d0 (cópia temporária com `git worktree`, usando a pasta `resultados/` atual).
+
+- **O que foi feito:** nova função `situacao_dos_casos(casos, chave)` em `redator.py`. Ela conta quantos casos estão em cada situação ("estável ✓", "estável ✗", "sensível", nos textos de `comparar_versoes.situacao()`) e lista os sensíveis em ordem alfabética. `fatos_em_texto()` passou a acrescentar duas linhas logo depois de "Casos que não mudaram": "Situação dos casos na versão" (`situacao_nova`) e "Situação dos casos na base" (`situacao_base`).
+- **Arquivos alterados:** `redator.py` (+21) e `testar_redator.py` (+21, 6 verificações novas, só acrescentadas), além de `.plano/` (AMBIENTE, CRONOGRAMA, ESTADO).
+- **Evidências (refeitas em 16/12/2026 sobre a5503d0):**
+  - [x] `testar_redator.py` -> "40/40 verificações passaram", rc=0 (eram 34).
+  - [x] `testar_analisar.py` -> "32/32"; `testar_analise.py` -> "38/38"; ambos rc=0.
+  - [x] `fatos_em_texto(montar_fatos('v15-repeticao','v15'))` mostra "Situação dos casos na versão: estável ✓ 14, estável ✗ 0, sensível 1 (C08)" e a mesma linha para a base.
+  - [x] `git show --stat a5503d0`: só `redator.py` e `testar_redator.py` fora de `.plano/`.
+- Itens de "Não alterar" respeitados: `PROMPT_ANALISTA` e as funções de números não mudaram; `fatos.py`, `comparar_versoes.py` e `resultados/` não estão no commit.
