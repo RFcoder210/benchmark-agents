@@ -81,3 +81,9 @@ A T01 deixou em `redator.py` as partes prontas da terceira verificação do anal
 
 ## Resultado
 (preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+
+### Resultado (executor, 17/12/2026)
+- `redator.py`: esqueleto `afirmacoes_erradas_sobre_casos()` (contrato + roteiro, `NotImplementedError("Tarefa T03...")`). `testar_redator.py`: bloco `afirmacoes_erradas_sobre_casos` (22 linhas da tabela, sem comparação, cópia com C08 alterado) e comentário no topo. Partes prontas da T01 não precisaram de ajuste.
+- Passo 2 (implementação provisória fora do repositório, **apagada**): as 22 linhas da tabela, o caso `{}` e as 5 da cópia do C08 bateram com o esperado. Análises gravadas (prévia, sem ajustes): 06/12 193459 -> 0; 08/12 174959 -> 1 ("Todos os 15 casos que foram testados permaneceram estáveis" | estáveis: 14 estáveis ✓ e 0 estáveis ✗ na versão; 14 estáveis ✓ e 0 estáveis ✗ na base); 180114 -> 0; 182005 -> 1 ("Todos os casos permaneceram estáveis" | mesmo fato); 183716 -> 0; 14/12 124034 -> 0. Igual à prévia do plano.
+- `testar_redator.py`: 126/127; única falha: `afirmacoes_erradas_sobre_casos (exceção) -> NotImplementedError('Tarefa T03: escreva esta função')` (o bloco para na primeira chamada, por isso conta 1 falha). `testar_analisar.py` 43/43; `testar_analise.py` 43/43.
+- `grep NotImplementedError redator.py`: só a linha 506 (o esqueleto). `git status --short`: só `redator.py` e `testar_redator.py`.

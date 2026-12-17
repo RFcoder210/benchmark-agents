@@ -4,6 +4,8 @@
 # numeros_sem_lastro e PROMPT_ANALISTA devem FALHAR de propósito.
 # Até a T05 (parte do usuário), as verificações de afirmacoes_erradas_da_regua
 # devem FALHAR de propósito (a função ainda levanta NotImplementedError).
+# Até a T03 (parte do usuário), as verificações de afirmacoes_erradas_sobre_casos
+# também falham de propósito (NotImplementedError).
 
 import os
 import sys
@@ -364,6 +366,61 @@ def t_casos():
     conferir("fato_do_caso: C08 sensível",
              "C08" in redator.fato_do_caso("C08", fatos) and "sensível" in redator.fato_do_caso("C08", fatos))
 bloco("partes prontas dos casos", t_casos)
+
+# --- Conferência dos casos: afirmacoes_erradas_sobre_casos (parte do usuário, T03) ---
+def t_afirmacoes_casos():
+    import copy
+    a = redator.afirmacoes_erradas_sobre_casos
+    tabela = [
+        ('Todos os 15 casos permaneceram estáveis.', 1),
+        ('Os 14 casos estáveis e o 1 sensível não mudaram.', 0),
+        ('Há 14 casos estáveis ✓.', 0),
+        ('Há 15 casos estáveis ✓.', 1),
+        ('Nenhum caso é estável ✗.', 0),
+        ('Há 2 casos sensíveis.', 1),
+        ('Nenhum caso mudou.', 0),
+        ('3 casos mudaram.', 1),
+        ('Os 15 casos que não mudaram seguem iguais.', 0),
+        ('Não houve ganho de casos estáveis (valor 0).', 0),
+        ('Houve 2 ganhos de casos estáveis.', 1),
+        ('Perdas de casos estáveis: 0.', 0),
+        ('O C08 é estável.', 1),
+        ('O C08 é sensível.', 0),
+        ('O C01 é estável ✓.', 0),
+        ('O C01 é sensível.', 1),
+        ('O C08 não é estável.', 0),
+        ('O C99 é estável.', 0),
+        ('A versão acertou 44/45 casos e 987 foram perdidos.', 0),
+        ('Um erro ocorreu em C08, ordem invertida.', 0),
+        ('Todos os 15 casos são estáveis e o C08 é estável ✓.', 1),
+        ('Todos os 15 casos permaneceram estáveis. O C08 é estável.', 2),
+    ]
+    for texto, esperado in tabela:
+        r = a(texto, fatos)
+        conferir(f"afirmacoes_erradas_sobre_casos: {texto!r} -> {esperado}", len(r) == esperado, r)
+    r = a("Todos os 15 casos permaneceram estáveis.", fatos)
+    conferir("afirmacoes_erradas_sobre_casos: fato do 15 contém 14",
+             len(r) == 1 and "14" in r[0]["fato"], r)
+    r = a("O C08 é estável.", fatos)
+    conferir("afirmacoes_erradas_sobre_casos: fato do C08 contém C08 e sensível",
+             len(r) == 1 and "C08" in r[0]["fato"] and "sensível" in r[0]["fato"], r)
+    r = a("Todos os 15 casos permaneceram estáveis. O C08 é estável.", fatos)
+    conferir("afirmacoes_erradas_sobre_casos: dois trechos, na ordem do texto",
+             len(r) == 2 and r[0]["trecho"].startswith("Todos") and "C08" in r[1]["trecho"], r)
+    conferir("afirmacoes_erradas_sobre_casos: sem comparação -> []",
+             a("Todos os casos permaneceram estáveis.", {}) == [])
+    alterado = copy.deepcopy(fatos)
+    for caso in alterado["comparacao"]["casos"]:
+        if caso["caso"] == "C08":
+            caso["situacao_nova"] = "estável ✓"
+            caso["mudou"] = True
+    for texto, esperado in [("O C08 é estável ✓.", 0), ("O C08 é sensível.", 0),
+                            ("O C08 é estável ✗.", 1), ("1 caso mudou.", 0),
+                            ("Nenhum caso mudou.", 1)]:
+        r = a(texto, alterado)
+        conferir(f"afirmacoes_erradas_sobre_casos (C08 mudou): {texto!r} -> {esperado}",
+                 len(r) == esperado, r)
+bloco("afirmacoes_erradas_sobre_casos", t_afirmacoes_casos)
 
 # --- Lacre ---
 with open("redator.py", encoding="utf-8") as arq:

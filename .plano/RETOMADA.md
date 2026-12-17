@@ -4,7 +4,7 @@
 - Etapas 2 e 3: ambiente pronto (nada a instalar; Ollama 0.40.4 desligado, só afeta a T07 opcional) e cronograma do dia: T01, T02, T03 (4161cb5).
 - **T01 CONCLUIDA** (f98d052): `pares_no_trecho()`, `contagens_por_situacao()`, `fato_da_contagem()`, `fato_do_caso()` e as listas de palavras em `redator.py`; testar_redator 126/126 (conferido pela sessão).
 ## Onde paramos
-- **T02 EM_ANDAMENTO** (executor): esqueleto e testes de `afirmacoes_erradas_sobre_casos()`.
+- **T02 CONCLUIDA**: esqueleto (`NotImplementedError` "Tarefa T03") e 22 testes; testar_redator 126/127, a única falha é o esqueleto (esperada até a T03).
 - Contexto da sessão em 96% do orçamento de 200 mil tokens: checkpoint feito; `/compact` depois da T02.
 ## Próxima ação
 1. Ao receber a T02: conferir `testar_redator.py`, marcar CONCLUIDA, commit e push.

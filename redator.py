@@ -477,6 +477,35 @@ def fato_do_caso(codigo, fatos):
     return f"{codigo}: não consta nos fatos"
 
 
+def afirmacoes_erradas_sobre_casos(texto, fatos):
+    """Devolve as afirmações do texto que contradizem os fatos sobre os casos.
+
+    Contrato: lista de dicionários {"trecho": <trecho como está no texto>,
+    "fato": <o que os fatos dizem>}, na ordem do texto; lista vazia se nada
+    contradiz os fatos ou se `fatos` não tem "comparacao". Um mesmo trecho
+    entra no máximo uma vez.
+
+    Roteiro:
+      a. Prepare: comparacao = fatos.get("comparacao") (sem ela, devolva []);
+         contagens = contagens_por_situacao(fatos); total = len(comparacao["casos"]);
+         um dicionário `situacoes` de código -> conjunto {situacao_nova, situacao_base}.
+      b. Para cada trecho de frases_do_texto(texto) e cada (item, categoria) de
+         pares_no_trecho(trecho, total):
+         - se item é número (isinstance(item, int)) e não está em
+           contagens[categoria]: o fato é fato_da_contagem(categoria, fatos);
+         - se item é código de caso: pule se o código não está em `situacoes`,
+           se tem_negacao(trecho) ou se a categoria não está em SITUACOES_DE_CASO;
+           senão, se nenhuma situação real do caso está em
+           SITUACOES_DE_CASO[categoria] (interseção de conjuntos vazia), o fato
+           é fato_do_caso(item, fatos).
+      c. No primeiro erro do trecho, acrescente {"trecho", "fato"} e passe ao
+         trecho seguinte.
+    Conceitos: laço for dentro de laço, isinstance(), conjunto (set) e
+    interseção (&), dicionário por compreensão, break.
+    """
+    raise NotImplementedError("Tarefa T03: escreva esta função")
+
+
 # ---------------------------------------------------------------------------
 # Partes prontas (executor)
 # ---------------------------------------------------------------------------
