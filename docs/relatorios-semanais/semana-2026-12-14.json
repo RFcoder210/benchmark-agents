@@ -1,19 +1,21 @@
 {
   "projeto": "Benchmark de agentes",
   "semana_inicio": "14/12/2026",
-  "versao": "1.0",
-  "atualizado_em": "14/12/2026",
-  "status": "objetivo consertos do analista: T01 a T09 concluídas em 14/12/2026; a T10 (conferir os critérios de conclusão, tarefa sua) fica para 15/12/2026",
+  "versao": "1.1",
+  "atualizado_em": "16/12/2026",
+  "status": "objetivo consertos do analista concluído em 16/12/2026 (T10) e arquivado; novo objetivo, conferência das afirmações sobre os casos, aprovado em 16/12/2026, com o plano T01 a T10 ainda a aprovar",
   "como_ler": "Este relatório é material de estudo, não ata. Comece pelo mapa (seção 2), que mostra todas as peças do projeto e destaca em verde o que mudou na semana. Depois leia cada lição da seção 3: o problema, a ideia, o funcionamento e o trecho real do código. No fim, responda às perguntas da seção 8 sem olhar; as respostas estão na última página. Todo termo técnico é explicado na primeira vez que aparece e está reunido no glossário.",
   "resumo": [
     "Em 14/12/2026 (Dia 22) você escolheu o novo objetivo, os <b>consertos do analista</b>, e aprovou o plano de 10 tarefas. As tarefas T01 a T09 ficaram prontas no mesmo dia.",
     "Os quatro pontos fracos que a primeira análise real (08/12/2026) revelou foram consertados <b>em Python, sem mudar uma palavra do prompt</b>: o modelo agora recebe a situação dos casos (estáveis e sensíveis), os decimais chegam com vírgula, os títulos do modelo são rebaixados e as afirmações sobre a régua são conferidas.",
     "A conferência da régua, a função afirmacoes_erradas_da_regua, foi escrita pela sessão a seu pedido e explicada linha a linha. Ela <b>informa, mas não bloqueia</b>: aponta a frase errada e deixa a análise ser gravada.",
     "A segunda análise real (v15-repeticao contra v15) recebeu <b>nota 5</b>, com 12 números citados e nenhum sem lastro. A conferência acusou uma frase correta, com \"exceto\" (um alarme falso), e você mandou corrigir na hora.",
-    "Toda a suíte de testes sem modelo passou, o README e o CLAUDE.md foram atualizados, e a conferência final dos critérios (T10) ficou, a seu pedido, para 15/12/2026."
+    "Toda a suíte de testes sem modelo passou, o README e o CLAUDE.md foram atualizados, e a conferência final dos critérios (T10) ficou, a seu pedido, para 15/12/2026.",
+    "Em 16/12/2026 (Dia 23) você conferiu os 7 critérios de conclusão (T10) e deu o objetivo <b>consertos do analista</b> por concluído; o plano foi arquivado. A suíte sem modelo passou inteira, e o Resultado da T01, que estava vazio, foi preenchido refazendo as verificações sobre o código antigo do commit a5503d0.",
+    "No mesmo dia você escolheu e aprovou o próximo objetivo, a <b>conferência das afirmações sobre os casos</b>: uma terceira verificação para frases como \"15 casos estáveis\", que hoje passa porque o número 15 existe nos fatos, embora não seja o número de casos estáveis. O plano T01 a T10 foi gerado e ainda espera a sua aprovação. Nenhum código do projeto mudou em 16/12/2026."
   ],
   "mapa": {
-    "texto": "As mesmas três camadas da semana passada: em cima, o <b>painel</b> (três páginas); no meio, o <b>benchmark</b>, que aplica as provas e grava as notas no CSV; embaixo, o <b>agente</b> e o <b>modelo</b>. À esquerda fica o <b>agente analista</b>, que é onde toda a novidade desta semana se encaixa. O <b>redator</b> mudou por dentro: prepara melhor os fatos que envia ao modelo, ajusta o texto que recebe de volta e ganhou uma segunda conferência, a das afirmações sobre a régua (lições 3.1 a 3.4). Essa conferência aparece em dois lugares, e por isso também estão em verde o <b>analisar.py</b>, que a grava numa seção própria do arquivo de análise, e a <b>página Análise</b>, que a mostra como aviso. fatos.py não mudou: a situação dos casos já estava nos fatos, e o conserto foi só escrevê-la no texto enviado ao modelo. Simplificações da figura: a página Análise também chama fatos.py e redator.py diretamente; e duas setas curtas ficaram sem rótulo por falta de espaço: execucao.py \"inicia em segundo plano\" o benchmark, que \"grava 45 linhas\" no CSV.",
+    "texto": "As mesmas três camadas da semana passada: em cima, o <b>painel</b> (três páginas); no meio, o <b>benchmark</b>, que aplica as provas e grava as notas no CSV; embaixo, o <b>agente</b> e o <b>modelo</b>. À esquerda fica o <b>agente analista</b>, que é onde toda a novidade desta semana se encaixa. O <b>redator</b> mudou por dentro: prepara melhor os fatos que envia ao modelo, ajusta o texto que recebe de volta e ganhou uma segunda conferência, a das afirmações sobre a régua (lições 3.1 a 3.4). Essa conferência aparece em dois lugares, e por isso também estão em verde o <b>analisar.py</b>, que a grava numa seção própria do arquivo de análise, e a <b>página Análise</b>, que a mostra como aviso. fatos.py não mudou: a situação dos casos já estava nos fatos, e o conserto foi só escrevê-la no texto enviado ao modelo. Simplificações da figura: a página Análise também chama fatos.py e redator.py diretamente; e duas setas curtas ficaram sem rótulo por falta de espaço: execucao.py \"inicia em segundo plano\" o benchmark, que \"grava 45 linhas\" no CSV. Em 16/12/2026 nenhuma peça do mapa mudou: o dia foi de fechar o objetivo e planejar o próximo, que vai acrescentar ao redator uma terceira conferência, a das afirmações sobre os casos (lição 3.7).",
     "diagrama": {
       "titulo": "Mapa do projeto em 14/12/2026: quem chama quem. Em verde, o que mudou na semana (redator, analisar.py e página Análise).",
       "colunas": 4,
@@ -600,6 +602,54 @@
         "T09: o README e o CLAUDE.md foram atualizados com os consertos, a segunda análise e os limites que permanecem."
       ],
       "como_sabemos": "Resultados da T07 e da T08 em .plano/tarefas/ e os commits 47aff2d, 704ccf0, 7f54aea e 7abc842, todos de 14/12/2026. git diff --stat resultados/resultados.csv saiu vazio: o analista só leu o CSV."
+    },
+    {
+      "titulo": "Fechar o objetivo com evidência, e o teste que foi pulado",
+      "data": "16/12/2026",
+      "sessao": "Dia 23",
+      "em_uma_frase": "O objetivo só foi dado por concluído depois que você conferiu cada critério contra a sua evidência; no caminho, a suíte mostrou 36/36 em vez de 39/39 porque três verificações só rodam com o Ollama ligado, e a evidência da T01 foi refeita sobre o código antigo.",
+      "problema": "Dois cuidados no fechamento. Primeiro: testar_executar.py, que dava 39/39 em 14/12/2026, deu 36/36 em 16/12/2026. Tudo passou, mas três verificações simplesmente não rodaram. Segundo: o Resultado da T01 tinha ficado vazio; copiar a mensagem do commit seria fácil, mas a mensagem só diz o que alguém afirmou, não prova nada.",
+      "ideia": "Um <b>teste condicional</b> (que só roda quando o ambiente permite) precisa avisar quando é <b>pulado</b>; senão, \"36/36\" parece tão completo quanto \"39/39\". Aqui o aviso existe (a linha PULADO), mas o total diminui em silêncio, por isso o número de verificações também deve ser lido. Para a T01, a ideia é <b>reproduzir a evidência</b>: voltar ao código exato do commit e executar de novo os testes. O <b>git worktree</b> (uma segunda pasta de trabalho ligada ao mesmo repositório, apontando para outro commit) permite isso sem mexer na pasta principal. É como refazer a conta de um exercício antigo em vez de confiar na resposta anotada.",
+      "como_funciona": [
+        "T10: a sessão apresentou, para cada um dos 7 critérios, a tarefa, o comando e o resultado que o comprovavam; você respondeu critério a critério, e o plano foi arquivado em .plano/historico/2026-12-consertos-analista/ (commit 2ac3ca0).",
+        "Suíte sem modelo em 16/12/2026: tudo passou; testar_executar.py deu 36/36 porque o Ollama 0.40.4 estava desligado e o cenário 6 foi pulado; com ele ligado, são 39.",
+        "T01: numa cópia temporária com git worktree, no commit a5503d0, testar_redator.py deu 40/40 (eram 34), testar_analisar.py 32/32 e testar_analise.py 38/38; o texto dos fatos mostrou a linha com 14 estáveis corretos, 0 estáveis errados e 1 sensível (C08). O Resultado foi preenchido com esses números (commit b3d3383)."
+      ],
+      "codigo": {
+        "arquivo": "testar_executar.py",
+        "linha_inicial": 267,
+        "linha_final": 276,
+        "explicacao": [
+          "Linha 267: comentário que nomeia o cenário: a página com o Ollama ligado de verdade, sem clicar em Executar.",
+          "Linha 268: os.environ é o dicionário das <b>variáveis de ambiente</b> (configurações que o sistema passa aos programas); aqui a página é apontada para o servidor fixado.",
+          "Linha 269: a condição do teste: só segue se o servidor responde e está na versão 0.40.4.",
+          "Linha 270: roda a página uma vez, como o navegador faria.",
+          "Linhas 271 a 274: as três verificações deste cenário (sem exceção, mensagem de sucesso, sem erro), cada uma acrescentada à lista resultados por conferir.",
+          "Linhas 275 e 276: se o Ollama não está no ar, nenhuma das três é registrada; só aparece a linha PULADO. Por isso o total cai de 39 para 36, e a contagem final ainda mostra tudo certo."
+        ],
+        "trecho": "# --- Cenário 6: Ollama ligado de verdade (sem clicar em Executar) -----------------------\nos.environ[\"OLLAMA_HOST\"] = ambiente.SERVIDOR_OLLAMA\nif ambiente.versao_ollama() == ambiente.VERSAO_OLLAMA:\n    pagina = rodar_pagina(ambiente.SERVIDOR_OLLAMA)\n    conferir(\"ligado: sem exceção\", not pagina.exception)\n    conferir(\"ligado: mostra sucesso\",\n             any(ambiente.VERSAO_OLLAMA in s.value for s in pagina.success))\n    conferir(\"ligado: sem erro\", not pagina.error)\nelse:\n    print(f\"PULADO  ligado: o Ollama {ambiente.VERSAO_OLLAMA} não está no ar\")"
+      },
+      "python": [
+        "<b>if/else</b> com uma comparação de igualdade (==): só um dos dois ramos roda.",
+        "os.environ, um dicionário com as variáveis de ambiente do programa.",
+        "<b>f-string</b> na mensagem PULADO: o valor entre chaves entra no texto."
+      ],
+      "como_sabemos": "Linha PULADO na saída de testar_executar.py em 16/12/2026; Resultado da T01 em .plano/historico/2026-12-consertos-analista/tarefas/; commits 2ac3ca0 e b3d3383, de 16/12/2026."
+    },
+    {
+      "titulo": "Lastro não é atribuição: o próximo objetivo",
+      "data": "16/12/2026",
+      "sessao": "Dia 23",
+      "em_uma_frase": "Conferir que um número existe nos fatos não confere a que ele se refere; o novo objetivo acrescenta essa conferência, sem mudar o prompt.",
+      "problema": "Em 08/12/2026 uma geração escreveu \"15 casos estáveis\" quando eram 14 estáveis corretos e 1 sensível. A frase passou pela verificação de números porque 15 existe nos fatos: é o total de casos. O mesmo vale para uma frase como \"o C08 é estável\", que hoje nenhuma verificação confere.",
+      "ideia": "Separar <b>lastro</b> (o número aparece nos fatos?) de <b>atribuição</b> (o número está ligado à coisa certa?). numeros_sem_lastro só responde à primeira pergunta. A terceira verificação, planejada no mesmo estilo da conferência da régua (por palavras, informa e não bloqueia), liga cada número ou código de caso à palavra de situação mais próxima e compara com os fatos. Analogia: um recibo verdadeiro anexado à despesa errada; o valor existe, mas não é daquela compra.",
+      "como_funciona": [
+        "(16/12) Você escolheu este objetivo entre três opções e aprovou o OBJETIVO.md; o agente analise-projeto gerou o plano T01 a T10 (commit 3e99619), que ainda espera a sua aprovação.",
+        "Desenho proposto no plano, a conferir com você: um número ou código fica ligado à palavra de situação mais próxima, a até 5 palavras; \"nenhum\" vale 0 e \"todos os casos\" vale o total; uma contagem é aceita se bater com a versão ou com a base.",
+        "Divisão proposta: o executor escreve as partes de apoio (listas de palavras, ligação dos pares, contagens aceitas) e o centro, afirmacoes_erradas_sobre_casos, fica com você na T03.",
+        "Prévia nas 6 análises gravadas, a confirmar por você na T04: 2 acusações (\"Todos os 15 casos que foram testados permaneceram estáveis\" e \"Todos os casos permaneceram estáveis\", ambas de 08/12/2026); as outras 4 dão 0."
+      ],
+      "como_sabemos": "Ainda não há código: o que está aqui é plano (.plano/OBJETIVO.md e .plano/PLANO.md, commit 3e99619). As decisões de desenho são propostas e só valem depois da sua aprovação."
     }
   ],
   "glossario": [
@@ -767,6 +817,36 @@
       "termo": "Dicionário de contagem",
       "definicao": "dicionário em que cada chave é uma categoria e o valor é quantas vezes ela apareceu.",
       "no_projeto": "contagem, em situacao_dos_casos."
+    },
+    {
+      "termo": "Teste condicional",
+      "definicao": "teste que só roda quando uma condição do ambiente é verdadeira, como um servidor estar ligado.",
+      "no_projeto": "o cenário 6 de testar_executar.py, que exige o Ollama 0.40.4 no ar."
+    },
+    {
+      "termo": "Teste pulado",
+      "definicao": "teste condicional que não rodou; deve deixar aviso, porque não prova nada.",
+      "no_projeto": "a linha PULADO, que explica o 36/36 de 16/12/2026."
+    },
+    {
+      "termo": "Variável de ambiente",
+      "definicao": "configuração, com nome e valor, que o sistema operacional passa aos programas.",
+      "no_projeto": "OLLAMA_HOST, que diz a qual servidor do Ollama a página se liga."
+    },
+    {
+      "termo": "git worktree",
+      "definicao": "segunda pasta de trabalho ligada ao mesmo repositório, que pode mostrar outro commit sem mexer na pasta principal.",
+      "no_projeto": "usada para refazer as verificações da T01 no commit a5503d0."
+    },
+    {
+      "termo": "Reprodutibilidade",
+      "definicao": "capacidade de obter de novo o mesmo resultado, refazendo os mesmos passos.",
+      "no_projeto": "o Resultado da T01, refeito sobre o código antigo em vez de copiado do commit."
+    },
+    {
+      "termo": "Lastro x atribuição",
+      "definicao": "lastro é o número existir nos fatos; atribuição é ele estar ligado à coisa certa.",
+      "no_projeto": "\"15 casos estáveis\" tem lastro (15 é o total), mas atribuição errada."
     }
   ],
   "decisoes": [
@@ -799,6 +879,26 @@
       "data": "14/12/2026",
       "quem": "usuário",
       "texto": "Deixar a T10, a conferência dos critérios de conclusão, para 15/12/2026."
+    },
+    {
+      "data": "16/12/2026",
+      "quem": "usuário",
+      "texto": "Dar o objetivo \"consertos do analista\" por concluído, depois de conferir os 7 critérios (T10, commit 2ac3ca0)."
+    },
+    {
+      "data": "16/12/2026",
+      "quem": "usuário",
+      "texto": "Preencher o Resultado da T01 arquivada, com as verificações refeitas sobre o commit a5503d0 (commit b3d3383)."
+    },
+    {
+      "data": "16/12/2026",
+      "quem": "usuário",
+      "texto": "Escolher a conferência das afirmações sobre os casos como próximo objetivo, entre três opções (as outras: casos ocultos novos; pequenos ajustes)."
+    },
+    {
+      "data": "16/12/2026",
+      "quem": "usuário",
+      "texto": "Aprovar o OBJETIVO.md do novo objetivo. O plano T01 a T10 (commit 3e99619) e as decisões de desenho dele (ligação até 5 palavras, \"nenhum\" = 0, \"todos os casos\" = total, aceitar se bater com a versão ou com a base) estão a conferir."
     }
   ],
   "aprendizados": [
@@ -809,22 +909,20 @@
     "(14/12) Validar o roteiro antes de você escrever a função: na T04, uma implementação provisória, depois apagada, provou que o roteiro dava os resultados esperados.",
     "(14/12) Na T03, um teste usava redigir({}), que exige fatos reais; passou a usar os fatos de exemplo. Um teste também pode estar errado.",
     "(14/12) Limites que permanecem (README): a conferência é por palavras, então um trecho que cite duas condições de uma vez, ou sinônimos fora da lista, pode passar; e afirmações fora da régua, como \"N casos estáveis\", ainda não são conferidas.",
-    "(14/12) Com o projeto no OneDrive, o git falhou ao gravar em .git/logs; a saída registrada foi usar git -c windows.appendAtomically=false nos commits, pushes e fetches."
+    "(14/12) Com o projeto no OneDrive, o git falhou ao gravar em .git/logs; a saída registrada foi usar git -c windows.appendAtomically=false nos commits, pushes e fetches.",
+    "(16/12) Um total que diminui não é falha, mas precisa de explicação: 36/36 em vez de 39/39 vinha de um teste pulado, não de testes apagados.",
+    "(16/12) Evidência copiada da mensagem de um commit é só afirmação; refazer as verificações no código daquele commit é prova."
   ],
   "proximos": [
-    "<b>Conferir</b> os critérios de conclusão do objetivo (T10), em 15/12/2026, e arquivar o plano em .plano/historico/. Você vai aprender a fechar um objetivo com evidência, critério por critério.",
-    "<b>Preencher</b>, se quiser, o Resultado da T01, que ficou vazio, a partir do commit a5503d0. Você vai aprender a registrar evidência a partir do histórico do git.",
-    "<b>Definir</b> o próximo objetivo; uma das opções registradas em 08/12/2026 é a v16 do agente de gastos, que pede casos ocultos novos. Você vai aprender a escolher e delimitar um escopo.",
-    "<b>Decidir</b> se vale conferir também as afirmações fora da régua (como o número de casos estáveis), um dos limites registrados no README (a conferir). Você vai aprender a pesar o custo de uma verificação contra o risco que ela cobre."
+    "<b>Aprovar</b> (ou ajustar) o plano T01 a T10 da conferência das afirmações sobre os casos, incluindo as decisões de desenho a conferir. Você vai aprender a revisar um plano antes de ele virar código.",
+    "<b>Escrever</b> afirmacoes_erradas_sobre_casos na T03, ou pedir à sessão que a escreva e explique. Você vai aprender a ligar números a palavras dentro de uma frase.",
+    "<b>Julgar</b> as acusações da prévia nas 6 análises gravadas (T04): verdadeira ou alarme falso. Você vai aprender a medir falsos positivos com dados reais.",
+    "<b>Ligar</b> o Ollama 0.40.4 antes de rodar a suíte, quando quiser o 39/39 de testar_executar.py. Você vai aprender a separar um teste que passou de um teste que não rodou."
   ],
   "perguntas": [
     {
       "pergunta": "Por que os consertos foram feitos no Python, e não acrescentando regras ao prompt?",
       "resposta": "Porque num modelo de 4B mexer numa regra do prompt desfaz outra (efeito gangorra, visto em 08/12/2026). O Python é determinístico e testável sem o modelo, e o prompt ficou igual."
-    },
-    {
-      "pergunta": "Por que rebaixar_titulos é aplicada dentro de redigir, e não no analisar.py?",
-      "resposta": "Porque redigir é usada tanto pelo analisar.py quanto pela página Análise. Num lugar só, o ajuste serve aos dois sem mudar nenhum deles."
     },
     {
       "pergunta": "Qual a diferença entre \"Casos que não mudaram: 15\" e \"14 estáveis, 1 sensível\"?",
@@ -839,16 +937,20 @@
       "resposta": "Falso positivo: a função acusou uma frase correta, \"todas as condições cumpridas exceto a de ganhos\", porque não sabia ler a exceção."
     },
     {
-      "pergunta": "Para que serve o (?<!pelo ) na expressão EXCECAO?",
-      "resposta": "Para \"menos\" só contar como exceção quando estiver sozinho. Em \"pelo menos 2 ganhos\" não há exceção nenhuma, e sem o lookbehind a frase seria lida errado."
-    },
-    {
       "pergunta": "Por que a função não acusa a frase quando não identifica a condição excetuada?",
       "resposta": "Porque, sem saber qual condição foi excetuada, ela não tem base para dizer que a frase está errada. É uma escolha conservadora: prefere deixar passar a acusar sem base."
     },
     {
-      "pergunta": "Se a conferência hoje dá 0 acusações, por que o arquivo das 12:40 mostra 1?",
-      "resposta": "Porque ele foi gerado antes do conserto (commit 704ccf0) e foi mantido como estava, como registro histórico do alarme falso."
+      "pergunta": "Por que testar_executar.py deu 36/36 em 16/12/2026, se em 14/12/2026 dava 39/39?",
+      "resposta": "Porque o cenário 6 só roda com o Ollama 0.40.4 ligado; desligado, as três verificações dele não são registradas e só aparece a linha PULADO."
+    },
+    {
+      "pergunta": "Por que refazer as verificações da T01 no commit a5503d0, em vez de copiar a mensagem do commit?",
+      "resposta": "Porque a mensagem é só uma afirmação; rodar os testes no código exato daquele commit (com git worktree) produz a evidência de novo."
+    },
+    {
+      "pergunta": "Por que \"15 casos estáveis\" passou pela verificação de números, se estava errada?",
+      "resposta": "Porque numeros_sem_lastro só pergunta se o número existe nos fatos, e 15 existe (é o total de casos); ela confere o lastro, não a atribuição."
     }
   ]
 }
