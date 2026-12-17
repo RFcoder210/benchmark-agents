@@ -7,8 +7,7 @@
 - **T02 CONCLUIDA**: esqueleto (`NotImplementedError` "Tarefa T03") e 22 testes; testar_redator 126/127, a única falha é o esqueleto (esperada até a T03).
 - Contexto da sessão em 96% do orçamento de 200 mil tokens: checkpoint feito; `/compact` depois da T02.
 ## Próxima ação
-1. Ao receber a T02: conferir `testar_redator.py`, marcar CONCLUIDA, commit e push.
-2. T03 (usuário): escrever o centro de `afirmacoes_erradas_sobre_casos()` ou pedir à sessão (explicação linha a linha).
+1. T03 (usuário): escrever o centro de `afirmacoes_erradas_sobre_casos()` ou pedir à sessão (explicação linha a linha).
 ## Decisões tomadas que não estão em outro arquivo
 - git no OneDrive: `git -c windows.appendAtomically=false commit/push`.
 ## Aguardando o usuário
