@@ -2,6 +2,8 @@
 
 Diagnóstico feito em 16/12/2026, a partir de `.plano/OBJETIVO.md` (aprovado pelo usuário em 16/12/2026), do código atual e do plano anterior (arquivado em `.plano/historico/2026-12-consertos-analista/`; referência de formato e de lições).
 
+**Plano aprovado pelo usuário em 17/12/2026**, com as decisões de desenho propostas (ligação por proximidade de até 5 palavras; "nenhum"/"não houve" = 0 e "todos os casos" = total; contagem aceita se bater com a versão ou com a base, registrada como limite; executor escreve as partes de apoio e o usuário o centro da função na T03).
+
 ## O que já existe e funciona
 - **Analista completo e consertado** (08/12 e 14–16/12/2026): `fatos.py` (fatos sem modelo; cada caso de `fatos["comparacao"]["casos"]` tem `caso`, `base`, `nova`, `situacao_base`, `situacao_nova` e `mudou`; listas `ganhos` e `perdas`), `redator.py` (`fatos_em_texto()`, `PROMPT_ANALISTA`, `numeros_sem_lastro()`, e a conferência da régua: `VERBOS_JULGAMENTO`, `PALAVRAS_CONDICAO`, `EXCECAO`, `frases_do_texto()`, `condicao_citada()`, `situacao_das_condicoes()`, `tem_negacao()`, `afirmacoes_erradas_da_regua()`), `analisar.py` (`montar_markdown(fatos, redacao, sem_lastro, versao_ollama, regua_errada)`, seção "## Verificação das afirmações sobre a régua") e a página `app_pages/analise.py` (`st.warning`/`st.success` para números e régua).
 - **Testes sem modelo passando hoje (16/12/2026, conferido nesta análise):** `testar_fatos.py` 67/67, `testar_redator.py` 105/105, `testar_analisar.py` 43/43, `testar_analise.py` 43/43. O hook `testar-ao-editar.py` já liga `redator.py` -> `testar_redator/analisar/analise` e `analisar.py` -> `testar_analisar/analise`; nenhum arquivo de teste novo será criado, então o hook não muda.
