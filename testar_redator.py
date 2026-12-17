@@ -319,6 +319,52 @@ def t_afirmacoes():
     conferir("afirmações: análise real de 14/12 (frase com 'exceto') -> 0", r == [], r)
 bloco("afirmacoes_erradas_da_regua", t_afirmacoes)
 
+
+# --- Conferência dos casos: partes prontas ---
+def t_casos():
+    import copy
+    p = redator.pares_no_trecho
+    tabela = [
+        ("14 estáveis, 1 sensível (C08)", [(14, "estáveis"), (1, "sensível"), ("C08", "sensível")]),
+        ("Não houve ganho de casos estáveis (valor 0)", [(0, "ganhos")]),
+        ("Ganhos de casos estáveis: 0", [(0, "ganhos")]),
+        ("A condição de perdas de casos estáveis também não foi atingida (valor 0)", [(0, "perdas")]),
+        ("Todos os 15 casos que foram testados permaneceram estáveis", [(15, "estáveis")]),
+        ("Todos os casos permaneceram estáveis", [(15, "estáveis")]),
+        ("Todos os 15 casos que não mudaram permaneceram inalterados", [(15, "não mudaram")]),
+        ("Nenhum caso mudou entre a base e a versão", [(0, "mudaram")]),
+        ("Há 15 casos estáveis ✓", [(15, "estável ✓")]),
+        ("0 estáveis ✗", [(0, "estável ✗")]),
+        ("O C08 é estável", [("C08", "estáveis")]),
+        ("A versão acertou 44/45 casos e 987 foram perdidos", []),
+        ("Tempo médio: 7,08 s", []),
+        ("com todas as condições cumpridas exceto a de ganhos de casos estáveis", []),
+        ("Um erro ocorreu em C08, ordem invertida, tipo ação", []),
+        ("A régua decidiu MANTER v15", []),
+        ("Não houve mudança significativa", []),
+    ]
+    for texto, esperado in tabela:
+        r = p(texto, 15)
+        conferir(f"pares_no_trecho: {texto!r}", r == esperado, r)
+
+    c = redator.contagens_por_situacao(fatos)
+    conferir("contagens_por_situacao: fatos reais",
+             c == {"estável ✓": {14}, "estável ✗": {0}, "sensível": {1}, "estáveis": {14},
+                   "mudaram": {0}, "não mudaram": {15}, "ganhos": {0}, "perdas": {0}}, c)
+    alterado = copy.deepcopy(fatos)
+    for caso in alterado["comparacao"]["casos"]:
+        if caso["caso"] == "C08":
+            caso["situacao_nova"] = "estável ✓"
+            caso["mudou"] = True
+    c2 = redator.contagens_por_situacao(alterado)
+    conferir("contagens_por_situacao: C08 mudou",
+             c2["estável ✓"] == {14, 15} and c2["sensível"] == {0, 1}
+             and c2["mudaram"] == {1} and c2["não mudaram"] == {14}, c2)
+    conferir("fato_da_contagem: estável ✓ tem 14", "14" in redator.fato_da_contagem("estável ✓", fatos))
+    conferir("fato_do_caso: C08 sensível",
+             "C08" in redator.fato_do_caso("C08", fatos) and "sensível" in redator.fato_do_caso("C08", fatos))
+bloco("partes prontas dos casos", t_casos)
+
 # --- Lacre ---
 with open("redator.py", encoding="utf-8") as arq:
     conferir("redator.py não menciona casos_ocultos", "casos_ocultos" not in arq.read())

@@ -84,4 +84,5 @@ O agente analista (`redator.py`) confere hoje os números do texto do modelo (`n
 - Comentários em português, explicando o propósito de cada bloco (o usuário está aprendendo Python).
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+Feito: seção "VERIFICAÇÃO DAS AFIRMAÇÕES SOBRE OS CASOS" em `redator.py` (PALAVRAS_SITUACAO, QUANTIFICADORES, DISTANCIA_MAXIMA, SITUACOES_DE_CASO, pares_no_trecho, contagens_por_situacao, fato_da_contagem, fato_do_caso) e bloco "partes prontas dos casos" em `testar_redator.py`. Todos os 17 pares da tabela bateram de primeira, sem ajuste.
+Verificação: testar_redator 126/126 (antes 105), testar_analisar 43/43, testar_analise 43/43; grep acha as 6 definições; git status só redator.py e testar_redator.py.

@@ -323,6 +323,161 @@ def afirmacoes_erradas_da_regua(texto, fatos):
 
 
 # ---------------------------------------------------------------------------
+# VERIFICAÇÃO DAS AFIRMAÇÕES SOBRE OS CASOS
+#
+# Ideia: conferir os números não basta, e a régua também não é tudo. O modelo
+# pode escrever "Todos os 15 casos permaneceram estáveis" com números que
+# existem nos fatos (15 é o total), mas o número se refere ao grupo errado:
+# eram 14 estáveis ✓ e 1 sensível (o C08). Aqui o Python liga cada número (ou
+# código de caso, como C08) à palavra de situação mais próxima ("estáveis",
+# "sensível", "ganhos"...) e compara com os fatos. É por palavras e só informa.
+# ---------------------------------------------------------------------------
+
+# Palavras de situação. É uma lista ORDENADA de (categoria, regex): as mais
+# específicas vêm primeiro, porque depois de achar uma, o trecho casado é
+# apagado (vira espaços) e a mais geral não casa de novo dentro dele. Ex.:
+# "ganhos de casos estáveis" é "ganhos", e não "estáveis".
+# Atenção: o \b (limite de palavra) só vale depois de LETRA. ✓ e ✗ não são
+# caracteres de palavra, então "✓\b" falharia antes de um espaço.
+PALAVRAS_SITUACAO = [
+    ("ganhos", r"\bganhos?(?: de casos estáveis)?(?: ✓)?"),
+    ("perdas", r"\bperdas?(?: de casos estáveis)?(?: ✓)?"),   # "perdidos" não é perda de caso
+    ("não mudaram", r"\bnão mudaram\b|\bnão mudou\b|\binalterad\w*"),
+    ("mudaram", r"\bmudaram\b|\bmudou\b"),                    # "mudança" não conta
+    ("estável ✓", r"\bestáve(?:l|is)(?: ✓| corret\w*| cert\w*)"),
+    ("estável ✗", r"\bestáve(?:l|is)(?: ✗| errad\w*)"),
+    ("sensível", r"\bsensíve(?:l|is)\b"),
+    ("estáveis", r"\bestáve(?:l|is)\b"),                      # sem qualificador
+]
+
+# Palavras que valem por um número: "nenhum caso" é 0; "todos os casos" é o
+# total de casos (que a função recebe). Lista de (regex, valor).
+QUANTIFICADORES = [
+    (r"\bnenhuma?\b", 0),
+    (r"\bnão houve\b", 0),
+    (r"\btodos os (\d+ )?casos\b", "total"),
+]
+
+# Quantas palavras podem separar o item (número ou código) da palavra de situação.
+DISTANCIA_MAXIMA = 5
+
+# O que cada categoria diz sobre UM caso (para "O C08 é estável").
+SITUACOES_DE_CASO = {
+    "estável ✓": {"estável ✓"},
+    "estável ✗": {"estável ✗"},
+    "sensível": {"sensível"},
+    "estáveis": {"estável ✓", "estável ✗"},
+}
+
+
+def pares_no_trecho(trecho, total):
+    """Devolve a lista de pares (item, categoria) de um trecho, sem repetição.
+
+    O item é um número, um código de caso ("C08") ou um quantificador
+    ("nenhum", "todos os casos"); a categoria é a palavra de situação mais
+    próxima, a no máximo DISTANCIA_MAXIMA palavras. Ordem: a do item no trecho.
+    """
+    # a. Tudo em minúsculas, para as regex não dependerem de maiúsculas.
+    t = trecho.lower()
+
+    # b. Acha as categorias, na ordem da lista, e apaga o trecho casado
+    # (espaços do mesmo tamanho: as posições não mudam).
+    categorias = []                       # (início, fim, categoria)
+    apagado = t
+    for categoria, regex in PALAVRAS_SITUACAO:
+        for m in re.finditer(regex, apagado):
+            categorias.append((m.start(), m.end(), categoria))
+            apagado = apagado[:m.start()] + " " * (m.end() - m.start()) + apagado[m.end():]
+
+    # c. Acha os itens no texto original (minúsculo, antes de apagar nada).
+    itens = []                            # (início, fim, valor)
+    for regex, valor in QUANTIFICADORES:
+        for m in re.finditer(regex, t):
+            itens.append((m.start(), m.end(), total if valor == "total" else valor))
+    for m in re.finditer(r"\bc\d{2}\b", t):
+        itens.append((m.start(), m.end(), m.group().upper()))
+    # Número inteiro que NÃO faz parte de palavra (v15, c08), de fração (44/45)
+    # nem de decimal (7,08 e 7.08).
+    for m in re.finditer(r"(?<![\w/])(?<!\d[,.])\d+(?![\w/])(?![,.]\d)", t):
+        itens.append((m.start(), m.end(), int(m.group())))
+    itens.sort()
+
+    # d. Para cada item, a categoria mais próxima (contando palavras entre eles).
+    pares = []
+    for inicio, fim, valor in itens:
+        melhor = None                     # (distância, 0 se vem depois / 1 se antes, categoria)
+        for c_ini, c_fim, categoria in categorias:
+            if c_ini >= fim:              # a categoria vem depois do item
+                candidato = (len(re.findall(r"\w+", t[fim:c_ini])), 0, categoria)
+            elif c_fim <= inicio:         # a categoria vem antes do item
+                candidato = (len(re.findall(r"\w+", t[c_fim:inicio])), 1, categoria)
+            else:                         # sobrepostos: distância zero
+                candidato = (0, 0, categoria)
+            if melhor is None or candidato[:2] < melhor[:2]:
+                melhor = candidato
+        if melhor is not None and melhor[0] <= DISTANCIA_MAXIMA:
+            par = (valor, melhor[2])
+            if par not in pares:
+                pares.append(par)
+    return pares
+
+
+def contagens_por_situacao(fatos):
+    """Para cada categoria, o conjunto de valores que os fatos aceitam."""
+    comparacao = fatos["comparacao"]
+    casos = comparacao["casos"]
+
+    def quantos(chave, situacao):
+        return sum(1 for c in casos if c[chave] == situacao)
+
+    ok_nova, err_nova = quantos("situacao_nova", "estável ✓"), quantos("situacao_nova", "estável ✗")
+    ok_base, err_base = quantos("situacao_base", "estável ✓"), quantos("situacao_base", "estável ✗")
+    mudaram = sum(1 for c in casos if c["mudou"])
+    return {
+        "estável ✓": {ok_nova, ok_base},
+        "estável ✗": {err_nova, err_base},
+        "sensível": {quantos("situacao_nova", "sensível"), quantos("situacao_base", "sensível")},
+        "estáveis": {ok_nova, ok_nova + err_nova, ok_base, ok_base + err_base},
+        "mudaram": {mudaram},
+        "não mudaram": {len(casos) - mudaram},
+        "ganhos": {len(comparacao["ganhos"])},
+        "perdas": {len(comparacao["perdas"])},
+    }
+
+
+def fato_da_contagem(categoria, fatos):
+    """Texto curto com o valor real de uma categoria, para mostrar ao usuário."""
+    comparacao = fatos["comparacao"]
+    casos = comparacao["casos"]
+
+    def quantos(chave, situacao):
+        return sum(1 for c in casos if c[chave] == situacao)
+
+    if categoria == "estáveis":
+        return (f"estáveis: {quantos('situacao_nova', 'estável ✓')} estáveis ✓ e "
+                f"{quantos('situacao_nova', 'estável ✗')} estáveis ✗ na versão; "
+                f"{quantos('situacao_base', 'estável ✓')} estáveis ✓ e "
+                f"{quantos('situacao_base', 'estável ✗')} estáveis ✗ na base")
+    if categoria in ("estável ✓", "estável ✗", "sensível"):
+        return (f"{categoria}: {quantos('situacao_nova', categoria)} na versão, "
+                f"{quantos('situacao_base', categoria)} na base")
+    if categoria in ("ganhos", "perdas"):
+        lista = comparacao[categoria]
+        texto = f"{categoria}: {len(lista)}"
+        return texto + (f" ({', '.join(lista)})" if lista else "")
+    mudaram = sum(1 for c in casos if c["mudou"])
+    return f"{categoria}: {mudaram if categoria == 'mudaram' else len(casos) - mudaram}"
+
+
+def fato_do_caso(codigo, fatos):
+    """Texto curto com a situação real de um caso (ex.: 'C08: sensível na versão, ...')."""
+    for c in fatos["comparacao"]["casos"]:
+        if c["caso"] == codigo:
+            return f"{codigo}: {c['situacao_nova']} na versão, {c['situacao_base']} na base"
+    return f"{codigo}: não consta nos fatos"
+
+
+# ---------------------------------------------------------------------------
 # Partes prontas (executor)
 # ---------------------------------------------------------------------------
 def _pct(acertos, total):
