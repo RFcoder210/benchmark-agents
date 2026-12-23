@@ -14,6 +14,6 @@
 - git no OneDrive: `git -c windows.appendAtomically=false commit/push`.
 - Seis arquivos de `.claude/` mudaram em 23/12 às 12:44:38 (apelidos de modelo viraram nomes fixos), não pela sessão; fora dos commits até o usuário confirmar a origem.
 ## Aguardando o usuário
-- Confirmar as alterações em `.claude/`; T10.
+- Confirmar as alterações em `.claude/`; escolher o próximo objetivo.
 ## Ler se necessário
 - `.plano/historico/2026-12-conferencia-casos/ESTADO.md`.
