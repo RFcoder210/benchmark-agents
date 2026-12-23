@@ -183,6 +183,8 @@ try:
                      "44" not in avisos(pagina).replace("987", ""), avisos(pagina))
             conferir("simulado: sem acusação sobre a régua",
                      "Nenhuma afirmação sobre a régua" in "\n".join(x.value for x in pagina.success))
+            conferir("simulado: sem acusação sobre os casos",
+                     "Nenhuma afirmação sobre os casos" in "\n".join(x.value for x in pagina.success))
             conferir("simulado: grava 1 arquivo na pasta temporária", len(os.listdir(pasta_tmp)) == 1)
             conferir("simulado: mostra o caminho gravado",
                      any("Gravada em" in c.value for c in pagina.caption))
@@ -214,6 +216,19 @@ try:
             conferir("régua falsa: sem exceção", not pagina.exception, str(pagina.exception))
             conferir("régua falsa: aviso cita régua e perdas",
                      "régua" in avisos(pagina) and "perdas" in avisos(pagina), avisos(pagina))
+
+            # --- Frase falsa sobre um caso ---
+            redator.chamar_modelo = lambda mensagens: {
+                "texto": "O C08 é estável.", "tokens_entrada": 10, "tokens_saida": 5}
+            pagina = AppTest.from_file(PAGINA, default_timeout=60)
+            pagina.run()
+            seletor(pagina, "Execução").select("v15-repeticao")
+            seletor(pagina, "Base").select("v15")
+            pagina.run()
+            botao(pagina, "Gerar análise").click().run()
+            conferir("caso falso: sem exceção", not pagina.exception, str(pagina.exception))
+            conferir("caso falso: aviso cita casos e C08",
+                     "casos" in avisos(pagina) and "C08" in avisos(pagina), avisos(pagina))
 
             # --- Redator que levanta exceção ---
             for arquivo in os.listdir(pasta_tmp):

@@ -199,6 +199,51 @@ try:
                      and "## Verificação dos números" in md)
         bloco("regua", t_regua)
 
+        def t_casos():
+            ambiente.conferir_ollama = lambda: None
+            ambiente.versao_ollama = lambda: "0.40.4"
+            titulo = "## Verificação das afirmações sobre os casos"
+
+            def rodar(frase, extras=()):
+                time.sleep(1.1)  # o nome do arquivo usa segundos
+                redator.chamar_modelo = lambda mensagens: {
+                    "texto": frase, "tokens_entrada": 10, "tokens_saida": 5}
+                antes = set(os.listdir(pasta_temp))
+                with contextlib.redirect_stdout(io.StringIO()) as saida:
+                    analisar.main(["--versao", "v15-repeticao", "--base", "v15", *extras])
+                novos = set(os.listdir(pasta_temp)) - antes
+                texto = ler(os.path.join(pasta_temp, novos.pop()))
+                secao = texto.split(titulo)[1].split("## Como foi gerada")[0] if titulo in texto else ""
+                return texto, secao, saida.getvalue()
+
+            texto, secao, saida = rodar(
+                "Todos os 15 casos permaneceram estáveis. A régua decidiu MANTER v15.")
+            conferir("casos: seção presente", titulo in texto)
+            conferir("casos: lista 1 item com 'estáveis' e '14'",
+                     secao.count("\n- ") == 1 and "estáveis" in secao and "14" in secao, secao)
+            conferir("casos: seção vem depois da régua e antes de 'Como foi gerada'",
+                     texto.find("## Verificação das afirmações sobre a régua") < texto.find(titulo)
+                     < texto.find("## Como foi gerada"))
+            conferir("casos: main imprime 'contradizem os fatos: 1'",
+                     "sobre os casos que contradizem os fatos: 1" in saida, saida)
+
+            texto, secao, saida = rodar("Há 14 casos estáveis e 1 sensível (C08).")
+            conferir("casos: diz que nenhuma contradiz",
+                     "Nenhuma afirmação sobre os casos contradiz os fatos." in secao, secao)
+            conferir("casos: main imprime 'nenhuma contradiz'",
+                     "Afirmações sobre os casos: nenhuma contradiz os fatos." in saida, saida)
+
+            texto, _, _ = rodar("Não é usado.", ["--sem-modelo"])
+            conferir("casos: --sem-modelo sem a seção nova", titulo not in texto)
+
+            # chamada antiga com 5 argumentos posicionais
+            md = analisar.montar_markdown(
+                fatos, {"texto": "Acertou 44/45.", "tokens_entrada": 1, "tokens_saida": 2,
+                        "tempo_s": 1.5, "modelo": "m"}, [], "0.40.4", [])
+            conferir("casos: 5 argumentos posicionais sem a seção nova",
+                     titulo not in md and "## Verificação das afirmações sobre a régua" in md)
+        bloco("casos", t_casos)
+
         def t_determinismo():
             a, b = analisar.fatos_em_markdown(fatos), analisar.fatos_em_markdown(fatos)
             conferir("fatos_em_markdown determinístico", a == b)

@@ -181,11 +181,12 @@ def _comando_equivalente(fatos, sem_modelo):
 
 
 def montar_markdown(fatos, redacao=None, sem_lastro=None, versao_ollama=None,
-                    regua_errada=None):
+                    regua_errada=None, casos_errados=None):
     """Monta o documento final. redacao é o dicionário de redator.redigir()
     (ou None com --sem-modelo); sem_lastro é a lista de números sem lastro;
     regua_errada é a lista de afirmações sobre a régua que contradizem os fatos
-    (None = não conferida, a seção não aparece)."""
+    (None = não conferida, a seção não aparece); casos_errados é o mesmo para as
+    afirmações sobre os casos."""
     hoje = datetime.now().strftime("%d/%m/%Y")
     versao, base = fatos["versao"]["rotulo"], fatos["base"]["rotulo"]
     linhas = [f"# Análise de {versao} contra {base} — {hoje}", "",
@@ -210,6 +211,15 @@ def montar_markdown(fatos, redacao=None, sem_lastro=None, versao_ollama=None,
                     linhas.append(f'- "{item["trecho"]}" — fato: {item["fato"]}')
             else:
                 linhas.append("Nenhuma afirmação sobre a régua contradiz os fatos.")
+        # Terceira conferência: contagens por situação e casos citados pelo código.
+        if casos_errados is not None:
+            linhas += ["", "## Verificação das afirmações sobre os casos", ""]
+            if casos_errados:
+                linhas.append("Afirmações que contradizem os fatos:")
+                for item in casos_errados:
+                    linhas.append(f'- "{item["trecho"]}" — fato: {item["fato"]}')
+            else:
+                linhas.append("Nenhuma afirmação sobre os casos contradiz os fatos.")
     linhas += ["", "## Como foi gerada", ""]
     if redacao is None:
         linhas.append("- Modelo: nenhum (--sem-modelo)")
@@ -243,15 +253,17 @@ def main(argv=None):
     except ValueError as erro:
         sys.exit(str(erro))
 
-    redacao = sem_lastro = versao_ollama = regua_errada = None
+    redacao = sem_lastro = versao_ollama = regua_errada = casos_errados = None
     if not opcoes.sem_modelo:
         ambiente.conferir_ollama()
         versao_ollama = ambiente.versao_ollama()
         redacao = redator.redigir(fatos)
         sem_lastro = redator.numeros_sem_lastro(redacao["texto"], fatos)
         regua_errada = redator.afirmacoes_erradas_da_regua(redacao["texto"], fatos)
+        casos_errados = redator.afirmacoes_erradas_sobre_casos(redacao["texto"], fatos)
 
-    markdown = montar_markdown(fatos, redacao, sem_lastro, versao_ollama, regua_errada)
+    markdown = montar_markdown(fatos, redacao, sem_lastro, versao_ollama, regua_errada,
+                               casos_errados)
     caminho = gravar_analise(markdown, opcoes.versao, opcoes.base)
     print(f"Análise gravada em {caminho}")
     if redacao is not None:
@@ -263,6 +275,10 @@ def main(argv=None):
             print(f"Afirmações sobre a régua que contradizem os fatos: {len(regua_errada)}")
         else:
             print("Afirmações sobre a régua: nenhuma contradiz os fatos.")
+        if casos_errados:
+            print(f"Afirmações sobre os casos que contradizem os fatos: {len(casos_errados)}")
+        else:
+            print("Afirmações sobre os casos: nenhuma contradiz os fatos.")
     return caminho
 
 

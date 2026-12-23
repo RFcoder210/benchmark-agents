@@ -109,12 +109,13 @@ if gerar:
             redacao = redator.redigir(dados)
             sem_lastro = redator.numeros_sem_lastro(redacao["texto"], dados)
             regua_errada = redator.afirmacoes_erradas_da_regua(redacao["texto"], dados)
+            casos_errados = redator.afirmacoes_erradas_sobre_casos(redacao["texto"], dados)
             markdown = analisar.montar_markdown(dados, redacao, sem_lastro, versao_servidor,
-                                                regua_errada)
+                                                regua_errada, casos_errados)
             caminho = analisar.gravar_analise(markdown, versao, base)
         st.session_state["analise_gerada"] = {
             "chave": chave, "redacao": redacao, "sem_lastro": sem_lastro, "regua_errada": regua_errada,
-            "caminho": caminho}
+            "casos_errados": casos_errados, "caminho": caminho}
     except Exception as erro:  # qualquer falha do modelo ou da gravação
         st.session_state.pop("analise_gerada", None)
         st.error(f"Não foi possível gerar a análise: {erro}")
@@ -134,6 +135,12 @@ if guardada and guardada["chave"] == chave:
         st.warning("Afirmações sobre a régua que contradizem os fatos:\n\n" + itens)
     else:
         st.success("Nenhuma afirmação sobre a régua contradiz os fatos.")
+    # .get: um resultado guardado antes desta conferência não tem a chave.
+    if guardada.get("casos_errados"):
+        itens = "\n".join(f'- "{i["trecho"]}" — fato: {i["fato"]}' for i in guardada["casos_errados"])
+        st.warning("Afirmações sobre os casos que contradizem os fatos:\n\n" + itens)
+    else:
+        st.success("Nenhuma afirmação sobre os casos contradiz os fatos.")
     st.caption(f"Gravada em {guardada['caminho']}")
     st.caption(f"{redacao['tokens_entrada']} tokens de entrada, {redacao['tokens_saida']} de saída, "
                f"{redacao['tempo_s']} s.")

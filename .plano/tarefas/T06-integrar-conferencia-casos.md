@@ -58,4 +58,12 @@
 - Não abrir o conjunto oculto; não gravar no CSV; não chamar o modelo.
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+CONCLUÍDA em 23/12/2026.
+
+- Feito: `montar_markdown()` ganhou `casos_errados` (último parâmetro, padrão None) e a seção "Verificação das afirmações sobre os casos"; `main()` imprime o resultado; a página Análise mostra aviso ou sucesso (lê com `.get`). A conferência só informa.
+- Arquivos: `analisar.py`, `app_pages/analise.py`, `testar_analisar.py`, `testar_analise.py`.
+- `testar_analisar.py`: 51/51 (antes 43), código 0. `testar_analise.py`: 46/46 (antes 43), código 0.
+- `testar_redator.py`: 163/163, código 0. Com a saída redirecionada é preciso `PYTHONIOENCODING=utf-8`: sem isso ele sai com código 1 ao imprimir o símbolo de "estável" na codificação do Windows (o arquivo está em "Não alterar" e não foi mexido).
+- `testar_dashboard.py`: 43/43, código 0.
+- `analisar.py --versao v15-repeticao --base v15 --sem-modelo`: código 0; o arquivo gerado não tinha a seção nova e foi apagado; `git status --short resultados/` vazio.
+- Nenhuma verificação existente precisou de ajuste de contagem. Modelo não chamado; sem commit.
