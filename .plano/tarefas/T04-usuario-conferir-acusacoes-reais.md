@@ -55,4 +55,16 @@ A função `redator.afirmacoes_erradas_sobre_casos()` (T03) passou nos testes co
 - O arquivo de 06/12 foi gerado com `--sem-modelo`: 0 acusações é o esperado (não há texto do modelo).
 
 ## Resultado
-(preenchido ao terminar: tabela com o veredito do usuário e as decisões de conserto)
+CONCLUIDA em 23/12/2026. Veredito do usuário em 23/12/2026: "As duas verdadeiras".
+
+| Análise | Acusações | Trecho | Fato | Veredito do usuário |
+|---|---|---|---|---|
+| 2026-12-06_193459 | 0 | (sem texto do modelo) | - | - |
+| 2026-12-08_174959 | 1 | Todos os 15 casos que foram testados permaneceram estáveis | 14 estáveis ✓ e 0 estáveis ✗ na versão e na base | verdadeira |
+| 2026-12-08_180114 | 0 | - | - | - |
+| 2026-12-08_182005 | 1 | Todos os casos permaneceram estáveis | 14 estáveis ✓ e 0 estáveis ✗ na versão e na base | verdadeira |
+| 2026-12-08_183716 | 0 | - | - | - |
+| 2026-12-14_124034 | 0 | - | - | - |
+
+- Nenhum alarme falso; nenhum conserto pedido.
+- As frases não acusadas com número ou caso foram listadas e lidas pela sessão, que não achou contagem ou situação falsa; o usuário não apontou nenhuma.
