@@ -1,0 +1,783 @@
+{
+  "projeto": "Benchmark de agentes",
+  "semana_inicio": "21/12/2026",
+  "versao": "1.0",
+  "atualizado_em": "23/12/2026",
+  "status": "objetivo conferência das afirmações sobre os casos concluído em 23/12/2026 (T10) e arquivado; próximo objetivo ainda não escolhido",
+  "como_ler": "Este relatório é material de estudo, não ata. Comece pelo mapa (seção 2), que mostra todas as peças do projeto e destaca em verde o que mudou na semana. Depois leia cada lição da seção 3: o problema, a ideia, o funcionamento e o trecho real do código. No fim, responda às perguntas da seção 8 sem olhar; as respostas estão na última página. Todo termo técnico é explicado na primeira vez que aparece e está reunido no glossário.",
+  "resumo": [
+    "Em 23/12/2026 (Dia 25), única sessão da semana até agora, você concluiu o objetivo <b>conferência das afirmações sobre os casos</b>: as tarefas T03 a T10 foram fechadas e os 6 critérios, aprovados.",
+    "O analista ganhou uma <b>terceira verificação</b>. Ela pega o número certo ligado à coisa errada, como \"15 casos estáveis\" quando 15 é o total e os estáveis são 14.",
+    "Aplicada às 6 análises já gravadas, ela fez <b>2 acusações, e você julgou as duas verdadeiras</b>. Os resultados viraram teste.",
+    "A verificação aparece no arquivo da análise e na página Análise, e só informa. Uma nova análise real recebeu <b>nota 5</b>, mas o texto saiu idêntico ao de 14/12/2026: ela confirma a integração, não testa um texto inédito.",
+    "As partes de apoio (T01 e T02) são de <b>17/12/2026</b>, na semana anterior. Como a última edição daquele relatório é de 16/12/2026, elas aparecem aqui, com a data correta.",
+    "O próximo objetivo ficou para outro dia, por decisão sua."
+  ],
+  "mapa": {
+    "texto": "O projeto tem três camadas. Na <b>interface</b> ficam o painel e as suas três páginas; na <b>lógica</b>, o benchmark, a régua, os fatos e o redator; nos <b>dados</b>, o CSV e o log. O Ollama fica fora do projeto e roda o modelo. A novidade da semana entra na metade \"confere\" do <b>redator</b>, que ganhou a terceira verificação, a das afirmações sobre os casos (lição 3.1). Ela aparece em dois lugares, por isso também estão em verde o <b>analisar.py</b>, que a grava numa seção própria do arquivo, e a <b>página Análise</b>, que a mostra como aviso ou sucesso (lição 3.3). Nenhuma seta mudou: a peça nova mora dentro de caixas que já existiam. Simplificações da figura: a página Análise também chama fatos.py e redator.py diretamente; e duas setas curtas ficaram sem rótulo: execucao.py \"inicia em segundo plano\" o benchmark, que \"grava 45 linhas\" no CSV.",
+    "diagrama": {
+      "titulo": "Mapa do projeto em 23/12/2026: quem chama quem. Em verde, o que mudou na semana (redator, analisar.py e página Análise).",
+      "colunas": 4,
+      "folga_horizontal": 24,
+      "nos": [
+        {
+          "id": "voce",
+          "texto": "Você\nabre o painel no navegador",
+          "linha": 0,
+          "coluna": 1,
+          "largura": 2,
+          "tipo": "externo"
+        },
+        {
+          "id": "painel",
+          "texto": "Painel (app.py)\nmenu com três páginas",
+          "linha": 1,
+          "coluna": 1,
+          "largura": 2
+        },
+        {
+          "id": "pagina",
+          "texto": "Página Análise\nfatos, texto e avisos",
+          "linha": 2,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "visao",
+          "texto": "Visão geral\ndashboard.py",
+          "linha": 2,
+          "coluna": 1
+        },
+        {
+          "id": "log",
+          "texto": "Log da execução\nrelido a cada 2 s",
+          "linha": 2,
+          "coluna": 2,
+          "tipo": "dados"
+        },
+        {
+          "id": "executar",
+          "texto": "Página Executar\nbotão e progresso",
+          "linha": 2,
+          "coluna": 3
+        },
+        {
+          "id": "analisar",
+          "texto": "analisar.py\nmonta e grava a análise",
+          "linha": 3,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "csv",
+          "texto": "resultados.csv\ntodas as execuções",
+          "linha": 3,
+          "coluna": 1,
+          "tipo": "dados"
+        },
+        {
+          "id": "bench",
+          "texto": "Benchmark\nbenchmark.py",
+          "linha": 3,
+          "coluna": 2
+        },
+        {
+          "id": "regras",
+          "texto": "Regras e processo\nexecucao.py",
+          "linha": 3,
+          "coluna": 3
+        },
+        {
+          "id": "fatos",
+          "texto": "Fatos\nfatos.py",
+          "linha": 4,
+          "coluna": 1
+        },
+        {
+          "id": "redator",
+          "texto": "Redator\nredige e confere",
+          "linha": 5,
+          "coluna": 0,
+          "tipo": "novo"
+        },
+        {
+          "id": "regua",
+          "texto": "Régua\ncomparar_versoes.py",
+          "linha": 5,
+          "coluna": 1
+        },
+        {
+          "id": "agente",
+          "texto": "Agente de gastos\nagente.py",
+          "linha": 5,
+          "coluna": 2
+        },
+        {
+          "id": "ollama",
+          "texto": "Ollama 0.40.4\nservidor local",
+          "linha": 6,
+          "coluna": 1,
+          "tipo": "externo"
+        }
+      ],
+      "ligacoes": [
+        {
+          "de": "voce",
+          "para": "painel"
+        },
+        {
+          "de": "painel",
+          "para": "pagina"
+        },
+        {
+          "de": "painel",
+          "para": "visao"
+        },
+        {
+          "de": "painel",
+          "para": "executar"
+        },
+        {
+          "de": "executar",
+          "para": "regras"
+        },
+        {
+          "de": "regras",
+          "para": "bench"
+        },
+        {
+          "de": "bench",
+          "para": "log",
+          "rotulo": "escreve"
+        },
+        {
+          "de": "log",
+          "para": "executar"
+        },
+        {
+          "de": "bench",
+          "para": "csv"
+        },
+        {
+          "de": "csv",
+          "para": "visao",
+          "rotulo": "lido"
+        },
+        {
+          "de": "csv",
+          "para": "fatos",
+          "rotulo": "lido"
+        },
+        {
+          "de": "pagina",
+          "para": "analisar",
+          "rotulo": "usa"
+        },
+        {
+          "de": "analisar",
+          "para": "fatos"
+        },
+        {
+          "de": "analisar",
+          "para": "redator",
+          "rotulo": "pede o texto"
+        },
+        {
+          "de": "fatos",
+          "para": "regua",
+          "rotulo": "reaproveita"
+        },
+        {
+          "de": "bench",
+          "para": "agente"
+        },
+        {
+          "de": "agente",
+          "para": "ollama",
+          "rotulo": "pergunta"
+        },
+        {
+          "de": "redator",
+          "para": "ollama",
+          "rotulo": "pede"
+        }
+      ]
+    },
+    "componentes": [
+      {
+        "nome": "Painel (app.py)",
+        "o_que_e": "o programa em Streamlit que você abre no navegador. Ele só monta o menu e entrega cada página: Visão geral, Executar e Análise.",
+        "analogia": "a recepção de um prédio, que indica a sala certa."
+      },
+      {
+        "nome": "Visão geral (dashboard.py)",
+        "o_que_e": "a página dos gráficos. Ela só lê o CSV e nunca grava nada."
+      },
+      {
+        "nome": "Página Executar",
+        "o_que_e": "a tela do botão. Mostra se o ambiente está pronto, pede a confirmação e exibe o progresso."
+      },
+      {
+        "nome": "Regras e processo (execucao.py)",
+        "o_que_e": "as decisões e o encanamento por trás do botão, sem nenhuma tela. É o que realmente lança e acompanha o benchmark."
+      },
+      {
+        "nome": "Benchmark (benchmark.py)",
+        "o_que_e": "aplica os 15 casos de teste ao agente, em 3 ordens dos exemplos, compara com o gabarito e grava o resultado no CSV e as respostas cruas em resultados/brutos_*.json."
+      },
+      {
+        "nome": "Agente (agente.py) e Ollama",
+        "o_que_e": "o aluno avaliado. O agente monta a pergunta; o Ollama é o programa que roda o modelo de linguagem no seu computador, de graça e sem internet. O mesmo Ollama 0.40.4 também atende o redator do analista. O agente de gastos não mudou neste objetivo."
+      },
+      {
+        "nome": "resultados.csv e o log",
+        "o_que_e": "dois arquivos. O CSV guarda tudo para sempre; o log é passageiro e serve só para a página saber quanto a execução já andou. O analista só lê o CSV: na análise real de 23/12/2026 ele ficou intacto."
+      },
+      {
+        "nome": "Fatos (fatos.py)",
+        "o_que_e": "o primeiro módulo do agente analista. Lê o CSV e as respostas cruas, descarta o conjunto oculto já na leitura e devolve, sem modelo nenhum, o resumo de uma execução e a comparação dela com a base, inclusive a situação de cada caso. Não mudou nesta semana. Testado por testar_fatos.py (67 verificações).",
+        "analogia": "o contador da escola: soma as notas e preenche o boletim, mas não escreve o parecer."
+      },
+      {
+        "nome": "Régua (comparar_versoes.py)",
+        "o_que_e": "já existia desde outubro: compara duas versões caso a caso e decide se a nova é aprovada. Não mudou nesta semana; serviu de fonte independente para conferir a análise real de 23/12/2026."
+      },
+      {
+        "nome": "Redator (redator.py)",
+        "o_que_e": "a metade do analista que fala com o modelo. Transforma os fatos num texto curto, envia esse texto com o prompt do analista ao qwen3:4b-instruct (temperatura 0) e confere o resultado. Agora são três conferências: números, régua e, desde 23/12/2026, casos. O prompt não mudou. testar_redator.py: 163 de 163 (eram 105 em 16/12/2026).",
+        "analogia": "o repórter que só escreve com os números da apuração, e o revisor que confere cada número, cada julgamento e, agora, a quem cada número se refere.",
+        "novo": true
+      },
+      {
+        "nome": "analisar.py",
+        "o_que_e": "a porta de saída pela linha de comando. Junta fatos, texto e verificações num Markdown e o grava em resultados/analises/. Em 23/12/2026 ganhou a seção \"Verificação das afirmações sobre os casos\" e gerou uma nova análise real. testar_analisar.py: 51 de 51 (eram 43).",
+        "novo": true
+      },
+      {
+        "nome": "Página Análise (app_pages/analise.py)",
+        "o_que_e": "a porta de saída pelo painel. Mostra os fatos sem modelo nenhum; o botão \"Gerar análise\" só fica ligado com o Ollama 0.40.4 no ar. Em 23/12/2026 passou a mostrar também o resultado da conferência dos casos. testar_analise.py: 46 de 46 (eram 43). Ela ainda não foi aberta no navegador depois dessa mudança: só os testes automáticos a conferiram.",
+        "novo": true
+      },
+      {
+        "nome": "Hook testar-ao-editar (.claude/hooks/)",
+        "o_que_e": "não faz parte do programa, e sim da oficina: um script que o Claude Code roda sozinho logo depois de editar um arquivo, e que executa só os testes sem modelo ligados a esse arquivo. Não mudou nesta semana; desde 08/12/2026 ele já conhece os testes do analista.",
+        "analogia": "o inspetor da linha de montagem, que confere cada peça assim que ela sai da máquina."
+      }
+    ]
+  },
+  "licoes": [
+    {
+      "titulo": "A terceira verificação: o número certo ligado à coisa errada",
+      "data": "23/12/2026",
+      "sessao": "Dia 25",
+      "em_uma_frase": "afirmacoes_erradas_sobre_casos liga cada número ou código de caso à palavra de situação mais próxima e compara essa ligação com os fatos.",
+      "problema": "Em 08/12/2026 o modelo escreveu que todos os 15 casos permaneceram estáveis. Eram 14 estáveis e 1 sensível, o C08. A frase passou porque a primeira verificação só pergunta se o número existe nos fatos, e 15 existe: é o total de casos. O número tinha <b>lastro</b> (existe nos fatos), mas a <b>atribuição</b> (a que ele se refere) estava errada. A segunda verificação também não ajudava, porque só lê frases sobre a régua.",
+      "ideia": "Transformar a frase em <b>pares</b> (item, categoria) e conferir cada par. O item é um número, um código como C08 ou um <b>quantificador</b> (palavra que vale por um número: \"nenhum\" é 0, \"todos os casos\" é o total). A categoria é uma situação: estáveis, sensível, mudaram, ganhos, perdas. Para decidir quem se liga a quem, usa-se a <b>proximidade</b>: vale a palavra de situação mais próxima, com no máximo 5 palavras no meio. É uma <b>heurística</b> (regra prática que acerta na maioria das vezes, sem garantia). Analogia: numa nota fiscal, todos os valores podem existir no caixa e, ainda assim, um deles estar na linha do produto errado.",
+      "como_funciona": [
+        "<b>Preparação feita na semana anterior.</b> As partes de apoio (pares_no_trecho, as listas de palavras e as contagens, T01) e o esqueleto com os testes (T02) são de 17/12/2026. Não entraram no relatório daquela semana, cuja última edição é de 16/12/2026; por isso são explicadas aqui, com a data correta.",
+        "frases_do_texto corta o texto em trechos curtos, de preferência com uma afirmação cada, e ignora os títulos.",
+        "pares_no_trecho procura as palavras de situação, das mais específicas para as mais gerais. Ao achar uma, apaga o pedaço encontrado; assim, \"ganhos de casos estáveis\" conta como ganhos e não conta de novo como estáveis.",
+        "Depois procura os itens e ignora os números que não são contagens: frações (44/45), decimais (7,08) e rótulos (v15).",
+        "Para cada item, conta as palavras até cada situação e fica com a mais próxima. Em caso de empate, vence a que vem depois do item. Exemplo: \"14 estáveis, 1 sensível (C08)\" vira (14, estáveis), (1, sensível) e (C08, sensível). O 1 está colado nas duas palavras, e o desempate escolhe \"sensível\".",
+        "A função principal compara cada par com os fatos, como mostra a figura. Um valor é aceito se bater com a versão <b>ou</b> com a base, para não acusar frases que falam da base."
+      ],
+      "diagrama": {
+        "titulo": "O caminho de um par (item, categoria). Códigos de caso desconhecidos ou em frase com negação são pulados, sem acusação. pares_no_trecho está em branco porque é de 17/12/2026, semana anterior.",
+        "colunas": 3,
+        "folga_horizontal": 36,
+        "nos": [
+          {
+            "id": "t",
+            "texto": "Trecho do texto\numa afirmação",
+            "linha": 0,
+            "coluna": 1,
+            "tipo": "dados"
+          },
+          {
+            "id": "p",
+            "texto": "pares_no_trecho\nliga item e situação",
+            "linha": 1,
+            "coluna": 1
+          },
+          {
+            "id": "n",
+            "texto": "É número?",
+            "linha": 2,
+            "coluna": 1,
+            "tipo": "decisao"
+          },
+          {
+            "id": "v",
+            "texto": "Valor aceito?",
+            "linha": 3,
+            "coluna": 0,
+            "tipo": "decisao"
+          },
+          {
+            "id": "a",
+            "texto": "Acusa\nguarda trecho e fato",
+            "linha": 3,
+            "coluna": 1,
+            "tipo": "novo"
+          },
+          {
+            "id": "s",
+            "texto": "Situação bate?",
+            "linha": 3,
+            "coluna": 2,
+            "tipo": "decisao"
+          },
+          {
+            "id": "k1",
+            "texto": "Nada a apontar\npróximo par",
+            "linha": 4,
+            "coluna": 0
+          },
+          {
+            "id": "k2",
+            "texto": "Nada a apontar\npróximo par",
+            "linha": 4,
+            "coluna": 2
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "t",
+            "para": "p"
+          },
+          {
+            "de": "p",
+            "para": "n"
+          },
+          {
+            "de": "n",
+            "para": "v",
+            "rotulo": "sim"
+          },
+          {
+            "de": "n",
+            "para": "s",
+            "rotulo": "é código"
+          },
+          {
+            "de": "v",
+            "para": "a",
+            "rotulo": "não"
+          },
+          {
+            "de": "s",
+            "para": "a",
+            "rotulo": "não"
+          },
+          {
+            "de": "v",
+            "para": "k1",
+            "rotulo": "sim"
+          },
+          {
+            "de": "s",
+            "para": "k2",
+            "rotulo": "sim"
+          }
+        ]
+      },
+      "codigo": {
+        "arquivo": "redator.py",
+        "linha_inicial": 508,
+        "linha_final": 540,
+        "explicacao": [
+          "Linhas 510 a 512: get busca \"comparacao\" sem quebrar se a chave não existir. Sem comparação não há o que conferir, e a função devolve uma lista vazia.",
+          "Linha 513: contagens diz, para cada categoria, quais valores são aceitos. Nos fatos de hoje, \"estáveis\" aceita só 14 e \"sensível\" aceita só 1.",
+          "Linha 514: total é o número de casos (15). É quanto vale \"todos os casos\".",
+          "Linhas 516 e 517: um <b>dicionário por compreensão</b> liga cada código ao conjunto das suas situações na versão e na base. Para o C08, que é sensível nas duas, o conjunto tem um único elemento, porque conjuntos não repetem valores.",
+          "Linha 519: erradas começa vazia e recebe as acusações.",
+          "Linha 520: o laço de fora percorre os trechos do texto.",
+          "Linha 522: o laço de dentro percorre os pares do trecho. Cada par é desempacotado em duas variáveis, item e categoria.",
+          "Linha 523: fato = None quer dizer \"até agora, nenhuma contradição\".",
+          "Linha 525: isinstance pergunta o tipo do item. Se é int, é uma contagem; se não, é o texto de um código.",
+          "Linhas 527 e 528: se o número não está entre os aceitos, o fato correto é escrito. É aqui que \"15 estáveis\" cai.",
+          "Linhas 529 e 530: o ramo dos códigos só roda se o caso existe, se a categoria fala da situação de um caso (ganhos não fala) e se o trecho não tem negação.",
+          "Linhas 533 e 534: o sinal &amp; faz a <b>interseção</b>, ou seja, o que os dois conjuntos têm em comum. Para \"o C08 é estável\", de um lado há só sensível e do outro só estável: a interseção é vazia, vale falso, e o not a transforma em contradição.",
+          "Linhas 537 a 539: se houve contradição, guarda o trecho e o fato. O break encerra só o laço de dentro: a função passa ao trecho seguinte, e cada trecho é acusado no máximo uma vez.",
+          "Linha 540: devolve as acusações na ordem do texto."
+        ],
+        "trecho": "    # --- a. Preparação: o que os fatos dizem -------------------------------\n    # Sem comparação (ex.: fatos incompletos), não há casos para conferir.\n    comparacao = fatos.get(\"comparacao\")\n    if not comparacao:\n        return []\n    contagens = contagens_por_situacao(fatos)     # categoria -> valores aceitos\n    total = len(comparacao[\"casos\"])              # quanto vale \"todos os casos\"\n    # Código do caso -> conjunto com a situação dele na versão e na base.\n    situacoes = {c[\"caso\"]: {c[\"situacao_nova\"], c[\"situacao_base\"]}\n                 for c in comparacao[\"casos\"]}\n\n    erradas = []\n    for trecho in frases_do_texto(texto):\n        # --- b. Confere cada par (item, categoria) do trecho ---------------\n        for item, categoria in pares_no_trecho(trecho, total):\n            fato = None          # fica None enquanto o par não contradiz nada\n\n            if isinstance(item, int):\n                # Número: tem de ser um dos valores aceitos da categoria.\n                if item not in contagens[categoria]:\n                    fato = fato_da_contagem(categoria, fatos)\n            elif (item in situacoes and categoria in SITUACOES_DE_CASO\n                    and not tem_negacao(trecho)):\n                # Código de caso: a situação dita e a real têm algo em comum?\n                # Interseção vazia (conjunto vazio vale False) = contradição.\n                if not (situacoes[item] & SITUACOES_DE_CASO[categoria]):\n                    fato = fato_do_caso(item, fatos)\n\n            # --- c. Guarda o primeiro erro e passa ao trecho seguinte -------\n            if fato is not None:\n                erradas.append({\"trecho\": trecho, \"fato\": fato})\n                break\n    return erradas"
+      },
+      "python": [
+        "<b>Laço dentro de laço</b>: para cada trecho, percorre todos os pares daquele trecho.",
+        "<b>isinstance(x, int)</b>: verdadeiro se x é um número inteiro.",
+        "<b>Conjunto (set)</b>: coleção sem repetição e sem ordem, escrita entre chaves, como {14, 15}.",
+        "<b>break</b>: sai do laço mais interno em que está; o laço de fora continua."
+      ],
+      "alternativas": [
+        "Descartado: mudar o PROMPT_ANALISTA para o modelo não errar. O objetivo proibia mexer no prompt; no modelo de 4B, uma regra nova já havia desfeito outra em 08/12/2026."
+      ],
+      "como_sabemos": "A tabela de testes escrita em 17/12/2026, antes da função, tem 22 frases, com pares de certo e errado: \"Há 14 casos estáveis\" dá 0 acusações e \"Há 2 casos sensíveis\" dá 1. Outros testes trocam a situação do C08 numa cópia dos fatos. testar_redator.py foi de 105 para 126 na T01 (17/12/2026) e para 157 na T03 (23/12/2026). Sobre a autoria: você tentou escrever a função antes, mas a sua versão não chegou ao arquivo em disco; então pediu que a sessão a escrevesse e explicasse linha a linha."
+    },
+    {
+      "titulo": "Do texto falso ao texto real: o seu veredito virou teste",
+      "data": "23/12/2026",
+      "sessao": "Dia 25",
+      "em_uma_frase": "A função foi aplicada às 6 análises já gravadas, você julgou cada acusação, e o resultado ficou fixado num teste que roda sempre.",
+      "problema": "As 22 frases da tabela foram escolhidas por quem projetou a função. Elas provam que o roteiro foi seguido, mas não que ele serve para o texto que o modelo realmente escreve. Em 14/12/2026 isso já havia aparecido: a conferência da régua passou em todos os testes e, na análise real gerada depois, deu um alarme falso, o da frase com \"exceto\".",
+      "ideia": "Usar dados reais e um <b>veredito humano</b> (uma pessoa decide se a acusação é justa). O código não pode ser juiz de si mesmo: se ele decidisse o que é certo, sempre concordaria consigo. Depois, o veredito vira <b>teste de regressão</b> (teste que avisa se algo que funcionava deixou de funcionar). Analogia: a prova corrigida pelo professor passa a ser o gabarito das próximas correções.",
+      "como_funciona": [
+        "Na T04, a função leu as 6 análises gravadas, de 06/12 a 14/12/2026, sem chamar o modelo. A de 06/12 não tem texto do modelo.",
+        "Houve 2 acusações, ambas em análises de 08/12/2026: \"Todos os 15 casos que foram testados permaneceram estáveis\" e \"Todos os casos permaneceram estáveis\". A segunda não tem algarismo nenhum; quem a pegou foi o quantificador \"todos os casos\".",
+        "Você julgou: as duas são verdadeiras. O fato mostrado ao lado de cada uma era o mesmo: 14 casos estáveis certos e nenhum estável errado, tanto na versão quanto na base; o caso que falta para 15 é o C08, sensível. Nenhum alarme falso, logo nenhum conserto na T05.",
+        "As frases não acusadas também foram lidas pela sessão, que não achou contagem ou situação falsa. Sem essa leitura, só saberíamos dos falsos positivos, e não dos falsos negativos.",
+        "Na T05, o resultado das 6 análises entrou em testar_redator.py. Os arquivos de análise são só lidos, nunca alterados."
+      ],
+      "codigo": {
+        "arquivo": "testar_redator.py",
+        "linha_inicial": 429,
+        "linha_final": 452,
+        "explicacao": [
+          "Linhas 434 a 441: o gabarito. A chave é a data e a hora do arquivo; o valor é uma lista com uma palavra esperada para cada acusação. Lista vazia quer dizer \"nenhuma acusação\".",
+          "Linha 442: items() entrega a chave e o valor de cada entrada.",
+          "Linha 443: glob procura o arquivo pelo nome, e [0] pega o primeiro resultado. Se o arquivo sumir, o teste quebra, o que é desejável.",
+          "Linhas 444 e 445: abre a análise e lê o conteúdo.",
+          "Linhas 447 e 448: recorta só o texto do modelo. Sem isso, a função leria também os fatos e as verificações escritas pelo Python.",
+          "Linha 449: chama a função sobre o texto real.",
+          "Linha 450: exige duas coisas: a quantidade certa de acusações e a palavra esperada em cada trecho. zip anda pelas duas listas ao mesmo tempo, e all exige que tudo seja verdadeiro.",
+          "Linha 451: registra a verificação com um nome legível.",
+          "Linha 452: executa o bloco."
+        ],
+        "trecho": "def t_casos_analises_reais():\n    import glob\n    import re\n    # Veredito do usuário na T04 (23/12/2026): as 2 acusações são verdadeiras.\n    # Cada item: horário do arquivo -> palavra esperada no trecho de cada acusação.\n    esperado_real = {\n        \"2026-12-06_193459\": [],\n        \"2026-12-08_174959\": [\"estáveis\"],\n        \"2026-12-08_180114\": [],\n        \"2026-12-08_182005\": [\"estáveis\"],\n        \"2026-12-08_183716\": [],\n        \"2026-12-14_124034\": [],\n    }\n    for quando, palavras in esperado_real.items():\n        caminho = glob.glob(f\"resultados/analises/analise_v15-repeticao_vs_v15_{quando}.md\")[0]\n        with open(caminho, encoding=\"utf-8\") as arq:\n            md = arq.read()\n        # Só o texto do modelo; os títulos \"##\" que ele escreveu continuam no trecho.\n        trecho = md.split(\"## Análise (redigida pelo modelo)\")[1]\n        trecho = re.split(r\"^## (?:Verificação dos números|Como foi gerada)\", trecho, flags=re.M)[0]\n        r = redator.afirmacoes_erradas_sobre_casos(trecho, fatos)\n        ok = len(r) == len(palavras) and all(p in x[\"trecho\"] for p, x in zip(palavras, r))\n        conferir(f\"casos: análise real {quando} -> {len(palavras)}\", ok, r)\nbloco(\"análises reais (casos)\", t_casos_analises_reais)"
+      },
+      "python": [
+        "<b>zip(a, b)</b>: junta o primeiro item de a com o primeiro de b, o segundo com o segundo, e assim por diante.",
+        "<b>all(...)</b>: verdadeiro só se todos os itens forem verdadeiros. Com lista vazia também é verdadeiro; por isso a quantidade é conferida à parte."
+      ],
+      "como_sabemos": "As 6 análises deram o esperado: 0, 1, 0, 1, 0 e 0 acusações. testar_redator.py passou de 157 para 163 verificações. Limite: são só 6 textos, todos da mesma comparação (v15-repeticao contra v15), e 2 acusações são pouco para estimar uma taxa de erro."
+    },
+    {
+      "titulo": "Integrar sem quebrar o que existia, e a análise real",
+      "data": "23/12/2026",
+      "sessao": "Dia 25",
+      "em_uma_frase": "A terceira verificação entrou no arquivo e na página por um parâmetro opcional, e uma análise real confirmou que o caminho inteiro funciona.",
+      "problema": "A função pronta ainda não aparecia para ninguém. Era preciso levá-la ao analisar.py e à página Análise sem quebrar as chamadas e os testes que já usavam montar_markdown, e sem impedir a gravação de uma análise quando houvesse acusação.",
+      "ideia": "Acrescentar um <b>parâmetro opcional</b> no fim da lista: casos_errados=None. Quem chama do jeito antigo não precisa mudar nada; isso se chama <b>compatibilidade com versões anteriores</b>. E manter a regra <b>informar sem bloquear</b>: a conferência é por palavras e pode errar, então quem decide é o leitor. Analogia: acrescentar uma tomada nova na parede sem trocar as que já estão em uso.",
+      "como_funciona": [
+        "casos_errados tem três estados: <b>None</b> (não foi conferido, e a seção não aparece), <b>lista vazia</b> (foi conferido e está tudo certo) e <b>lista com itens</b> (há contradições). Confundir os dois primeiros seria grave: o arquivo diria \"nenhum erro\" sem ter conferido nada.",
+        "main chama as três verificações em sequência, sobre o mesmo texto, e passa os resultados a montar_markdown.",
+        "A página faz o mesmo e mostra um aviso (st.warning) ou uma mensagem de sucesso (st.success). Ela lê o resultado com get, porque uma análise guardada na sessão antes da mudança não tem essa chave.",
+        "Na T07, a sessão ligou o Ollama 0.40.4 e gerou uma análise real de v15-repeticao contra v15: 12 números citados, 0 sem lastro, 0 acusações da régua e 0 dos casos. Você deu nota 5.",
+        "O texto do modelo saiu <b>idêntico</b> ao de 14/12/2026. Os fatos, o prompt e a temperatura 0 eram os mesmos. Portanto, a análise confirma a <b>integração de ponta a ponta</b> (todas as peças ligadas, do CSV ao arquivo), mas não testa a verificação em um texto inédito."
+      ],
+      "diagrama": {
+        "titulo": "As três verificações leem o mesmo texto e só informam: a análise é gravada e mostrada de qualquer forma.",
+        "colunas": 3,
+        "folga_horizontal": 26,
+        "nos": [
+          {
+            "id": "t",
+            "texto": "Texto do modelo\nredigido a partir dos fatos",
+            "linha": 0,
+            "coluna": 1,
+            "tipo": "dados"
+          },
+          {
+            "id": "n",
+            "texto": "1. Números\no número existe?",
+            "linha": 1,
+            "coluna": 0
+          },
+          {
+            "id": "r",
+            "texto": "2. Régua\no julgamento está certo?",
+            "linha": 1,
+            "coluna": 1
+          },
+          {
+            "id": "c",
+            "texto": "3. Casos\no número é de quem?",
+            "linha": 1,
+            "coluna": 2,
+            "tipo": "novo"
+          },
+          {
+            "id": "l",
+            "texto": "Resultados das conferências\ninformam, não bloqueiam",
+            "linha": 2,
+            "coluna": 0,
+            "largura": 3
+          },
+          {
+            "id": "a",
+            "texto": "Arquivo da análise\numa seção para cada",
+            "linha": 3,
+            "coluna": 0,
+            "tipo": "dados"
+          },
+          {
+            "id": "p",
+            "texto": "Página Análise\naviso ou sucesso",
+            "linha": 3,
+            "coluna": 2,
+            "tipo": "novo"
+          }
+        ],
+        "ligacoes": [
+          {
+            "de": "t",
+            "para": "n"
+          },
+          {
+            "de": "t",
+            "para": "r"
+          },
+          {
+            "de": "t",
+            "para": "c"
+          },
+          {
+            "de": "n",
+            "para": "l"
+          },
+          {
+            "de": "r",
+            "para": "l"
+          },
+          {
+            "de": "c",
+            "para": "l"
+          },
+          {
+            "de": "l",
+            "para": "a"
+          },
+          {
+            "de": "l",
+            "para": "p"
+          }
+        ]
+      },
+      "codigo": {
+        "arquivo": "analisar.py",
+        "linha_inicial": 214,
+        "linha_final": 222,
+        "explicacao": [
+          "Linha 215: is not None, e não apenas if casos_errados. Uma lista vazia vale falso no if; sem o is not None, \"conferido e sem erros\" seria tratado como \"não conferido\".",
+          "Linha 216: += acrescenta várias linhas de uma vez: uma em branco, o título da seção e outra em branco.",
+          "Linha 217: aqui, sim, basta if casos_errados: a pergunta agora é se há algum item.",
+          "Linhas 218 a 220: uma linha para cada acusação, com o trecho e o fato correto lado a lado, para o leitor julgar.",
+          "Linhas 221 e 222: lista vazia, então o arquivo diz que nada contradiz os fatos."
+        ],
+        "trecho": "        # Terceira conferência: contagens por situação e casos citados pelo código.\n        if casos_errados is not None:\n            linhas += [\"\", \"## Verificação das afirmações sobre os casos\", \"\"]\n            if casos_errados:\n                linhas.append(\"Afirmações que contradizem os fatos:\")\n                for item in casos_errados:\n                    linhas.append(f'- \"{item[\"trecho\"]}\" — fato: {item[\"fato\"]}')\n            else:\n                linhas.append(\"Nenhuma afirmação sobre os casos contradiz os fatos.\")"
+      },
+      "python": [
+        "<b>Valor padrão</b>: em def f(a, b=None), quem chama f(1) recebe b como None.",
+        "<b>None e lista vazia</b>: os dois valem falso num if, mas significam coisas diferentes; is None os separa."
+      ],
+      "como_sabemos": "testar_analisar.py foi de 43 para 51 verificações, entre elas uma chamada antiga, com 5 argumentos, que continua sem a seção nova; testar_analise.py foi de 43 para 46. Nenhuma verificação antiga precisou de ajuste. Na T08, a suíte sem modelo passou: fatos 67, redator 163, analisar 51, analise 46 e dashboard 43. Os fatos da análise real foram conferidos contra comparar_versoes.py: 44/45 nas duas, 0 ganhos, 0 perdas, manter a v15. Não conferido: a página não foi aberta no navegador depois da mudança."
+    }
+  ],
+  "glossario": [
+    {
+      "termo": "Caso estável",
+      "definicao": "caso que acerta nas 3 ordens dos exemplos, ou que erra nas 3.",
+      "no_projeto": "14 dos 15 casos na v15 e na v15-repeticao."
+    },
+    {
+      "termo": "Caso sensível",
+      "definicao": "caso que acerta em algumas ordens e erra em outras.",
+      "no_projeto": "o C08, nas duas execuções."
+    },
+    {
+      "termo": "Heurística",
+      "definicao": "regra prática que acerta na maioria dos casos, sem garantia.",
+      "no_projeto": "ligar cada número à palavra de situação mais próxima."
+    },
+    {
+      "termo": "Verificação informativa",
+      "definicao": "conferência que aponta o problema mas não impede o resultado de ser usado.",
+      "no_projeto": "as três conferências do redator: a análise é gravada mesmo com acusações."
+    },
+    {
+      "termo": "Esqueleto",
+      "definicao": "a função já com nome, contrato e roteiro, mas sem o corpo; costuma levantar NotImplementedError.",
+      "no_projeto": "afirmacoes_erradas_sobre_casos, da T02 (17/12/2026) até a T03 (23/12/2026)."
+    },
+    {
+      "termo": "Sentinela (None)",
+      "definicao": "valor especial que quer dizer \"ainda nada\" ou \"não se aplica\".",
+      "no_projeto": "fato = None no laço; casos_errados = None quando não houve conferência."
+    },
+    {
+      "termo": "Falso positivo",
+      "definicao": "alarme que dispara sem haver erro.",
+      "no_projeto": "nenhum nas 6 análises julgadas em 23/12/2026."
+    },
+    {
+      "termo": "Falso negativo",
+      "definicao": "erro que passa sem alarme.",
+      "no_projeto": "\"15 casos estáveis\", que passava antes da terceira verificação."
+    },
+    {
+      "termo": "Expressão regular",
+      "definicao": "um padrão de busca dentro de textos (módulo re do Python).",
+      "no_projeto": "PALAVRAS_SITUACAO e QUANTIFICADORES, em redator.py."
+    },
+    {
+      "termo": "Fonte independente",
+      "definicao": "outro caminho de cálculo usado para conferir um resultado.",
+      "no_projeto": "comparar_versoes.py, contra os fatos da análise de 23/12/2026."
+    },
+    {
+      "termo": "Teste de regressão",
+      "definicao": "rodar de novo os testes antigos para garantir que uma mudança não quebrou o que funcionava.",
+      "no_projeto": "as 6 análises reais fixadas em testar_redator.py."
+    },
+    {
+      "termo": "Valor padrão",
+      "definicao": "valor que um parâmetro recebe quando quem chama a função não informa nenhum.",
+      "no_projeto": "casos_errados=None em montar_markdown."
+    },
+    {
+      "termo": "Lastro x atribuição",
+      "definicao": "lastro é o número existir nos fatos; atribuição é ele estar ligado à coisa certa.",
+      "no_projeto": "\"15 casos estáveis\" tem lastro (15 é o total), mas atribuição errada."
+    },
+    {
+      "termo": "Par (item, categoria)",
+      "definicao": "dois valores guardados juntos: o que foi citado e a situação atribuída a ele.",
+      "no_projeto": "(15, estáveis), devolvido por pares_no_trecho."
+    },
+    {
+      "termo": "Quantificador",
+      "definicao": "palavra que vale por um número.",
+      "no_projeto": "\"nenhum\" vale 0 e \"todos os casos\" vale 15."
+    },
+    {
+      "termo": "Proximidade",
+      "definicao": "critério que liga duas palavras pela distância entre elas no texto.",
+      "no_projeto": "DISTANCIA_MAXIMA = 5 palavras."
+    },
+    {
+      "termo": "Conjunto (set)",
+      "definicao": "coleção sem repetição e sem ordem.",
+      "no_projeto": "os valores aceitos em cada categoria."
+    },
+    {
+      "termo": "Interseção",
+      "definicao": "o que dois conjuntos têm em comum; em Python, o sinal &amp;.",
+      "no_projeto": "vazia quando a situação dita e a real não combinam."
+    },
+    {
+      "termo": "Dicionário por compreensão",
+      "definicao": "forma curta de montar um dicionário com um laço na mesma expressão.",
+      "no_projeto": "situacoes, em afirmacoes_erradas_sobre_casos."
+    },
+    {
+      "termo": "break",
+      "definicao": "comando que encerra o laço mais interno.",
+      "no_projeto": "cada trecho é acusado no máximo uma vez."
+    },
+    {
+      "termo": "isinstance",
+      "definicao": "função que pergunta se um valor é de certo tipo.",
+      "no_projeto": "separa contagens (int) de códigos de caso."
+    },
+    {
+      "termo": "Veredito humano",
+      "definicao": "julgamento de uma pessoa, usado como referência do que é certo.",
+      "no_projeto": "\"As duas verdadeiras\", na T04."
+    },
+    {
+      "termo": "Parâmetro opcional",
+      "definicao": "parâmetro que pode ser omitido na chamada porque tem valor padrão.",
+      "no_projeto": "casos_errados, o último de montar_markdown."
+    },
+    {
+      "termo": "Compatibilidade com versões anteriores",
+      "definicao": "mudar o código sem quebrar quem já o usava.",
+      "no_projeto": "a chamada antiga de montar_markdown continua valendo."
+    },
+    {
+      "termo": "Integração de ponta a ponta",
+      "definicao": "todas as peças funcionando juntas, da entrada à saída.",
+      "no_projeto": "a análise real da T07."
+    },
+    {
+      "termo": "Temperatura 0",
+      "definicao": "ajuste em que o modelo escolhe sempre a palavra mais provável, o que torna a resposta repetível nas mesmas condições.",
+      "no_projeto": "explica por que o texto de 23/12/2026 repetiu o de 14/12/2026."
+    },
+    {
+      "termo": "Codificação (UTF-8)",
+      "definicao": "regra que transforma letras e símbolos em bytes.",
+      "no_projeto": "testar_redator.py falhava ao imprimir o sinal de certo com a saída redirecionada."
+    }
+  ],
+  "decisoes": [
+    {
+      "data": "17/12/2026",
+      "quem": "usuário",
+      "texto": "Semana anterior, registrada aqui porque o relatório dela não a incluiu: aprovar o plano T01 a T10 e as decisões de desenho (ligação até 5 palavras; \"nenhum\" = 0 e \"todos os casos\" = total; aceitar o valor da versão ou o da base)."
+    },
+    {
+      "data": "23/12/2026",
+      "quem": "usuário",
+      "texto": "Pedir que a sessão escrevesse afirmacoes_erradas_sobre_casos e a explicasse linha a linha (T03)."
+    },
+    {
+      "data": "23/12/2026",
+      "quem": "usuário",
+      "texto": "Julgar verdadeiras as 2 acusações nas análises gravadas (T04)."
+    },
+    {
+      "data": "23/12/2026",
+      "quem": "usuário",
+      "texto": "Fazer a análise real, que era opcional, e dar nota 5 (T07)."
+    },
+    {
+      "data": "23/12/2026",
+      "quem": "usuário",
+      "texto": "Aprovar os 6 critérios e encerrar o objetivo (T10), ciente de que a análise repetiu o texto de 14/12/2026 e de que a página não foi aberta no navegador."
+    },
+    {
+      "data": "23/12/2026",
+      "quem": "usuário",
+      "texto": "Deixar a escolha do próximo objetivo para outro dia."
+    }
+  ],
+  "aprendizados": [
+    "(23/12) Código escrito no editor só existe para o programa depois de salvo: a sua versão da função não chegou ao arquivo em disco. A causa não foi confirmada; a mais provável é o arquivo não ter sido salvo. Antes de testar, vale conferir isso.",
+    "(23/12) Nota 5 não quer dizer teste novo. Com os mesmos fatos, o mesmo prompt e temperatura 0, o texto se repetiu; para testar a verificação em texto inédito, é preciso mudar os fatos, por exemplo comparando outras versões.",
+    "(23/12) testar_redator.py saía com erro quando a saída era redirecionada, porque a codificação do Windows não tem o sinal de certo. O conserto foi fixar a saída em UTF-8 no próprio teste (T08). O teste estava certo; quem falhava era a impressão.",
+    "(23/12) Limites que permanecem: sinônimos fora das listas passam; números por extenso, além de \"nenhum\", \"não houve\" e \"todos os casos\", não são lidos; frases negadas sobre um caso não são julgadas; a palavra mais próxima pode não ser a certa; e um valor que bate com a base é aceito mesmo que a frase fale da versão."
+  ],
+  "proximos": [
+    "<b>Escolher</b> o próximo objetivo. Você vai aprender a priorizar pelo que falta provar, e não pelo que é mais fácil de fazer.",
+    "<b>Criar</b> casos ocultos novos (candidato recomendado pela sessão). O conjunto atual já foi visto, então não serve mais para uma validação honesta. Você vai aprender a medir generalização, isto é, o desempenho em casos nunca usados nos ajustes.",
+    "<b>Comparar</b> o qwen3:4b thinking com a v15 (outro candidato). Você vai aprender a pesar acerto contra tempo: esse modelo raciocina antes de responder e é bem mais lento.",
+    "<b>Abrir</b> a página Análise no navegador e conferir a mensagem nova. Você vai aprender a diferença entre um teste automático de tela e ver a tela de fato."
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Por que \"15 casos estáveis\" passava pela verificação de números e não passa pela nova?",
+      "resposta": "A primeira só pergunta se 15 existe nos fatos, e existe: é o total. A nova liga o 15 à palavra \"estáveis\" e compara com os valores aceitos nessa categoria, que são só 14."
+    },
+    {
+      "pergunta": "Em \"14 estáveis, 1 sensível (C08)\", como a função sabe que o 1 é dos sensíveis, se ele está colado nas duas palavras?",
+      "resposta": "As distâncias empatam em zero. A regra de desempate escolhe a palavra que vem depois do item, e a que vem depois do 1 é \"sensível\"."
+    },
+    {
+      "pergunta": "O que aconteceria se o break fosse retirado?",
+      "resposta": "Um trecho com dois erros seria listado duas vezes. O break encerra só o laço dos pares, então os outros trechos continuam sendo conferidos."
+    },
+    {
+      "pergunta": "Por que foi você, e não o código, quem julgou as acusações nas 6 análises?",
+      "resposta": "Porque o código não pode ser juiz de si mesmo: concordaria sempre com o próprio resultado. O veredito humano é a referência externa, que depois virou teste de regressão."
+    },
+    {
+      "pergunta": "Qual a diferença entre casos_errados=None e casos_errados=[]?",
+      "resposta": "None quer dizer que ninguém conferiu, e a seção não aparece. Lista vazia quer dizer que foi conferido e nada estava errado. Trocar um pelo outro faria o arquivo afirmar algo que não foi verificado."
+    },
+    {
+      "pergunta": "A análise de 23/12/2026 teve nota 5 e 0 acusações. Por que isso não prova que a verificação funciona bem em textos novos?",
+      "resposta": "Porque o texto é idêntico ao de 14/12/2026, que já estava entre os 6 conferidos. Ela prova que as peças estão ligadas do começo ao fim, e só."
+    }
+  ]
+}
