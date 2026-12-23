@@ -422,6 +422,32 @@ def t_afirmacoes_casos():
                  len(r) == esperado, r)
 bloco("afirmacoes_erradas_sobre_casos", t_afirmacoes_casos)
 
+# --- Conferência dos casos: análises reais gravadas (T05) ---
+def t_casos_analises_reais():
+    import glob
+    import re
+    # Veredito do usuário na T04 (23/12/2026): as 2 acusações são verdadeiras.
+    # Cada item: horário do arquivo -> palavra esperada no trecho de cada acusação.
+    esperado_real = {
+        "2026-12-06_193459": [],
+        "2026-12-08_174959": ["estáveis"],
+        "2026-12-08_180114": [],
+        "2026-12-08_182005": ["estáveis"],
+        "2026-12-08_183716": [],
+        "2026-12-14_124034": [],
+    }
+    for quando, palavras in esperado_real.items():
+        caminho = glob.glob(f"resultados/analises/analise_v15-repeticao_vs_v15_{quando}.md")[0]
+        with open(caminho, encoding="utf-8") as arq:
+            md = arq.read()
+        # Só o texto do modelo; os títulos "##" que ele escreveu continuam no trecho.
+        trecho = md.split("## Análise (redigida pelo modelo)")[1]
+        trecho = re.split(r"^## (?:Verificação dos números|Como foi gerada)", trecho, flags=re.M)[0]
+        r = redator.afirmacoes_erradas_sobre_casos(trecho, fatos)
+        ok = len(r) == len(palavras) and all(p in x["trecho"] for p, x in zip(palavras, r))
+        conferir(f"casos: análise real {quando} -> {len(palavras)}", ok, r)
+bloco("análises reais (casos)", t_casos_analises_reais)
+
 # --- Lacre ---
 with open("redator.py", encoding="utf-8") as arq:
     conferir("redator.py não menciona casos_ocultos", "casos_ocultos" not in arq.read())

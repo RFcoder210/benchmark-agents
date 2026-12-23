@@ -47,4 +47,18 @@ Na T04, o usuário conferiu cada acusação de `redator.afirmacoes_erradas_sobre
 - `export PYTHONIOENCODING=utf-8` no Git Bash.
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+CONCLUIDA em 23/12/2026.
+
+- Nenhum alarme falso (veredito da T04): passo 1 pulado, `redator.py` não mudou e não há pendência (`.plano/PENDENCIAS.md` não existe).
+- `testar_redator.py`: bloco novo "análises reais (casos)", com 6 verificações (26 linhas acrescentadas, nenhuma existente alterada). Cada uma confere o número de acusações e a palavra "estáveis" no trecho acusado.
+
+| Arquivo (`analise_v15-repeticao_vs_v15_...`) | Esperado | Obtido |
+|---|---|---|
+| 2026-12-06_193459 | 0 | 0 |
+| 2026-12-08_174959 | 1 | 1 |
+| 2026-12-08_180114 | 0 | 0 |
+| 2026-12-08_182005 | 1 | 1 |
+| 2026-12-08_183716 | 0 | 0 |
+| 2026-12-14_124034 | 0 | 0 |
+
+Evidência (sem modelo): `testar_redator.py` 163/163 (157 ao fim da T03), código 0; `testar_analisar.py` 43/43; `testar_analise.py` 43/43; `git status --short resultados/` vazio. Sem commit.
