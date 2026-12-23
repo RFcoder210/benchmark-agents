@@ -38,7 +38,7 @@ Diagnóstico feito em 16/12/2026, a partir de `.plano/OBJETIVO.md` (aprovado pel
 |---|---|---|---|---|---|---|
 | T01 | Partes prontas da conferência dos casos (palavras, pares, contagens) | M | executor-tarefa | nenhuma | CONCLUIDA | nenhuma |
 | T02 | Esqueleto e testes de afirmacoes_erradas_sobre_casos() | P | executor-tarefa | nenhuma | CONCLUIDA | T01 |
-| T03 | (U) AGUARDA USUÁRIO: escrever afirmacoes_erradas_sobre_casos() | P | usuário | nenhuma | PENDENTE | T02 |
+| T03 | (U) AGUARDA USUÁRIO: escrever afirmacoes_erradas_sobre_casos() | P | usuário | nenhuma | AGUARDA USUÁRIO | T02 |
 | T04 | (U) AGUARDA USUÁRIO: conferir as acusações nas 6 análises gravadas | P | usuário | nenhuma | PENDENTE | T03 |
 | T05 | Consertar alarmes falsos e fixar as análises reais nos testes | M | executor-tarefa | nenhuma | PENDENTE | T04 |
 | T06 | Conferência dos casos no analisar.py e na página Análise | M | executor-tarefa | nenhuma | PENDENTE | T05 |
