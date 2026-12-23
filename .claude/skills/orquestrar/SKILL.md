@@ -45,7 +45,7 @@ Para cada tarefa da lista de hoje, em ordem:
 
 ## Etapa 5 — Pendência (agente `resolutivo-diagnostico`)
 1. Delegue ao `resolutivo-diagnostico` o relatório de pendência **na íntegra**, mais o caminho do arquivo da tarefa.
-   - **Reincidência:** se a tarefa já tem entrada em `.plano/PENDENCIAS.md` (já passou por um diagnóstico antes), acione o diagnóstico com `model: opus` na chamada. Nos demais casos, use o modelo padrão do agente. O modelo forte só é pago quando o problema já provou ser difícil.
+   - **Reincidência:** se a tarefa já tem entrada em `.plano/PENDENCIAS.md` (já passou por um diagnóstico antes), acione o diagnóstico com `model: opus` na chamada (a chamada só aceita o apelido, que aponta para o Opus 5.6). Nos demais casos, use o modelo padrão do agente. O modelo forte só é pago quando o problema já provou ser difícil.
    - Ao receber o relatório, copie a linha do campo `PENDENCIA` para `.plano/PENDENCIAS.md` com status ABERTA. Você é o único que escreve nesse arquivo.
 2. Conforme o DESTINO do diagnóstico:
    - **EXECUTOR** → retome o **mesmo** executor pelo ID guardado (SendMessage), enviando o diagnóstico completo e a instrução: "Aplique a solução deste diagnóstico e conclua a tarefa." Assim ele continua com todo o contexto que já tinha.

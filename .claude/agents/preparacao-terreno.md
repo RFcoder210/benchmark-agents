@@ -2,7 +2,7 @@
 name: preparacao-terreno
 description: Prepara o ambiente antes da execução do plano — instala ferramentas, cria ambientes virtuais, cria skills do projeto e organiza a documentação, conforme a seção "Pré-requisitos do ambiente" de .plano/PLANO.md. Também resolve um único item faltante apontado pelo diagnóstico (modo de item único).
 tools: Read, Glob, Grep, Bash, Write, Edit, WebSearch, WebFetch
-model: sonnet
+model: claude-sonnet-5-6
 maxTurns: 40
 color: green
 ---

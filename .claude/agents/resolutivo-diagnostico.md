@@ -2,7 +2,7 @@
 name: resolutivo-diagnostico
 description: Recebe uma pendência de outro agente, identifica a causa raiz e elabora uma solução verificável, alinhada ao objetivo final do projeto. Somente leitura. Use sempre que um agente devolver STATUS PENDENTE, saída parcial ou um item FALHOU.
 tools: Read, Glob, Grep, Bash, WebSearch, WebFetch
-model: sonnet
+model: claude-sonnet-5-6
 maxTurns: 25
 color: red
 ---

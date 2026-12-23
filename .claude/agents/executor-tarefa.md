@@ -2,7 +2,7 @@
 name: executor-tarefa
 description: Executa UMA tarefa do plano a partir do arquivo .plano/tarefas/Txx-*.md e devolve CONCLUIDA ou PENDENTE com evidências. Também retoma uma tarefa pendente aplicando o diagnóstico do agente resolutivo-diagnostico.
 tools: Read, Glob, Grep, Bash, Write, Edit, WebSearch, WebFetch, Skill
-model: sonnet
+model: claude-sonnet-5-6
 maxTurns: 30
 color: cyan
 ---

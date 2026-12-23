@@ -12,6 +12,6 @@
 - git no OneDrive: `git -c windows.appendAtomically=false commit/push`.
 - O usuário preferiu decidir o próximo objetivo outro dia (23/12).
 ## Aguardando o usuário
-- Dizer se foi ele quem mudou seis arquivos de `.claude/` em 23/12 às 12:44 (apelidos de modelo viraram nomes fixos); estão sem commit até a resposta.
+- Escolher o próximo objetivo.
 ## Ler se necessário
 - `.plano/historico/2026-12-conferencia-casos/ESTADO.md`, `contexto-benchmark-agentes.md`.
