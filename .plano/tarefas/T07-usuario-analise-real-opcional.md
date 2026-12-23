@@ -39,8 +39,8 @@ Com a terceira verificação integrada (T06), uma nova análise real mostra as t
 - Não assumir a nota nem os vereditos: são do usuário.
 
 ## Resultado
-Análise feita em 23/12/2026; AGUARDA a nota do usuário.
+CONCLUIDA em 23/12/2026.
 - Arquivo: `resultados/analises/analise_v15-repeticao_vs_v15_2026-12-23_134211.md` (Ollama 0.40.4, ligado e desligado pela sessão; nenhum benchmark em andamento; CSV intacto).
 - Números: 12 citados, 0 sem lastro. Régua: 0 acusações. Casos: 0 acusações.
 - O texto do modelo é idêntico ao de 14/12/2026 (mesmos fatos, mesmo prompt, temperatura 0): confirma a integração de ponta a ponta, mas não é um texto inédito.
-- Nota do usuário: (pendente)
+- Nota do usuário: **5** (23/12/2026)

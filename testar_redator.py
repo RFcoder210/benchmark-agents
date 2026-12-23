@@ -15,6 +15,9 @@ import redator
 from agente import MODELO
 from benchmark import ARQUIVO_CSV
 
+# A saída redirecionada no Windows não usa UTF-8 e falharia ao imprimir o ✓.
+sys.stdout.reconfigure(encoding="utf-8")
+
 resultados = []
 
 

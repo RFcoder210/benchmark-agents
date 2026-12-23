@@ -34,4 +34,32 @@ Um critério do objetivo é que todos os testes sem modelo continuem passando de
 - Não abrir o conjunto oculto; não chamar o modelo.
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+CONCLUIDA em 23/12/2026. Modelo não chamado; sem commit.
+
+Acréscimo pedido pelo orquestrador (exceção ao "Não alterar"): em `testar_redator.py`, 3 linhas novas depois dos imports (comentário, `sys.stdout.reconfigure(encoding="utf-8")` e linha em branco); `sys` já era importado. Nenhuma outra linha de código mudou.
+
+Suítes rodadas em paralelo (`PYTHONIOENCODING=utf-8`, menos o redator), saída redirecionada:
+
+| Teste | Contagem | Código |
+|---|---|---|
+| testar_fatos | 67/67 | 0 |
+| testar_redator | 163/163 (sem `PYTHONIOENCODING`, após o acréscimo) | 0 |
+| testar_analisar | 51/51 | 0 |
+| testar_analise | 46/46 | 0 |
+| testar_comparar | Total: 44/45 execuções corretas | 0 |
+| testar_regua | 11/11 | 0 |
+| testar_trava_pagamento | Tudo certo. | 0 |
+| testar_rotulo | 25/25 | 0 |
+| testar_execucao | 15/15 | 0 |
+| testar_processo | 13/13 | 0 |
+| testar_executar | 36/36 (sem Ollama) | 0 |
+| testar_dashboard | 43/43 | 0 |
+| testar_mutacao (Partes A e B) | B1: 1/13 sobrevive (o mutante equivalente, conhecido desde 30/10); B2: 0/10 | 0 |
+
+Tentativa 1 — inserção por `sed` com padrão `\r$` — o `sed` do Git Bash descarta o CR: nada foi inserido (só os finais de linha mudaram) e `testar_redator` saiu com código 1 (`UnicodeEncodeError`). Refeito em Python, mantendo CRLF: código 0.
+
+Análise da T07 (`analise_v15-repeticao_vs_v15_2026-12-23_134211.md`):
+- `comparar_versoes.py v15 v15-repeticao`: 44/45 nas duas, ganhos 0, perdas 0, MANTER v15, C08 sensível (2/3). Igual à seção "Fatos".
+- Recalculado sobre o texto do modelo: 12 números citados, 0 sem lastro; régua 0 acusações; casos 0 acusações. Igual ao que o arquivo registra.
+
+`git diff --stat resultados/resultados.csv` vazio; `git status --short --untracked-files=all resultados/` vazio. Sem pendências.

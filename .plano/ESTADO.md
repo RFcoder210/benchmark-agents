@@ -42,7 +42,7 @@ Diagnóstico feito em 16/12/2026, a partir de `.plano/OBJETIVO.md` (aprovado pel
 | T04 | (U) AGUARDA USUÁRIO: conferir as acusações nas 6 análises gravadas | P | usuário | nenhuma | CONCLUIDA | T03 |
 | T05 | Consertar alarmes falsos e fixar as análises reais nos testes | M | executor-tarefa | nenhuma | CONCLUIDA | T04 |
 | T06 | Conferência dos casos no analisar.py e na página Análise | M | executor-tarefa | nenhuma | CONCLUIDA | T05 |
-| T07 | (U) AGUARDA USUÁRIO, opcional: nova análise real com o Ollama 0.40.4 | P | usuário | nenhuma | AGUARDA USUÁRIO | T06 |
-| T08 | Suíte sem modelo e conferência da análise nova | P | executor-tarefa | nenhuma | PENDENTE | T07 |
-| T09 | Documentar a nova verificação no README e no CLAUDE.md | P | executor-tarefa | nenhuma | PENDENTE | T08 |
+| T07 | (U) AGUARDA USUÁRIO, opcional: nova análise real com o Ollama 0.40.4 | P | usuário | nenhuma | CONCLUIDA | T06 |
+| T08 | Suíte sem modelo e conferência da análise nova | P | executor-tarefa | nenhuma | CONCLUIDA | T07 |
+| T09 | Documentar a nova verificação no README e no CLAUDE.md | P | executor-tarefa | nenhuma | EM_ANDAMENTO | T08 |
 | T10 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | PENDENTE | T09 |
