@@ -45,4 +45,4 @@ Diagnóstico feito em 16/12/2026, a partir de `.plano/OBJETIVO.md` (aprovado pel
 | T07 | (U) AGUARDA USUÁRIO, opcional: nova análise real com o Ollama 0.40.4 | P | usuário | nenhuma | CONCLUIDA | T06 |
 | T08 | Suíte sem modelo e conferência da análise nova | P | executor-tarefa | nenhuma | CONCLUIDA | T07 |
 | T09 | Documentar a nova verificação no README e no CLAUDE.md | P | executor-tarefa | nenhuma | CONCLUIDA | T08 |
-| T10 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | AGUARDA USUÁRIO | T09 |
+| T10 | (U) AGUARDA USUÁRIO: conferir os critérios de conclusão | P | usuário | nenhuma | CONCLUIDA | T09 |

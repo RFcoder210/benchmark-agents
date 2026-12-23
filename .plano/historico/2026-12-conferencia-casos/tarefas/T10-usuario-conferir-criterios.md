@@ -35,4 +35,15 @@ O objetivo "conferência das afirmações sobre os casos" (`.plano/OBJETIVO.md`,
 - Não abrir o conjunto oculto; não chamar o modelo.
 
 ## Resultado
-(preenchido ao terminar)
+CONCLUIDA em 23/12/2026. Aprovação do usuário em 23/12/2026: "Todos cumpridos".
+
+| # | Critério | Evidência | Usuário |
+|---|---|---|---|
+| 1 | Função aponta contagens e situações erradas e não acusa as corretas | T03; testar_redator 163/163 | cumprido |
+| 2 | Aplicada às 6 análises gravadas, com cada acusação conferida | T04: 2 acusações, as duas verdadeiras; 0 alarmes falsos | cumprido |
+| 3 | Seção no arquivo e na página Análise, sem bloquear | T06; testar_analisar 51/51, testar_analise 46/46 | cumprido |
+| 4 | Testes sem modelo passando | T08 (13 suítes) e nova rodada das 6 principais em 23/12 | cumprido |
+| 5 | README e CLAUDE.md atualizados, com os limites | T09 | cumprido |
+| 6 | Opcional: nova análise real | T07: nota 5, 0 acusações | cumprido |
+
+Ressalvas ditas ao usuário antes da decisão: a análise da T07 repetiu o texto de 14/12 (sem frase inédita) e a página Análise não foi aberta no navegador depois da mudança. Sem pendências abertas.
