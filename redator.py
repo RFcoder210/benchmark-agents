@@ -503,7 +503,41 @@ def afirmacoes_erradas_sobre_casos(texto, fatos):
     Conceitos: laço for dentro de laço, isinstance(), conjunto (set) e
     interseção (&), dicionário por compreensão, break.
     """
-    raise NotImplementedError("Tarefa T03: escreva esta função")
+    # Escrita pela sessão a pedido do usuário (23/12/2026, T03).
+
+    # --- a. Preparação: o que os fatos dizem -------------------------------
+    # Sem comparação (ex.: fatos incompletos), não há casos para conferir.
+    comparacao = fatos.get("comparacao")
+    if not comparacao:
+        return []
+    contagens = contagens_por_situacao(fatos)     # categoria -> valores aceitos
+    total = len(comparacao["casos"])              # quanto vale "todos os casos"
+    # Código do caso -> conjunto com a situação dele na versão e na base.
+    situacoes = {c["caso"]: {c["situacao_nova"], c["situacao_base"]}
+                 for c in comparacao["casos"]}
+
+    erradas = []
+    for trecho in frases_do_texto(texto):
+        # --- b. Confere cada par (item, categoria) do trecho ---------------
+        for item, categoria in pares_no_trecho(trecho, total):
+            fato = None          # fica None enquanto o par não contradiz nada
+
+            if isinstance(item, int):
+                # Número: tem de ser um dos valores aceitos da categoria.
+                if item not in contagens[categoria]:
+                    fato = fato_da_contagem(categoria, fatos)
+            elif (item in situacoes and categoria in SITUACOES_DE_CASO
+                    and not tem_negacao(trecho)):
+                # Código de caso: a situação dita e a real têm algo em comum?
+                # Interseção vazia (conjunto vazio vale False) = contradição.
+                if not (situacoes[item] & SITUACOES_DE_CASO[categoria]):
+                    fato = fato_do_caso(item, fatos)
+
+            # --- c. Guarda o primeiro erro e passa ao trecho seguinte -------
+            if fato is not None:
+                erradas.append({"trecho": trecho, "fato": fato})
+                break
+    return erradas
 
 
 # ---------------------------------------------------------------------------

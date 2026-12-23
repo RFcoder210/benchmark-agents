@@ -39,4 +39,8 @@ Esta é a parte central da terceira verificação do analista: a função que l�
 - Não abrir o conjunto oculto.
 
 ## Resultado
-(preenchido ao terminar: quem escreveu, conceitos explicados, arquivos alterados, evidência da verificação)
+CONCLUIDA em 23/12/2026.
+- **Quem escreveu:** a sessão, a pedido do usuário ("Escreva você: Eu escrevo a função, explico linha a linha e rodo os testes"). Antes, o usuário escolheu escrever ele mesmo, mas a versão dele não chegou ao arquivo em disco.
+- **Conceitos explicados:** laço dentro de laço, isinstance(), conjunto e interseção (&), dicionário por compreensão, break.
+- **Arquivo alterado:** redator.py (só a função afirmacoes_erradas_sobre_casos).
+- **Evidência:** testar_redator 157/157, testar_analisar 43/43, testar_analise 43/43, saída 0 nos três; nenhum NotImplementedError em redator.py.
