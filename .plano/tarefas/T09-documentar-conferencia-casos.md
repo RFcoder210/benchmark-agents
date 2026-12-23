@@ -42,4 +42,13 @@ O README é a vitrine do projeto para o portfólio, e o CLAUDE.md guarda os fato
 - Não mexer em outras seções do CLAUDE.md além das do analista e da menção ao objetivo de `.plano/`.
 
 ## Resultado
-(preenchido pelo executor ao terminar: o que foi feito, arquivos alterados, evidência da verificação)
+CONCLUIDA em 23/12/2026. Modelo não chamado; sem commit; `.claude/` não mexido por esta tarefa.
+
+- `README.md`: na seção do analista, parágrafos sobre a terceira verificação, a conferência nas 6 análises (2 acusações, 2 verdadeiras, 0 alarmes falsos) e a análise da T07 (nota 5; texto idêntico ao de 14/12, não testa texto inédito); "Limites que permanecem" reescrito.
+- `CLAUDE.md` (seção 4): item do analista com a terceira verificação; contagens atualizadas e objetivo de `.plano/` (falta só a T10). A linha histórica "Contagens ao fim da T08" do plano anterior (105/43/43) foi retirada para não se confundir com a T08 atual. O 39 do `testar_executar.py` não foi alterado.
+
+Evidência:
+- `grep -n afirmacoes_erradas_sobre_casos README.md CLAUDE.md`: README.md linha 120 e CLAUDE.md linha 39.
+- `grep -c "ainda não são conferidas" README.md CLAUDE.md`: 0 e 0.
+- Contagens no CLAUDE.md: fatos 67, redator 163, analisar 51, analise 46, iguais às do Resultado da T08.
+- `git status --short`: desta tarefa, só `README.md` e `CLAUDE.md`; os 6 arquivos de `.claude/` já estavam modificados antes.

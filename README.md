@@ -117,7 +117,22 @@ Uma extensão do projeto: um segundo agente que lê os resultados do benchmark e
 
 **Segunda análise real (14/12/2026), `v15-repeticao` contra `v15`.** O texto recebeu nota 5 de 5, citou 12 números, nenhum sem lastro, e a conferência da régua acusou 1 afirmação. Era um alarme falso (a frase com "exceto" estava correta), que foi consertado depois; o arquivo gerado guarda o registro como estava. Hoje a mesma análise dá 0 acusações.
 
-**Limites que permanecem.** A conferência da régua é por palavras: um trecho que cite duas condições de uma vez, ou sinônimos fora da lista, pode passar sem ser conferido. Afirmações fora da régua (como "N casos estáveis") ainda não são conferidas; só passaram a ter o fato correto nos dados enviados ao modelo.
+**Terceira verificação: afirmações sobre os casos (23/12/2026).** As duas primeiras deixavam passar um número certo ligado à coisa errada: "15 casos estáveis" passava, porque 15 é o total de casos, embora os estáveis ✓ fossem 14. Pense em uma nota fiscal cujos valores existem todos no caixa, mas um deles está na linha do produto errado. A função `afirmacoes_erradas_sobre_casos()`, em [redator.py](redator.py), confere:
+
+- as contagens ligadas a uma situação: estáveis ✓, estáveis ✗, sensíveis, casos que mudaram, ganhos e perdas;
+- a situação de um caso citado pelo código (por exemplo, "o C08 é estável", quando ele é sensível).
+
+Cada número é ligado à palavra de situação mais próxima, e vale o valor da versão ou o da base. As afirmações erradas são listadas numa seção própria do arquivo ("Verificação das afirmações sobre os casos") e na página Análise. Assim como a conferência da régua, ela informa, mas não bloqueia.
+
+**Conferência nas análises gravadas (23/12/2026).** Aplicada às 6 análises então gravadas (a primeira, de 06/12/2026, sem texto do modelo), sem chamar o modelo, a função fez 2 acusações, nas duas frases de 08/12/2026 que diziam que todos os casos permaneceram estáveis. Julguei as duas verdadeiras; não houve alarme falso a consertar, e os resultados das 6 análises ficaram fixados nos testes. No mesmo dia, uma nova análise real citou 12 números, nenhum sem lastro, não teve acusações da régua nem dos casos e recebeu nota 5 de 5. O texto do modelo, porém, saiu idêntico ao de 14/12/2026 (mesmos fatos, mesmo prompt, temperatura 0): isso confirma a integração de ponta a ponta, mas não testa a verificação em um texto inédito.
+
+**Limites que permanecem.** As conferências da régua e dos casos são por palavras: sinônimos fora das listas podem passar sem ser conferidos, assim como um trecho que cite duas condições da régua de uma vez. Na conferência dos casos, além disso:
+
+- além dos algarismos, só "nenhum", "não houve" e "todos os casos" são lidos como quantidade; outros números por extenso não são;
+- uma frase negada sobre um caso (por exemplo, "o C08 não é estável") não é julgada;
+- a palavra mais próxima de um número pode não ser a palavra a que ele se refere;
+- um valor que bate com a base é aceito, mesmo que a frase fale da versão (e o contrário também);
+- o ganho ou a perda de um caso citado pelo código não é conferido.
 
 Uso, com o Ollama ligado (e **sem uma execução do benchmark em andamento**):
 
